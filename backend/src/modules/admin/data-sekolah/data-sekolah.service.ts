@@ -110,6 +110,18 @@ export async function detailMurid(id: number) {
   };
 }
 
+export async function cariMurid(teks: string) {
+  const hasil = await repo.cariMurid(teks);
+  return hasil.map((m) => ({
+    id: m.id,
+    nis: m.nis,
+    nama: m.nama,
+    jenisKelamin: m.jenisKelamin,
+    kelas: m.kelas.namaKelas,
+    waliKelas: m.kelas.waliKelas?.nama ?? null,
+  }));
+}
+
 export async function daftarGuru(filter: { search: string; tanpaAkun: boolean }) {
   return repo.daftarGuru(filter);
 }

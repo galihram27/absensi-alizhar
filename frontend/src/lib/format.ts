@@ -51,11 +51,15 @@ export function formatJamAtauRelatif(tanggal: Date | string, sekarang: Date = ne
   return kunciHari(t) === kunciHari(sekarang) ? `${formatJam(t)} WIB` : formatWaktuRelatif(t, sekarang)
 }
 
-/** "081288349910" → "0812-8834-9910" (dikelompokkan per 4 digit). */
+/**
+ * Nomor HP Indonesia (10–13 digit) dikelompokkan 4-4-sisanya:
+ * "081288349910" → "0812-8834-9910", "0832525454464" → "0832-5254-54464".
+ */
 export function formatNoHp(noHp: string | null): string {
   if (!noHp) return '-'
   const angka = noHp.replace(/\D/g, '')
-  return angka.match(/.{1,4}/g)?.join('-') ?? noHp
+  if (angka.length <= 8) return angka
+  return `${angka.slice(0, 4)}-${angka.slice(4, 8)}-${angka.slice(8)}`
 }
 
 export const LABEL_JENIS_KELAMIN = { LAKI_LAKI: 'Laki-laki', PEREMPUAN: 'Perempuan' } as const

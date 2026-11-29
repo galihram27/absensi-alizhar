@@ -7,7 +7,7 @@
 > Sumber: Proposal v1.1 (16 Nov 2026) dan **23 gambar desain di `high-fidelity-mockup/`** (bagian 2).
 > Skema database: `backend/prisma/schema.prisma` adalah sumber kebenaran. Perubahan dari ERD proposal dicatat di bagian 10 (salin ke `REVISI_ERD.md`).
 
-**Status:** Fase 1 selesai (`d6b6af1`). Fase 2 selesai (`51f29e3`). Fase 3 selesai (`195344f`). Fase 4 selesai (`0fa8a88`). Fase 5 selesai (`8201ebc`). Fase 6 selesai. Berikutnya: Fase 7.
+**Status:** Fase 1 selesai (`d6b6af1`). Fase 2 selesai (`51f29e3`). Fase 3 selesai (`195344f`). Fase 4 selesai (`0fa8a88`). Fase 5 selesai (`8201ebc`). Fase 6 selesai (`ab561e9`). Fase 7 selesai. Berikutnya: Fase 8.
 
 ---
 
@@ -270,7 +270,7 @@ Backend Express + frontend Vite/React/Tailwind/shadcn, `docker-compose.yml` Post
 
 **Kriteria:** sync 2× tanpa duplikat; data invalid → rollback + log `GAGAL`; sync atas data seed → 0 ditambah, 0 dinonaktifkan; navigasi Kelas 8 → B benar.
 
-### Fase 7 — Admin: Data Orang Tua & pemetaan
+### Fase 7 — Admin: Data Orang Tua & pemetaan ✅ selesai
 **Desain** `Admin - Data Orang Tua.png`: eyebrow "DIREKTORI KONTAK • {tanggal}", judul "Data Orang Tua & Wali Murid", tombol "+ Tambah Data Orang Tua"; KPI **Total Wali Murid** (chip "x% Terdaftar") & **Terhubung WhatsApp**; search nama/no. HP/nama siswa (+ NIS & NIK), filter kelas; tabel NO, Nama + email, No. WhatsApp/HP (`0812-8834-9910`), Anak yang Terhubung (chip "● Nama • 8B"), Aksi "Edit" + "Hubungi".
 
 **Keputusan:** "x% Terdaftar" = persen yang punya akun; "Terhubung WhatsApp" = punya no. HP; "Hubungi" → `https://wa.me/62…`; pemetaan anak & hapus di modal Edit; NIK tidak tampil di tabel (tersamar di modal).
@@ -279,7 +279,7 @@ Backend Express + frontend Vite/React/Tailwind/shadcn, `docker-compose.yml` Post
 
 **Endpoint:** `GET/POST /api/admin/orang-tua`, `GET/PATCH/DELETE /api/admin/orang-tua/:id`, `POST /api/admin/orang-tua/:id/murid`, `DELETE /api/admin/orang-tua/:id/murid/:idMurid`, `GET /api/admin/murid/search?q=`.
 
-**Aturan:** NIK unik 16 digit; email unik bila diisi; pasangan orang tua–murid unik; orang tua berakun aktif minimal 1 anak; hapus → relasi & pengajuan ikut terhapus, akun dinonaktifkan; log `KELOLA_ORANG_TUA`/`PEMETAAN_ORANG_TUA`. NIK tidak pernah masuk log.
+**Aturan:** NIK unik 16 digit; email unik bila diisi; pasangan orang tua–murid unik; orang tua berakun aktif minimal 1 anak; hapus → relasi & pengajuan ikut terhapus, **akun ikut dihapus** (login memakai NIK, jadi akun tanpa data orang tua tidak bisa dipakai); log `KELOLA_ORANG_TUA`/`PEMETAAN_ORANG_TUA`. NIK tidak pernah masuk log.
 
 **Kriteria:** 1 orang tua ↔ 2 anak beda kelas; hubungkan murid sama 2× → "Murid sudah terhubung"; cari via NIS/no. HP berhasil; KPI sesuai DB.
 

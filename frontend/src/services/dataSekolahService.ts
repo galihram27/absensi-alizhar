@@ -50,8 +50,24 @@ export type LogSinkronisasi = {
 
 export type FilterMurid = { search: string; status: FilterStatus }
 
-export async function daftarKelas(tingkat: number) {
+/** Tanpa `tingkat` = semua kelas 7–9. */
+export async function daftarKelas(tingkat?: number) {
   const { data } = await api.get<Kelas[]>('/admin/kelas', { params: { tingkat } })
+  return data
+}
+
+export type HasilCariMurid = {
+  id: number
+  nis: string
+  nama: string
+  jenisKelamin: JenisKelamin | null
+  kelas: string
+  waliKelas: string | null
+}
+
+/** Autocomplete murid aktif (nama/NIS, minimal 2 huruf). */
+export async function cariMurid(teks: string) {
+  const { data } = await api.get<HasilCariMurid[]>('/admin/murid/search', { params: { q: teks } })
   return data
 }
 

@@ -69,6 +69,25 @@ export async function detailMurid(id: number) {
   });
 }
 
+/** Autocomplete murid aktif berdasarkan nama atau NIS (maks 10 hasil). */
+export async function cariMurid(teks: string) {
+  return prisma.murid.findMany({
+    where: {
+      aktif: true,
+      OR: [{ nama: { contains: teks, mode: "insensitive" } }, { nis: { contains: teks } }],
+    },
+    orderBy: { nama: "asc" },
+    take: 10,
+    select: {
+      id: true,
+      nis: true,
+      nama: true,
+      jenisKelamin: true,
+      kelas: { select: { namaKelas: true, waliKelas: { select: { nama: true } } } },
+    },
+  });
+}
+
 export async function daftarGuru(filter: { search: string; tanpaAkun: boolean }) {
   const kondisi: Prisma.GuruWhereInput = { aktif: true };
   if (filter.tanpaAkun) kondisi.idAkun = null;

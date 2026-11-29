@@ -1,3 +1,4 @@
+import { Prisma } from "@prisma/client";
 import type { ErrorRequestHandler, RequestHandler } from "express";
 import { AppError } from "../lib/AppError.js";
 
@@ -14,6 +15,13 @@ export const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
   // Body JSON tidak valid dari express.json()
   if (err instanceof SyntaxError && "body" in err) {
     res.status(400).json({ message: "Format data tidak valid." });
+    return;
+  }
+
+  // Pengaman terakhir untuk constraint UNIQUE (service biasanya sudah mengecek lebih dulu
+  // dengan pesan yang lebih jelas; ini menangani dua permintaan yang masuk bersamaan).
+  if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2002") {
+    res.status(409).json({ message: "Data sudah terdaftar." });
     return;
   }
 

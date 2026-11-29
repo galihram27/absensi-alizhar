@@ -2,7 +2,7 @@ import { Router } from "express";
 import { asyncHandler } from "../../../lib/asyncHandler.js";
 import { validate } from "../../../middleware/validate.js";
 import * as controller from "./data-sekolah.controller.js";
-import { daftarGuruQuery, daftarKelasQuery, daftarMuridQuery, eksporMuridQuery, idParams } from "./data-sekolah.schema.js";
+import { cariMuridQuery, daftarGuruQuery, daftarKelasQuery, daftarMuridQuery, eksporMuridQuery, idParams } from "./data-sekolah.schema.js";
 
 // Dipasang di /api/admin (path lengkap: /api/admin/kelas, /api/admin/murid/:id, /api/admin/guru)
 export const dataSekolahRouter = Router();
@@ -22,6 +22,9 @@ dataSekolahRouter.get(
   validate(eksporMuridQuery, "query"),
   asyncHandler(controller.eksporMurid),
 );
+
+// Harus sebelum "/murid/:id" agar "search" tidak dibaca sebagai id.
+dataSekolahRouter.get("/murid/search", validate(cariMuridQuery, "query"), asyncHandler(controller.cariMurid));
 
 dataSekolahRouter.get("/murid/:id", validate(idParams, "params"), asyncHandler(controller.detailMurid));
 

@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { dashboardRouter } from "./dashboard/dashboard.routes.js";
 import { dataSekolahRouter } from "./data-sekolah/data-sekolah.routes.js";
+import { orangTuaRouter } from "./orang-tua/orang-tua.routes.js";
 import { sinkronisasiRouter } from "./sinkronisasi/sinkronisasi.routes.js";
 
 // Gabungan semua router admin, dipasang di /api/admin.
@@ -10,4 +11,5 @@ export const adminRouter = Router();
 
 adminRouter.use("/dashboard", dashboardRouter);
 adminRouter.use("/sync", sinkronisasiRouter);
+adminRouter.use("/orang-tua", orangTuaRouter);
 adminRouter.use("/", dataSekolahRouter);

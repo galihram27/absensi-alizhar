@@ -17,6 +17,10 @@ const filterMurid = {
 export const daftarMuridQuery = z.object({ ...filterMurid, ...fieldPaginasi });
 export const eksporMuridQuery = z.object(filterMurid);
 
+export const cariMuridQuery = z.object({
+  q: z.string().trim().min(2, "Ketik minimal 2 huruf.").max(100),
+});
+
 export const daftarGuruQuery = z.object({
   search: z.string().trim().max(100).optional().default(""),
   tanpaAkun: z
@@ -29,4 +33,5 @@ export type DaftarKelasQuery = z.infer<typeof daftarKelasQuery>;
 export type IdParams = z.infer<typeof idParams>;
 export type DaftarMuridQuery = z.infer<typeof daftarMuridQuery>;
 export type EksporMuridQuery = z.infer<typeof eksporMuridQuery>;
+export type CariMuridQuery = z.infer<typeof cariMuridQuery>;
 export type DaftarGuruQuery = z.infer<typeof daftarGuruQuery>;
