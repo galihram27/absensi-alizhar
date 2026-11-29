@@ -31,6 +31,27 @@
     --color-badge-aktif-foreground: var(--badge-aktif-foreground);
     --color-badge-nonaktif: var(--badge-nonaktif);
     --color-badge-nonaktif-foreground: var(--badge-nonaktif-foreground);
+    --color-badge-peringatan: var(--badge-peringatan);
+    --color-badge-peringatan-foreground: var(--badge-peringatan-foreground);
+    --color-badge-bahaya: var(--badge-bahaya);
+    --color-badge-bahaya-foreground: var(--badge-bahaya-foreground);
+    --color-accent-yellow: var(--accent-yellow);
+    --color-accent-blue: var(--accent-blue);
+    --color-primary-strong: var(--primary-strong);
+
+    /* Status kehadiran (semua portal) */
+    --color-status-hadir: var(--status-hadir);
+    --color-status-hadir-foreground: var(--status-hadir-foreground);
+    --color-status-terlambat: var(--status-terlambat);
+    --color-status-terlambat-foreground: var(--status-terlambat-foreground);
+    --color-status-izin: var(--status-izin);
+    --color-status-izin-foreground: var(--status-izin-foreground);
+    --color-status-sakit: var(--status-sakit);
+    --color-status-sakit-foreground: var(--status-sakit-foreground);
+    --color-status-alfa: var(--status-alfa);
+    --color-status-alfa-foreground: var(--status-alfa-foreground);
+    --color-status-menunggu: var(--status-menunggu);
+    --color-status-menunggu-foreground: var(--status-menunggu-foreground);
 
     /* Token shadcn/ui */
     --color-sidebar-ring: var(--sidebar-ring);
@@ -96,6 +117,32 @@
     --badge-aktif-foreground: #15803D;
     --badge-nonaktif: #F1F5F9;
     --badge-nonaktif-foreground: #475569;
+    --badge-peringatan: #FEF3C7;
+    --badge-peringatan-foreground: #B45309;
+    --badge-bahaya: #FEE2E2;
+    --badge-bahaya-foreground: #B91C1C;
+
+    /* Aksen tambahan (garis atas KPI Guru Piket / Orang Tua) */
+    --accent-yellow: #F5B800;
+    --accent-blue: #2F9BE8;
+
+    /* Hijau tua: panel kiri Login & sidebar Orang Tua.
+       TODO(desain): hex final dari Figma. */
+    --primary-strong: #1B6B3A;
+
+    /* Status kehadiran: warna utama (titik/garis) + teks di atas latar mudanya */
+    --status-hadir: #16A34A;
+    --status-hadir-foreground: #15803D;
+    --status-terlambat: #F97316;
+    --status-terlambat-foreground: #C2410C;
+    --status-izin: #EAB308;
+    --status-izin-foreground: #A16207;
+    --status-sakit: #F59E0B;
+    --status-sakit-foreground: #B45309;
+    --status-alfa: #DC2626;
+    --status-alfa-foreground: #B91C1C;
+    --status-menunggu: #94A3B8;
+    --status-menunggu-foreground: #475569;
 
     /* Sidebar admin hijau */
     --sidebar: #277A45;

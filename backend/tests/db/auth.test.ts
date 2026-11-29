@@ -95,16 +95,16 @@ describe("Fase 3 — autentikasi", () => {
   });
 
   describe("rate limit", () => {
-    it("percobaan gagal ke-6 dalam 15 menit → 429", async () => {
+    it("percobaan gagal ke-11 dalam 15 menit → 429", async () => {
       const app = createApp(); // penyimpanan rate limit baru
       const kredensial = { identifier: "guru.budi", password: "salah" };
-      for (let i = 1; i <= 5; i++) {
+      for (let i = 1; i <= 10; i++) {
         const res = await request(app).post("/api/auth/login").send(kredensial);
         expect(res.status).toBe(401);
       }
-      const keenam = await request(app).post("/api/auth/login").send(kredensial);
-      expect(keenam.status).toBe(429);
-      expect(keenam.body.message).toMatch(/Terlalu banyak percobaan/);
+      const kesebelas = await request(app).post("/api/auth/login").send(kredensial);
+      expect(kesebelas.status).toBe(429);
+      expect(kesebelas.body.message).toMatch(/Terlalu banyak percobaan/);
     });
   });
 

@@ -1,0 +1,52 @@
+// Semua format tanggal/jam memakai zona Asia/Jakarta dan gaya Indonesia.
+const ZONA = 'Asia/Jakarta'
+
+/** "Senin, 16 November 2026" */
+export function formatTanggalPanjang(tanggal: Date | string = new Date()): string {
+  return new Intl.DateTimeFormat('id-ID', {
+    timeZone: ZONA,
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  }).format(new Date(tanggal))
+}
+
+/** "16 Nov 2026" */
+export function formatTanggalPendek(tanggal: Date | string): string {
+  return new Intl.DateTimeFormat('id-ID', { timeZone: ZONA, day: '2-digit', month: 'short', year: 'numeric' })
+    .format(new Date(tanggal))
+    .replace('.', '')
+}
+
+/** "07:15" */
+export function formatJam(tanggal: Date | string): string {
+  return new Intl.DateTimeFormat('id-ID', { timeZone: ZONA, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+    .format(new Date(tanggal))
+    .replace('.', ':')
+}
+
+function kunciHari(tanggal: Date): string {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: ZONA }).format(tanggal)
+}
+
+/** "Hari ini, 07:15 WIB" · "Kemarin, 19:22 WIB" · "12 Okt 2026, 14:05 WIB" */
+export function formatWaktuRelatif(tanggal: Date | string, sekarang: Date = new Date()): string {
+  const t = new Date(tanggal)
+  const jam = `${formatJam(t)} WIB`
+  const kemarin = new Date(sekarang.getTime() - 86_400_000)
+  if (kunciHari(t) === kunciHari(sekarang)) return `Hari ini, ${jam}`
+  if (kunciHari(t) === kunciHari(kemarin)) return `Kemarin, ${jam}`
+  return `${formatTanggalPendek(t)}, ${jam}`
+}
+
+const SAPAAN = /^(ust|ustz|ustadz|ibu|bapak|bpk|dr|dra|hj|h)\.?$/i
+
+/** Inisial maks. 2 huruf dari nama (gelar setelah koma dan sapaan diabaikan). */
+export function inisial(nama: string): string {
+  const kata = (nama.split(',')[0] ?? '')
+    .trim()
+    .split(/\s+/)
+    .filter((k) => k && !SAPAAN.test(k))
+  return ((kata[0]?.[0] ?? '') + (kata[1]?.[0] ?? '')).toUpperCase() || '?'
+}

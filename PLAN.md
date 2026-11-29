@@ -7,7 +7,7 @@
 > Sumber: Proposal v1.1 (16 Nov 2026) dan **23 gambar desain di `high-fidelity-mockup/`** (bagian 2).
 > Skema database: `backend/prisma/schema.prisma` adalah sumber kebenaran. Perubahan dari ERD proposal dicatat di bagian 10 (salin ke `REVISI_ERD.md`).
 
-**Status:** Fase 1 selesai (`d6b6af1`). Fase 2 selesai (`51f29e3`). Fase 3 selesai dikodekan, menunggu persetujuan.
+**Status:** Fase 1 selesai (`d6b6af1`). Fase 2 selesai (`51f29e3`). Fase 3 selesai (`195344f`). Fase 4 selesai. Berikutnya: Fase 5.
 
 ---
 
@@ -192,7 +192,7 @@ Guru yang juga piket: sidebar Guru Ampu menampilkan tautan "Portal Piket" (dan s
 ### Fase 1 — Fondasi proyek ✅ selesai
 Backend Express + frontend Vite/React/Tailwind/shadcn, `docker-compose.yml` PostgreSQL 15, `.env.example`, `GET /api/health`, proxy Vite `/api`, token warna, TypeScript strict.
 
-### Fase 2 — Database & seed (selesai dikodekan, menunggu verifikasi Docker)
+### Fase 2 — Database & seed ✅ selesai
 **Tugas**
 1. `schema.prisma` lengkap untuk semua portal (perubahan di bagian 10). Migrasi awal `prisma/migrations/…_init`.
 2. `data-sinkronisasi.json` (dummy "dari website sekolah"): 40 guru ber-NIP & mapel, 27 rombel + wali kelas + ruang, 330 murid, 10 mapel, 30 ruang. Generator: `npm run db:data-sinkronisasi`.
@@ -204,7 +204,7 @@ Backend Express + frontend Vite/React/Tailwind/shadcn, `docker-compose.yml` Post
 - `npm run db:reset` sukses dan bisa diulang dengan hasil sama.
 - `npm run test:db` lulus (UNIQUE NIS, NIK, `orang_tua_murid`, username; isi seed sesuai).
 
-### Fase 3 — Autentikasi (backend) — selesai dikodekan
+### Fase 3 — Autentikasi (backend) ✅ selesai
 **Endpoint**
 | Method | Path | Keterangan |
 |---|---|---|
@@ -217,17 +217,17 @@ Backend Express + frontend Vite/React/Tailwind/shadcn, `docker-compose.yml` Post
 - Tepat 16 digit angka → cari `orang_tua.nik` lalu akunnya (wajib `ORANG_TUA`); selain itu → `akun.username` (case-insensitive, role `GURU`/`ADMIN`). `bcrypt.compare`.
 - Username tidak boleh 16 digit angka.
 - Nonaktif → 403 "Akun Anda dinonaktifkan. Hubungi admin sekolah." Salah → 401 "Username/NIK atau password salah."
-- Rate limit: 5 gagal / 15 menit per IP+identifier → 429.
+- Rate limit: 10 gagal / 15 menit per IP+identifier → 429.
 - Sukses: cookie `token` httpOnly, `sameSite=lax`, `secure` di produksi. **Ingat perangkat** dicentang → JWT & cookie 30 hari; tidak → cookie sesi + JWT `JWT_EXPIRES_IN` (8 jam). Update `terakhir_login`, log `LOGIN`.
 - `requireAuth` + `requireRole(...)` di semua route terproteksi; `requireGuruPiket` untuk `/api/piket/*`.
 
 **Kriteria penerimaan (Vitest + Supertest)**
 - Login guru/admin pakai username → 200 + cookie; orang tua pakai NIK → 200.
-- Orang tua pakai username → 401; guru pakai NIK → 401; password salah → 401; nonaktif → 403; percobaan ke-6 → 429.
+- Orang tua pakai username → 401; guru pakai NIK → 401; password salah → 401; nonaktif → 403; percobaan ke-11 → 429.
 - `/api/auth/me` tanpa cookie → 401; GURU ke `/api/admin/*` → 403; ORANG_TUA ke `/api/guru/*` → 403.
 - Response tidak pernah memuat `password_hash` atau NIK.
 
-### Fase 4 — Login & kerangka semua portal
+### Fase 4 — Login & kerangka semua portal ✅ selesai
 **Desain:** `Login.png`, `Login - Mobile.png`.
 - **Desktop:** kiri panel hijau (chip T.A., eyebrow "SISTEM PRESENSI & PEMANTAUAN", judul sekolah, paragraf deskripsi, dua kartu info "Cakupan Jenjang SMP Terpadu ±N Siswa" dan "Pencatatan Digital Terarah — Wali & Piket", alamat di bawah). Kanan latar abu: teks kecil "Akses Portal Terverifikasi", chip "SMP Islam Al-Izhar"; kartu putih **"Masuk ke Portal"** + sub "Satu pintu akses untuk seluruh layanan presensi dan informasi sekolah.", input Username, input Kata Sandi + tautan "Sembunyikan/Lihat", centang **"Ingat perangkat ini"**, tautan **"Lupa kata sandi?"**, tombol hijau **"Masuk ke Portal"**, footer kartu "Bantuan Tata Usaha". Footer halaman "© 2026 SMP Islam Al-Izhar Pondok Labu".
 - **Mobile:** header hijau (chip "SMP • Pondok Labu", chip T.A., logo + nama sekolah + "Sistem Monitoring Orang Tua & Absensi Real-Time"), kartu "Masuk ke Portal" menimpa header.

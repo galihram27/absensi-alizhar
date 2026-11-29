@@ -10,6 +10,7 @@ import { buatAuthRouter } from "./modules/auth/auth.routes.js";
 import { guruAmpuRouter } from "./modules/guru-ampu/guru-ampu.routes.js";
 import { guruPiketRouter } from "./modules/guru-piket/guru-piket.routes.js";
 import { orangTuaRouter } from "./modules/orang-tua/orang-tua.routes.js";
+import { buatUmumRouter } from "./modules/umum/umum.routes.js";
 
 export function createApp() {
   const app = express();
@@ -23,6 +24,7 @@ export function createApp() {
   });
 
   app.use("/api/auth", buatAuthRouter());
+  app.use("/api", buatUmumRouter());
   app.use("/api/admin", requireAuth, requireRole("ADMIN"), adminRouter);
   app.use("/api/guru", requireAuth, requireRole("GURU"), guruAmpuRouter);
   app.use("/api/piket", requireAuth, requireRole("GURU"), requireGuruPiket, guruPiketRouter);

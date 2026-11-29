@@ -1,7 +1,118 @@
-import { createBrowserRouter } from 'react-router'
-import Beranda from '@/pages/publik/Beranda'
+import type { ReactNode } from 'react'
+import { createBrowserRouter, Navigate, Outlet, useLocation } from 'react-router'
+import { Loader2 } from 'lucide-react'
+import { HalamanSegera } from '@/components/bersama/HalamanSegera'
+import { AdminLayout } from '@/components/layout/AdminLayout'
+import { GuruLayout } from '@/components/layout/GuruLayout'
+import { OrangTuaLayout } from '@/components/layout/OrangTuaLayout'
+import { PiketLayout } from '@/components/layout/PiketLayout'
+import { useAuth } from '@/lib/AuthContext'
+import GantiPassword from '@/pages/publik/GantiPassword'
+import { Terlarang, TidakDitemukan } from '@/pages/publik/HalamanStatus'
+import Login from '@/pages/publik/Login'
+import { berandaRole, type Profil, type Role } from '@/services/authService'
 
-// Semua route aplikasi. Guard per role (ProtectedRoute) ditambahkan di Fase 4.
+function LayarMemuat() {
+  return (
+    <div className="flex min-h-screen items-center justify-center bg-surface" role="status" aria-live="polite">
+      <Loader2 className="size-8 animate-spin text-primary" />
+      <span className="sr-only">Memuat…</span>
+    </div>
+  )
+}
+
+/**
+ * Penjaga rute: wajib login, role sesuai, dan (bila ada) syarat tambahan.
+ * Role lain diarahkan ke beranda role-nya; akun yang wajib ganti password diarahkan ke /ganti-password.
+ */
+function ProtectedRoute({ roles, syarat, children }: { roles: Role[]; syarat?: (u: Profil) => boolean; children?: ReactNode }) {
+  const { user, memuat } = useAuth()
+  const location = useLocation()
+
+  if (memuat) return <LayarMemuat />
+  if (!user) return <Navigate to="/login" replace state={{ dari: location.pathname + location.search }} />
+  if (user.harusGantiPassword) return <Navigate to="/ganti-password" replace />
+  if (!roles.includes(user.role)) return <Navigate to={berandaRole(user.role)} replace />
+  if (syarat && !syarat(user)) return <Terlarang />
+  return children ?? <Outlet />
+}
+
+/** /login: bila sudah masuk, langsung ke beranda role. */
+function HanyaTamu({ children }: { children: ReactNode }) {
+  const { user, memuat } = useAuth()
+  if (memuat) return <LayarMemuat />
+  if (user) return <Navigate to={user.harusGantiPassword ? '/ganti-password' : berandaRole(user.role)} replace />
+  return children
+}
+
+function WajibLogin({ children }: { children: ReactNode }) {
+  const { user, memuat } = useAuth()
+  if (memuat) return <LayarMemuat />
+  if (!user) return <Navigate to="/login" replace />
+  return children
+}
+
+function BerandaAkar() {
+  const { user, memuat } = useAuth()
+  if (memuat) return <LayarMemuat />
+  return <Navigate to={user ? berandaRole(user.role) : '/login'} replace />
+}
+
 export const router = createBrowserRouter([
-  { path: '/', element: <Beranda /> },
+  { path: '/', element: <BerandaAkar /> },
+  { path: '/login', element: <HanyaTamu><Login /></HanyaTamu> },
+  { path: '/ganti-password', element: <WajibLogin><GantiPassword /></WajibLogin> },
+
+  {
+    path: '/admin',
+    element: <ProtectedRoute roles={['ADMIN']}><AdminLayout /></ProtectedRoute>,
+    children: [
+      { index: true, element: <HalamanSegera judul="Dashboard Admin" fase={5} /> },
+      { path: 'data', element: <HalamanSegera judul="Pengelolaan Data Siswa" fase={6} /> },
+      { path: 'orang-tua', element: <HalamanSegera judul="Data Orang Tua & Wali Murid" fase={7} /> },
+      { path: 'akun', element: <HalamanSegera judul="Kelola Akun Pengguna" fase={8} /> },
+      { path: 'laporan', element: <HalamanSegera judul="Laporan Presensi & Kedisiplinan" fase={9} /> },
+      { path: 'izin', element: <HalamanSegera judul="Pengajuan Izin" fase={14} /> },
+    ],
+  },
+  {
+    path: '/guru',
+    element: <ProtectedRoute roles={['GURU']}><GuruLayout /></ProtectedRoute>,
+    children: [
+      { index: true, element: <HalamanSegera judul="Dashboard Guru Ampu" fase={10} /> },
+      { path: 'jadwal', element: <HalamanSegera judul="Jadwal Mengajar Mingguan" fase={10} /> },
+      { path: 'absensi', element: <HalamanSegera judul="Absensi Pelajaran" fase={11} /> },
+      { path: 'absensi/:idJadwal', element: <HalamanSegera judul="Absensi Pelajaran" fase={11} /> },
+      { path: 'riwayat', element: <HalamanSegera judul="Riwayat Absensi Pelajaran" fase={11} /> },
+      {
+        path: 'verifikasi-izin',
+        element: (
+          <ProtectedRoute roles={['GURU']} syarat={(u) => u.isWaliKelas}>
+            <HalamanSegera judul="Verifikasi Izin" fase={14} />
+          </ProtectedRoute>
+        ),
+      },
+    ],
+  },
+  {
+    path: '/piket',
+    element: <ProtectedRoute roles={['GURU']} syarat={(u) => u.isGuruPiket}><PiketLayout /></ProtectedRoute>,
+    children: [
+      { index: true, element: <HalamanSegera judul="Dashboard Guru Piket" fase={12} /> },
+      { path: 'catat', element: <HalamanSegera judul="Catat Keterlambatan Siswa" fase={12} /> },
+      { path: 'riwayat', element: <HalamanSegera judul="Riwayat & Pembinaan Siswa" fase={12} /> },
+    ],
+  },
+  {
+    path: '/orang-tua',
+    element: <ProtectedRoute roles={['ORANG_TUA']}><OrangTuaLayout /></ProtectedRoute>,
+    children: [
+      { index: true, element: <HalamanSegera judul="Dashboard Orang Tua" fase={13} /> },
+      { path: 'kehadiran', element: <HalamanSegera judul="Kehadiran & Presensi Siswa" fase={13} /> },
+      { path: 'riwayat', element: <HalamanSegera judul="Riwayat Presensi" fase={13} /> },
+      { path: 'izin', element: <HalamanSegera judul="Pengajuan Izin & Sakit Siswa" fase={14} /> },
+    ],
+  },
+
+  { path: '*', element: <TidakDitemukan /> },
 ])
