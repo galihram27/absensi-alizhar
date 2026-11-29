@@ -7,3 +7,12 @@ export const env = {
   JWT_SECRET: process.env.JWT_SECRET ?? "",
   JWT_EXPIRES_IN: process.env.JWT_EXPIRES_IN ?? "8h",
 };
+
+export const adalahProduksi = env.NODE_ENV === "production";
+
+/** Rahasia JWT. Wajib diisi kecuali saat test otomatis. */
+export function ambilJwtSecret(): string {
+  if (env.JWT_SECRET) return env.JWT_SECRET;
+  if (env.NODE_ENV === "test") return "rahasia-khusus-test";
+  throw new Error("JWT_SECRET belum diisi di backend/.env");
+}

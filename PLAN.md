@@ -7,7 +7,7 @@
 > Sumber: Proposal v1.1 (16 Nov 2026) dan **23 gambar desain di `high-fidelity-mockup/`** (bagian 2).
 > Skema database: `backend/prisma/schema.prisma` adalah sumber kebenaran. Perubahan dari ERD proposal dicatat di bagian 10 (salin ke `REVISI_ERD.md`).
 
-**Status:** Fase 1 selesai (commit `d6b6af1`). Fase 2 selesai dikodekan dan lulus uji di PostgreSQL sementara (PGlite); menunggu verifikasi `npm run db:reset` di PostgreSQL Docker.
+**Status:** Fase 1 selesai (`d6b6af1`). Fase 2 selesai (`51f29e3`). Fase 3 selesai dikodekan, menunggu persetujuan.
 
 ---
 
@@ -204,7 +204,7 @@ Backend Express + frontend Vite/React/Tailwind/shadcn, `docker-compose.yml` Post
 - `npm run db:reset` sukses dan bisa diulang dengan hasil sama.
 - `npm run test:db` lulus (UNIQUE NIS, NIK, `orang_tua_murid`, username; isi seed sesuai).
 
-### Fase 3 — Autentikasi (backend)
+### Fase 3 — Autentikasi (backend) — selesai dikodekan
 **Endpoint**
 | Method | Path | Keterangan |
 |---|---|---|

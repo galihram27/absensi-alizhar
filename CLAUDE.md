@@ -32,7 +32,7 @@ cd backend && npm run dev        # tsx watch
 npm test                         # vitest run (backend/tests/, tanpa DB)
 npm run test:db                  # test yang butuh DB berisi seed (tests/db/)
 npm run seed
-npm run db:reset                 # prisma migrate reset --force (+ seed)
+npm run db:reset                 # prisma migrate reset --force (+ seed) — dijalankan USER; Prisma menolak bila dipanggil Claude Code
 npm run db:data-sinkronisasi     # buat ulang prisma/data-sinkronisasi.json (dummy)
 npx tsc --noEmit
 
