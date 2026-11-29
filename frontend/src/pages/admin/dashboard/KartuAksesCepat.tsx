@@ -1,7 +1,12 @@
+import { useState } from 'react'
 import { Link } from 'react-router'
-import { ArrowRight, Download, FileText, RefreshCw, UserCog, type LucideIcon } from 'lucide-react'
+import { ArrowRight, Download, FileText, Loader2, RefreshCw, UserCog, type LucideIcon } from 'lucide-react'
+import { toast } from 'sonner'
 import { Kartu } from '@/components/bersama/Kartu'
+import { getErrorMessage } from '@/lib/api'
+import { awalBulanIni, tanggalHariIni } from '@/lib/tanggal'
 import { cn } from '@/lib/utils'
+import { unduh } from '@/services/laporanService'
 
 /** Kartu "Akses Cepat Admin". */
 export function KartuAksesCepat() {
@@ -14,10 +19,38 @@ export function KartuAksesCepat() {
         {/* Mockup: "Tambah Siswa Baru" — diganti karena murid selalu dari data sekolah (PLAN.md Fase 6). TODO(desain) */}
         <TombolAkses ke="/admin/data?sinkron=1" ikon={RefreshCw} label="Sinkronisasi Data" utama />
         <TombolAkses ke="/admin/akun" ikon={UserCog} label="Kelola Akun Pengguna" utama />
-        {/* TODO: unduh PDF rekap bulan berjalan langsung dari sini setelah Laporan selesai (Fase 9). */}
-        <TombolAkses ke="/admin/laporan" ikon={Download} label="Unduh Laporan Bulanan" ikonKanan={FileText} />
+        <TombolUnduhLaporanBulanan />
       </div>
     </Kartu>
+  )
+}
+
+/** Langsung mengunduh PDF rekap kehadiran per rombel dari tanggal 1 bulan ini sampai hari ini. */
+function TombolUnduhLaporanBulanan() {
+  const [mengunduh, setMengunduh] = useState(false)
+
+  async function unduhPdf() {
+    setMengunduh(true)
+    try {
+      await unduh('kehadiran', { dari: awalBulanIni(), sampai: tanggalHariIni() }, 'pdf')
+    } catch (err) {
+      toast.error(getErrorMessage(err, 'Gagal mengunduh laporan bulanan.'))
+    } finally {
+      setMengunduh(false)
+    }
+  }
+
+  return (
+    <button
+      type="button"
+      onClick={() => void unduhPdf()}
+      disabled={mengunduh}
+      className="flex min-h-11 w-full items-center gap-3 rounded-lg bg-muted px-4 py-3 text-left text-sm font-semibold text-foreground transition-colors hover:bg-muted/70 disabled:opacity-60"
+    >
+      {mengunduh ? <Loader2 className="size-5 shrink-0 animate-spin" /> : <Download className="size-5 shrink-0" />}
+      <span className="flex-1">Unduh Laporan Bulanan</span>
+      <FileText className="size-4 shrink-0 text-muted-foreground" />
+    </button>
   )
 }
 

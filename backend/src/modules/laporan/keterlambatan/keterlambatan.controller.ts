@@ -1,0 +1,14 @@
+import type { Request, Response } from "express";
+import { kirimBerkas } from "../laporan.bersama.js";
+import type { EksporLaporan, FilterLaporan } from "../laporan.schema.js";
+import * as service from "./keterlambatan.service.js";
+
+export async function daftar(req: Request, res: Response) {
+  const { page, limit, ...filter } = req.query as unknown as FilterLaporan;
+  res.status(200).json(await service.daftar(filter, page, limit));
+}
+
+export async function ekspor(req: Request, res: Response) {
+  const { format, ...filter } = req.query as unknown as EksporLaporan;
+  kirimBerkas(res, await service.ekspor(filter, format));
+}

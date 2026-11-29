@@ -46,3 +46,22 @@ export function keJamDb(jam: string): Date {
 export function keWaktuJakarta(tanggal: string, jam: string): Date {
   return new Date(`${tanggal}T${jam}:00+07:00`);
 }
+
+const NAMA_BULAN_PENDEK = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+
+/** "2026-11-16" (atau Date dari kolom @db.Date) → "16 Nov 2026". */
+export function formatTanggalIndonesia(tanggal: string | Date): string {
+  const teks = typeof tanggal === "string" ? tanggal : tanggal.toISOString().slice(0, 10);
+  const [tahun, bulan, hari] = teks.split("-");
+  return `${hari} ${NAMA_BULAN_PENDEK[Number(bulan) - 1]} ${tahun}`;
+}
+
+/** Titik waktu (timestamptz) → "16 Nov 2026 07:15" menurut jam Jakarta. */
+export function formatWaktuJakarta(waktu: Date): string {
+  return `${formatTanggalIndonesia(tanggalHariIni(waktu))} ${jamSekarang(waktu)}`;
+}
+
+/** Nilai kolom @db.Time → "07:15". */
+export function jamDariKolomTime(jam: Date): string {
+  return jam.toISOString().slice(11, 16);
+}

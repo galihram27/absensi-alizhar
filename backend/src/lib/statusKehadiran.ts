@@ -42,3 +42,24 @@ export function statusPersenHadir(persen: number | null): StatusPersen {
   if (persen >= AMBANG_PERLU_PERHATIAN) return "PERLU_PERHATIAN";
   return "RENDAH";
 }
+
+// ── Pembinaan keterlambatan (PLAN.md §4 no. 4) ──
+
+export type StatusPembinaan = "SEDANG" | "SELESAI_MANUAL" | "SELESAI_OTOMATIS";
+
+/**
+ * SEDANG  : belum diselesaikan piket dan belum lewat durasi pembinaan.
+ * SELESAI_MANUAL  : tombol "Selesaikan" ditekan piket sebelum durasi habis ("Disubmit piket").
+ * SELESAI_OTOMATIS: durasi pembinaan sudah lewat ("Otomatis").
+ */
+export function statusPembinaan(
+  pembinaanMulai: Date,
+  diselesaikanPada: Date | null,
+  durasiMenit: number,
+  sekarang: Date = new Date(),
+): StatusPembinaan {
+  const batasSelesai = pembinaanMulai.getTime() + durasiMenit * 60_000;
+  if (diselesaikanPada && diselesaikanPada.getTime() < batasSelesai) return "SELESAI_MANUAL";
+  if (sekarang.getTime() >= batasSelesai) return "SELESAI_OTOMATIS";
+  return diselesaikanPada ? "SELESAI_MANUAL" : "SEDANG";
+}
