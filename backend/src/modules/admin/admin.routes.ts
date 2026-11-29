@@ -1,8 +1,13 @@
 import { Router } from "express";
-import { asyncHandler } from "../../lib/asyncHandler.js";
-import * as dashboardController from "./dashboard.controller.js";
+import { dashboardRouter } from "./dashboard/dashboard.routes.js";
+import { dataSekolahRouter } from "./data-sekolah/data-sekolah.routes.js";
+import { sinkronisasiRouter } from "./sinkronisasi/sinkronisasi.routes.js";
 
-// Semua endpoint /api/admin/* (sudah dilindungi requireAuth + requireRole('ADMIN') di app.ts).
+// Gabungan semua router admin, dipasang di /api/admin.
+// Proteksi (requireAuth + requireRole('ADMIN')) sudah dipasang di app.ts.
+// Daftar endpoint tiap fitur ada di file *.routes.ts masing-masing subfolder.
 export const adminRouter = Router();
 
-adminRouter.get("/dashboard", asyncHandler(dashboardController.ambil));
+adminRouter.use("/dashboard", dashboardRouter);
+adminRouter.use("/sync", sinkronisasiRouter);
+adminRouter.use("/", dataSekolahRouter);

@@ -1,5 +1,5 @@
-import { persenHadir, statusPersenHadir, type StatusPersen } from "../../lib/statusKehadiran.js";
-import { keTanggalDb, tanggalHariIni } from "../../lib/waktu.js";
+import { persenHadir, statusPersenHadir, type StatusPersen } from "../../../lib/statusKehadiran.js";
+import { keTanggalDb, tanggalHariIni } from "../../../lib/waktu.js";
 import * as repo from "./dashboard.repository.js";
 
 const JUMLAH_AKTIVITAS_DITAMPILKAN = 5;

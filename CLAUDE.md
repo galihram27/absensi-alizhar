@@ -57,7 +57,17 @@ Setiap fase ditutup dengan `npx tsc --noEmit` dan test relevan lulus, lalu **sat
 
 ## Arsitektur backend (wajib dipatuhi)
 
-Kode dikelompokkan **per aktor** di `backend/src/modules/` (`auth`, `umum`, `admin`, `laporan`, `guru-ampu`, `guru-piket`, `orang-tua`). Tiap fitur berlapis:
+Kode dikelompokkan **per aktor** di `backend/src/modules/` (`auth`, `umum`, `admin`, `laporan`, `guru-ampu`, `guru-piket`, `orang-tua`). Modul yang punya beberapa fitur dibagi **satu subfolder per fitur**, masing-masing dengan file `*.routes.ts` sendiri; file `<modul>.routes.ts` di akar modul hanya menggabungkan router subfolder. Contoh:
+
+```
+modules/admin/
+├── admin.routes.ts        # adminRouter.use("/dashboard", dashboardRouter) ...
+├── dashboard/             # dashboard.{routes,controller,service,repository}.ts
+├── data-sekolah/          # data-sekolah.{routes,schema,controller,service,repository}.ts
+└── sinkronisasi/
+```
+
+Modul kecil (`auth`, `umum`) tetap datar. Tiap fitur berlapis:
 
 ```
 *.routes.ts -> middleware -> *.controller.ts -> *.service.ts -> *.repository.ts -> Prisma

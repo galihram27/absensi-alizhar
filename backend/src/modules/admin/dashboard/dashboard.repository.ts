@@ -1,5 +1,5 @@
-import { prisma } from "../../lib/prisma.js";
-import { SQL_STATUS_HARIAN } from "../../lib/statusKehadiran.js";
+import { prisma } from "../../../lib/prisma.js";
+import { SQL_STATUS_HARIAN } from "../../../lib/statusKehadiran.js";
 
 /** Jumlah rombel & murid aktif per tingkat. */
 export async function ringkasanPerTingkat() {

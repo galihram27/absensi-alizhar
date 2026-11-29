@@ -7,7 +7,7 @@
 > Sumber: Proposal v1.1 (16 Nov 2026) dan **23 gambar desain di `high-fidelity-mockup/`** (bagian 2).
 > Skema database: `backend/prisma/schema.prisma` adalah sumber kebenaran. Perubahan dari ERD proposal dicatat di bagian 10 (salin ke `REVISI_ERD.md`).
 
-**Status:** Fase 1 selesai (`d6b6af1`). Fase 2 selesai (`51f29e3`). Fase 3 selesai (`195344f`). Fase 4 selesai (`0fa8a88`). Fase 5 selesai. Berikutnya: Fase 6.
+**Status:** Fase 1 selesai (`d6b6af1`). Fase 2 selesai (`51f29e3`). Fase 3 selesai (`195344f`). Fase 4 selesai (`0fa8a88`). Fase 5 selesai (`8201ebc`). Fase 6 selesai. Berikutnya: Fase 7.
 
 ---
 
@@ -143,11 +143,11 @@ absensi-alizhar/
 │   │   ├── modules/
 │   │   │   ├── auth/          # login, logout, me, ganti password
 │   │   │   ├── umum/          # tahun ajaran aktif, ringkasan publik login, notifikasi (semua role)
-│   │   │   ├── admin/         # dashboard, data-sekolah, sinkronisasi, orang-tua, akun, verifikasi-izin
+│   │   │   ├── admin/         # admin.routes.ts + subfolder per fitur: dashboard/, data-sekolah/, sinkronisasi/, orang-tua/, akun/, verifikasi-izin/
 │   │   │   ├── laporan/       # rekap kehadiran, keterlambatan, aktivitas, export
-│   │   │   ├── guru-ampu/     # dashboard, jadwal, absensi, riwayat, verifikasi-izin (wali kelas)
-│   │   │   ├── guru-piket/    # dashboard, keterlambatan, pembinaan, riwayat
-│   │   │   └── orang-tua/     # dashboard, kehadiran, riwayat, pengajuan-izin
+│   │   │   ├── guru-ampu/     # subfolder: dashboard/, jadwal/, absensi/, riwayat/, verifikasi-izin/ (wali kelas)
+│   │   │   ├── guru-piket/    # subfolder: dashboard/, keterlambatan/, riwayat/
+│   │   │   └── orang-tua/     # subfolder: dashboard/, kehadiran/, riwayat/, pengajuan-izin/
 │   │   ├── middleware/
 │   │   ├── lib/
 │   │   ├── app.ts
@@ -259,7 +259,7 @@ Backend Express + frontend Vite/React/Tailwind/shadcn, `docker-compose.yml` Post
 
 **Kriteria:** angka sesuai query manual; aktivitas terbaru di atas; tombol akses cepat benar.
 
-### Fase 6 — Admin: Pengelolaan Data Siswa & Sinkronisasi
+### Fase 6 — Admin: Pengelolaan Data Siswa & Sinkronisasi ✅ selesai
 **Desain** `Admin - Pengelolaan Data.png`: eyebrow "DATA INDUK AKADEMIK • T.A. …", judul "Pengelolaan Data Siswa", chip tanggal, tombol "Export Data", tombol hijau (lihat keputusan); tab **Kelas 7/8/9**, chip rombel **A–I** (dari data), kotak "Rombel Terpilih: Kelas 8–B • N Siswa" + "x% Aktif"; search nama/NIS, filter Status; tabel NO, Nama Siswa + NIS, Jenis Kelamin, Wali Kelas, Status, Aksi. Pilihan di query string `?tingkat=8&rombel=B`.
 
 **Keputusan:** murid selalu dari data sekolah (sinkronisasi), tidak ada tambah/ubah manual. Tombol "+ Tambah Siswa Baru" → **"Sinkronisasi Data"** (dialog konfirmasi, `?sinkron=1`); ikon pensil → **"Lihat"** (dialog detail read-only: NIS, nama, jenis kelamin, kelas, wali kelas, orang tua terhubung). Waktu & status sinkronisasi terakhir tampil kecil di bawah tombol. Tab Jadwal/Data Guru tidak dikerjakan (tidak ada desain).

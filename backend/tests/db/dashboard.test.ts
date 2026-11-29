@@ -3,7 +3,7 @@ import { afterAll, describe, expect, it } from "vitest";
 import { createApp } from "../../src/app.js";
 import { prisma } from "../../src/lib/prisma.js";
 import { persenHadir, statusHarianDariSesi, type StatusHarian } from "../../src/lib/statusKehadiran.js";
-import { ambilDashboard } from "../../src/modules/admin/dashboard.service.js";
+import { ambilDashboard } from "../../src/modules/admin/dashboard/dashboard.service.js";
 
 const app = createApp();
 

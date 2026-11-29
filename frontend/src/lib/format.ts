@@ -51,7 +51,17 @@ export function formatJamAtauRelatif(tanggal: Date | string, sekarang: Date = ne
   return kunciHari(t) === kunciHari(sekarang) ? `${formatJam(t)} WIB` : formatWaktuRelatif(t, sekarang)
 }
 
-const SAPAAN =/^(ust|ustz|ustadz|ibu|bapak|bpk|dr|dra|hj|h)\.?$/i
+/** "081288349910" → "0812-8834-9910" (dikelompokkan per 4 digit). */
+export function formatNoHp(noHp: string | null): string {
+  if (!noHp) return '-'
+  const angka = noHp.replace(/\D/g, '')
+  return angka.match(/.{1,4}/g)?.join('-') ?? noHp
+}
+
+export const LABEL_JENIS_KELAMIN = { LAKI_LAKI: 'Laki-laki', PEREMPUAN: 'Perempuan' } as const
+export const LABEL_HUBUNGAN = { AYAH: 'Ayah', IBU: 'Ibu', WALI: 'Wali' } as const
+
+const SAPAAN = /^(ust|ustz|ustadz|ibu|bapak|bpk|dr|dra|hj|h)\.?$/i
 
 /** Inisial maks. 2 huruf dari nama (gelar setelah koma dan sapaan diabaikan). */
 export function inisial(nama: string): string {
