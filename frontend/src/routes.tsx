@@ -13,6 +13,7 @@ import Login from '@/pages/publik/Login'
 import DashboardAdmin from '@/pages/admin/Dashboard'
 import PengelolaanData from '@/pages/admin/PengelolaanData'
 import DataOrangTua from '@/pages/admin/DataOrangTua'
+import KelolaAkun from '@/pages/admin/KelolaAkun'
 import { berandaRole, type Profil, type Role } from '@/services/authService'
 
 function LayarMemuat() {
@@ -73,7 +74,7 @@ export const router = createBrowserRouter([
       { index: true, element: <DashboardAdmin /> },
       { path: 'data', element: <PengelolaanData /> },
       { path: 'orang-tua', element: <DataOrangTua /> },
-      { path: 'akun', element: <HalamanSegera judul="Kelola Akun Pengguna" fase={8} /> },
+      { path: 'akun', element: <KelolaAkun /> },
       { path: 'laporan', element: <HalamanSegera judul="Laporan Presensi & Kedisiplinan" fase={9} /> },
       { path: 'izin', element: <HalamanSegera judul="Pengajuan Izin" fase={14} /> },
     ],

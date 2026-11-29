@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { akunRouter } from "./akun/akun.routes.js";
 import { dashboardRouter } from "./dashboard/dashboard.routes.js";
 import { dataSekolahRouter } from "./data-sekolah/data-sekolah.routes.js";
 import { orangTuaRouter } from "./orang-tua/orang-tua.routes.js";
@@ -12,4 +13,5 @@ export const adminRouter = Router();
 adminRouter.use("/dashboard", dashboardRouter);
 adminRouter.use("/sync", sinkronisasiRouter);
 adminRouter.use("/orang-tua", orangTuaRouter);
+adminRouter.use("/akun", akunRouter);
 adminRouter.use("/", dataSekolahRouter);

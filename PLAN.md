@@ -7,7 +7,7 @@
 > Sumber: Proposal v1.1 (16 Nov 2026) dan **23 gambar desain di `high-fidelity-mockup/`** (bagian 2).
 > Skema database: `backend/prisma/schema.prisma` adalah sumber kebenaran. Perubahan dari ERD proposal dicatat di bagian 10 (salin ke `REVISI_ERD.md`).
 
-**Status:** Fase 1 selesai (`d6b6af1`). Fase 2 selesai (`51f29e3`). Fase 3 selesai (`195344f`). Fase 4 selesai (`0fa8a88`). Fase 5 selesai (`8201ebc`). Fase 6 selesai (`ab561e9`). Fase 7 selesai. Berikutnya: Fase 8.
+**Status:** Fase 1 selesai (`d6b6af1`). Fase 2 selesai (`51f29e3`). Fase 3 selesai (`195344f`). Fase 4 selesai (`0fa8a88`). Fase 5 selesai (`8201ebc`). Fase 6 selesai (`ab561e9`). Fase 7 selesai (`928a5e3`). Fase 8 selesai. Berikutnya: Fase 9.
 
 ---
 
@@ -283,7 +283,7 @@ Backend Express + frontend Vite/React/Tailwind/shadcn, `docker-compose.yml` Post
 
 **Kriteria:** 1 orang tua ↔ 2 anak beda kelas; hubungkan murid sama 2× → "Murid sudah terhubung"; cari via NIS/no. HP berhasil; KPI sesuai DB.
 
-### Fase 8 — Admin: Kelola Akun
+### Fase 8 — Admin: Kelola Akun ✅ selesai
 **Desain** `Admin - Kelola Akun.png`: eyebrow "MANAJEMEN AKSES", judul "Kelola Akun Pengguna", tombol "+ Tambah Akun Baru"; KPI Total/Guru/Orang Tua/Admin; search, filter Role & Status; tabel "Daftar Akun Terdaftar" (chip "x dari N akun"): NO, Nama Pengguna (inisial + nama + "{email/username/NIK tersamar} • {keterangan}"), Role (teks), Terakhir Login ("Hari ini, 07:15 WIB"), Status (badge), Aksi "Edit" + "Reset Password".
 
 **Keputusan:** keterangan guru "Guru Ampu"/"Guru Piket"/"Wali Kelas 7A"; orang tua "Wali Murid {kelas anak}"; admin → username. Hapus akun di modal Edit. "Real-time" = polling 60 detik.

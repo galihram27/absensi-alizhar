@@ -30,7 +30,12 @@ export function DialogKonfirmasi({ terbuka, judul, pesan, labelAksi, berbahaya, 
           <Button variant="outline" onClick={onBatal} disabled={memproses}>
             Batal
           </Button>
-          <Button variant={berbahaya ? 'destructive' : 'default'} onClick={onKonfirmasi} disabled={memproses}>
+          <Button
+            onClick={onKonfirmasi}
+            disabled={memproses}
+            // Aksi berbahaya (hapus, reset password, lepas) memakai tombol merah penuh agar jelas berbeda.
+            className={berbahaya ? 'bg-destructive text-destructive-foreground hover:bg-destructive/90' : undefined}
+          >
             {memproses && <Loader2 className="size-4 animate-spin" />}
             {labelAksi}
           </Button>

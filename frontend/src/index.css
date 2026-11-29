@@ -71,6 +71,7 @@
     --color-input: var(--input);
     --color-border: var(--border);
     --color-destructive: var(--destructive);
+    --color-destructive-foreground: var(--destructive-foreground);
     --color-accent-foreground: var(--accent-foreground);
     --color-accent: var(--accent);
     --color-muted-foreground: var(--muted-foreground);
@@ -168,6 +169,7 @@
     --accent: oklch(0.97 0 0);
     --accent-foreground: oklch(0.205 0 0);
     --destructive: oklch(0.577 0.245 27.325);
+    --destructive-foreground: #FFFFFF; /* teks di atas tombol merah penuh */
     --border: oklch(0.922 0 0);
     --input: oklch(0.922 0 0);
     --chart-1: oklch(0.87 0 0);
@@ -190,5 +192,26 @@
   }
   h1, h2, h3 {
     @apply font-bold;
+  }
+
+  /* Kursor tangan untuk semua elemen yang bisa diklik (Tailwind v4 bawaannya panah biasa). */
+  button,
+  [role="button"],
+  [role="tab"],
+  [role="radio"],
+  [role="option"],
+  [role="menuitem"],
+  [role="combobox"],
+  input[type="checkbox"],
+  summary {
+    cursor: pointer;
+  }
+
+  /* Elemen nonaktif: kursor "tidak diizinkan" supaya jelas tidak bisa diklik. */
+  button:disabled,
+  [role="button"][aria-disabled="true"],
+  [role="option"][data-disabled],
+  [role="menuitem"][data-disabled] {
+    cursor: not-allowed;
   }
 }
