@@ -16,5 +16,5 @@
     "verbatimModuleSyntax": true,
     "noEmit": true
   },
-  "include": ["src", "tests", "prisma", "vitest.config.ts"]
+  "include": ["src", "tests", "prisma", "vitest.config.ts", "vitest.db.config.ts"]
 }

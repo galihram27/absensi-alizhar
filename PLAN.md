@@ -1,11 +1,13 @@
-# Rencana Pengembangan — Login & Panel Admin
+# Rencana Pengembangan — Aplikasi Lengkap
 
-**Proyek:** Sistem Monitoring Orang Tua & Absensi Real-Time — SMP Al-Izhar Pondok Labu
-**Cakupan tahap ini:** Halaman Login + seluruh Panel Admin (Dashboard, Pengelolaan Data, Data Orang Tua, Kelola Akun, Laporan)
-**Dokumen ini ditujukan untuk:** agent Claude Code di VS Code. Kerjakan fase demi fase, berurutan. Jangan lanjut ke fase berikutnya sebelum kriteria penerimaan fase sekarang terpenuhi.
+**Proyek:** Sistem Monitoring Orang Tua & Absensi Real-Time — SMP Islam Al-Izhar Pondok Labu
+**Cakupan:** seluruh aplikasi web sampai siap dipakai: Login, Panel Admin, Portal Guru Ampu, Portal Guru Piket, Portal Orang Tua (desktop & mobile), Pengajuan Izin, Notifikasi, hingga rilis.
+**Dokumen ini ditujukan untuk:** agent Claude Code di VS Code. Kerjakan fase demi fase, berurutan. Jangan lanjut ke fase berikutnya sebelum kriteria penerimaan fase sekarang terpenuhi dan user menyetujui (lihat `CLAUDE.md`).
 
-> Sumber: Proposal v1.1 (16 Nov 2026) dan desain UI (frame Login, Dashboard Admin, Pengelolaan Data, Kelola Akun, Laporan).
-> Skema database: lihat `REVISI_ERD.md` dan `schema.prisma` di folder yang sama. **Pakai `schema.prisma` itu sebagai sumber kebenaran.**
+> Sumber: Proposal v1.1 (16 Nov 2026) dan **23 gambar desain di `high-fidelity-mockup/`** (bagian 2).
+> Skema database: `backend/prisma/schema.prisma` adalah sumber kebenaran. Perubahan dari ERD proposal dicatat di bagian 10 (salin ke `REVISI_ERD.md`).
+
+**Status:** Fase 1 selesai (commit `d6b6af1`). Fase 2 selesai dikodekan dan lulus uji di PostgreSQL sementara (PGlite); menunggu verifikasi `npm run db:reset` di PostgreSQL Docker.
 
 ---
 
@@ -13,384 +15,470 @@
 
 1. Bahasa UI: **Bahasa Indonesia** (semua label, pesan error, toast).
 2. Kode, nama variabel, dan nama file dalam bahasa Inggris boleh, tapi **nama tabel/kolom database mengikuti `schema.prisma`** (bahasa Indonesia, snake_case lewat `@map`).
-3. Jangan pernah memakai data nyata murid/orang tua. Seed hanya data sintetis.
-4. Setiap fase diakhiri dengan: `npx tsc --noEmit` dan test yang relevan lulus. Commit per fase dengan pesan yang jelas.
-5. Jika desain tidak menjelaskan sesuatu, ikuti bagian **"Keputusan default"** di akhir dokumen, dan tandai di kode dengan komentar `// TODO(desain): ...`.
-6. Jangan mengerjakan modul Guru Ampu, Guru Piket, atau Orang Tua selain yang disebut di dokumen ini (cukup halaman placeholder setelah login).
-7. **Patuhi struktur modul & lapisan** di bagian 1 dan 2: kode per aktor di `modules/`, route tidak berisi logika, controller tidak memanggil Prisma langsung, query database hanya ada di repository. Lapisan cukup berupa **fungsi biasa yang di-export** (tanpa class, tanpa dependency injection). Jangan menambah library di luar yang tercantum di bagian 1 tanpa alasan kuat.
+3. Jangan pernah memakai data nyata murid/orang tua. Seed hanya data sintetis. Nama di gambar mockup hanya contoh: jangan disalin ke seed atau di-hardcode.
+4. Setiap fase diakhiri dengan: `npx tsc --noEmit` dan test yang relevan lulus, laporan ke user, lalu commit setelah disetujui.
+5. **Tampilan mengikuti gambar di `high-fidelity-mockup/`** (skill `frontend-design`). Jika gambar tidak menjelaskan sesuatu, ikuti bagian **"Keputusan default"** dan tandai di kode dengan `// TODO(desain): ...`.
+6. **Patuhi struktur modul & lapisan** (bagian 1 dan 3): kode per aktor di `modules/`, route tidak berisi logika, controller tidak memanggil Prisma langsung, query database hanya di repository. Lapisan berupa **fungsi biasa yang di-export** (tanpa class, tanpa dependency injection). Jangan menambah library di luar bagian 1 tanpa alasan kuat.
+7. Aturan waktu sekolah (batas masuk, jadwal bel, durasi pembinaan, ambang BK) hanya diambil dari `backend/src/lib/jamPelajaran.ts`, jangan ditulis ulang di tempat lain.
 
 ---
 
 ## 1. Stack & arsitektur (layered)
 
-Satu repository `absensi-alizhar/` berisi `frontend/` (tampilan), `backend/` (API), dan `docs/` (dokumentasi). Frontend dan backend punya `package.json` sendiri dan dijalankan di terminal masing-masing. Tidak ada monorepo/paket bersama, tidak ada Socket.IO.
+Satu repository `absensi-alizhar/` berisi `frontend/` (tampilan), `backend/` (API), dan `docs/`. Frontend dan backend punya `package.json` sendiri. Tidak ada monorepo/paket bersama, tidak ada Socket.IO.
 
 ```
 Browser (React)  ──HTTP/JSON──▶  Express API  ──Prisma──▶  PostgreSQL
-   frontend/                         backend/
+   frontend/                         backend/        └─▶ backend/uploads/ (lampiran izin)
 ```
 
 | Lapisan | Pilihan | Catatan |
 |---|---|---|
-| Frontend | React + TypeScript + Vite + Tailwind CSS + **shadcn/ui** | Komponen dasar (Button, Input, Table, Dialog, Select, Badge) dari shadcn/ui di `components/ui/` |
+| Frontend | React + TypeScript + Vite + Tailwind CSS v4 + **shadcn/ui** | Komponen dasar di `components/ui/`. Ikon `lucide-react` |
 | Routing | React Router | |
-| Panggil API | `axios` (satu instance di `src/lib/api.ts`), dibungkus per fitur di `src/services/` | Data diambil dengan `useEffect` + `useState` biasa |
-| Backend | Node.js 20 + Express + TypeScript | **Modul per aktor**, tiap modul berlapis: routes → controller → service → repository → Prisma |
-| Database | PostgreSQL + Prisma ORM | |
-| Auth | Password di-hash **bcrypt**, sesi pakai **JWT di cookie httpOnly** | |
-| Validasi input | `zod` di backend saja | Frontend cukup validasi sederhana (wajib diisi) |
-| Testing | Vitest + Supertest untuk endpoint penting (auth, akun) | Frontend dites manual pakai checklist |
+| Panggil API | `axios` (satu instance di `src/lib/api.ts`), dibungkus per fitur di `src/services/` | Data diambil dengan `useEffect` + `useState` |
+| Backend | Node.js ≥ 22 + Express 5 + TypeScript | **Modul per aktor**, berlapis routes → controller → service → repository → Prisma |
+| Database | PostgreSQL 15 + **Prisma 6.19** | Prisma ≥ 7 tidak menerima `url` di datasource skema ini |
+| Auth | **bcrypt** + **JWT di cookie httpOnly**, `express-rate-limit` untuk login | |
+| Validasi input | `zod` di backend saja | Frontend cukup validasi sederhana |
+| Export | `exceljs` (Excel) dan `pdfkit` (PDF) di backend | Tombol Export/Unduh di Admin, Guru Ampu, Guru Piket |
+| Upload | `multer` (disk storage) | Lampiran pengajuan izin: PDF/JPG/PNG maks 5 MB |
+| "Real-time" | **Polling** HTTP (bukan WebSocket) | Lihat Keputusan default #6 |
+| Testing | Vitest + Supertest (unit & endpoint), `tests/db/` untuk test yang butuh database | Frontend dites manual dengan checklist |
 
 ### Modul & lapisan backend
 
-Kode backend dikelompokkan **per aktor** di `src/modules/` (`auth`, `admin`, `guru-ampu`, `guru-piket`, `orang-tua`, `laporan`). Di dalam setiap modul, satu fitur dipecah menjadi beberapa file berlapis:
-
 ```
-Request ─▶ *.routes.ts ─▶ middleware ─▶ *.controller.ts ─▶ *.service.ts ─▶ *.repository.ts ─▶ Prisma ─▶ PostgreSQL
-                                          (HTTP)          (aturan bisnis)   (query DB)
+Request ─▶ *.routes.ts ─▶ middleware ─▶ *.controller.ts ─▶ *.service.ts ─▶ *.repository.ts ─▶ Prisma
 ```
 
 | File | Tugas | Tidak boleh |
 |---|---|---|
-| `*.routes.ts` | Daftar URL + method, pasang middleware & validasi, arahkan ke controller | Berisi logika |
-| `*.schema.ts` | Skema zod untuk body/query endpoint | |
-| `*.controller.ts` | Baca `req` (params, query, body, `req.user`), panggil service, kirim `res.status().json()` | Memanggil Prisma langsung |
-| `*.service.ts` | Aturan bisnis: cek NIK/username, hash password, aturan "admin terakhir", hitung laporan, proses sinkronisasi, catat log aktivitas | Mengenal `req`/`res` |
-| `*.repository.ts` | Semua query Prisma (findMany, upsert, transaksi, `$queryRaw` laporan) | Berisi aturan bisnis |
+| `*.routes.ts` | URL + method, pasang middleware & validasi, arahkan ke controller | Berisi logika |
+| `*.schema.ts` | Skema zod body/query | |
+| `*.controller.ts` | Baca `req`, panggil service, kirim `res.status().json()` | Memanggil Prisma |
+| `*.service.ts` | Aturan bisnis, hash password, hitung status turunan, kirim notifikasi, catat log | Mengenal `req`/`res` |
+| `*.repository.ts` | Semua query Prisma (termasuk `$transaction`, `$queryRaw`) | Berisi aturan bisnis |
 
-Folder bersama di luar modul:
-- `middleware/` → `requireAuth` (cek cookie JWT), `requireRole('ADMIN')`, `validate(schema)`, `errorHandler`, `rateLimit` (untuk login).
-- `lib/` → `prisma.ts` (Prisma client), `waktu.ts` (tanggal/jam Asia/Jakarta), `kepemilikan.ts` (cek data milik orang tua/guru yang login, dipakai tahap berikutnya), `AppError.ts`, `asyncHandler.ts`, `nik.ts` (cek & samarkan NIK), `paginasi.ts`.
+Folder bersama:
+- `middleware/` → `requireAuth`, `requireRole(...roles)`, `requireGuruPiket`, `validate(schema)`, `errorHandler`, `rateLimit`, `uploadLampiran` (multer).
+- `lib/` → `prisma.ts`, `waktu.ts` (tanggal/jam Asia/Jakarta), `jamPelajaran.ts` (bel, batas masuk, pembinaan, ambang), `kepemilikan.ts` (cek data milik orang tua/guru yang login), `statusKehadiran.ts` (aturan status turunan, bagian 4), `notifikasi.ts` (helper kirim notifikasi dari service), `AppError.ts`, `asyncHandler.ts`, `nik.ts`, `paginasi.ts`, `ekspor.ts` (helper exceljs/pdfkit).
 
-Error bisnis dilempar dari service sebagai `new AppError(404, "Akun tidak ditemukan")`, lalu diubah jadi respons JSON oleh `middleware/errorHandler.ts`.
-
-**Contoh alur: `GET /api/admin/akun?role=GURU&page=1`**
-1. `modules/admin/akun.routes.ts` → `router.get('/akun', requireAuth, requireRole('ADMIN'), validate(listAkunQuery), akunController.list)`
-2. `akunController.list` memanggil `akunService.listAkun(filter)`.
-3. `akunService.listAkun` memanggil `akunRepository.findMany(...)` dan `akunRepository.count(...)`, lalu memetakan hasil (nama dari profil, NIK disamarkan).
-4. `akunRepository` menjalankan `prisma.akun.findMany({ where, include, skip, take })`.
-5. Controller mengirim `{ data, total, page, limit }`.
-
-**Contoh alur: `POST /api/auth/login`**
-`auth.routes` → `rateLimit` → `validate(loginSchema)` → `authController.login` → `authService.login(identifier, password)` (tentukan NIK atau username, cek status, `bcrypt.compare`, buat JWT, catat log) → `authRepository` → controller set cookie dan kirim profil.
+Error bisnis dilempar dari service sebagai `new AppError(404, "…")`, diubah jadi `{ message }` oleh `errorHandler`.
 
 ### Frontend
-- `pages/` dikelompokkan mengikuti Struktur Navigasi proposal: `publik/` (landing, login, ganti password), `admin/`, `guru-ampu/`, `guru-piket/`, `orang-tua/`.
-- `routes.tsx` berisi semua route + guard per peran (`ProtectedRoute` dengan daftar role yang boleh).
-- Halaman → `services/` (fungsi panggil API per fitur, mis. `akunService.list()`) → `lib/api.ts` (axios). Halaman tidak memanggil axios langsung. Data diambil dengan `useEffect` + `useState`.
-- `components/ui/` untuk komponen shadcn/ui, `components/layout/` untuk sidebar admin, bottom navigation (orang tua, mobile), dan header.
-
-### Identitas visual (dari desain)
-- Font: **Poppins** (Google Fonts) — judul bold, isi regular.
-- Hijau utama sidebar/tombol: proposal menyebut `#1E6B3A`; di desain sidebar tampak ±`#277A45` dan tombol Login ±`#2E7D1A`. **Ambil hex pasti dari Figma** sebelum finalisasi; sementara pakai token `primary` = `#277A45`.
-- Latar area kerja: `#F4F6F8` (abu terang). Kartu: putih, `rounded-xl`, bayangan halus.
-- Kartu statistik dashboard punya **aksen garis atas berwarna**: hijau `#7CF05A`-ish, ungu `#B45CF5`-ish, merah `#F25C5C`-ish.
-- Badge role: **Guru = biru muda**, **Orang Tua = oranye muda**, **Admin = ungu/pink muda**. Badge status **Aktif = hijau muda**.
-
-Simpan semua warna sebagai token di `tailwind.config.ts` / variabel CSS shadcn (`primary`, `surface`, `accent-green`, `accent-purple`, `accent-red`, `badge-*`), jangan hardcode di komponen.
+- `pages/` per portal: `publik/`, `admin/`, `guru-ampu/`, `guru-piket/`, `orang-tua/`.
+- `routes.tsx` berisi semua route + `ProtectedRoute` (daftar role yang boleh, plus syarat tambahan seperti guru piket).
+- Halaman → `services/` → `lib/api.ts`. Halaman tidak memanggil axios langsung.
+- `components/ui/` (shadcn), `components/layout/` (shell tiap portal, header, bottom nav), `components/bersama/` (StatCard, PageHeader, DataTable, Pagination, StatusBadge, NotifikasiBell, PemilihAnak, dst.).
+- Hook kecil di `src/hooks/`: `usePolling(fn, ms)`, `useWaktuServer()` (selisih jam server untuk timer pembinaan).
 
 ---
 
-## 2. Struktur folder
+## 2. Desain (sumber kebenaran tampilan)
+
+| Portal | Halaman | File di `high-fidelity-mockup/` |
+|---|---|---|
+| Publik | Login (desktop) | `Login.png` |
+| Publik | Login (mobile) | `Login - Mobile.png` |
+| Admin | Dashboard | `Admin - Dashboard.png` |
+| Admin | Pengelolaan Data Siswa | `Admin - Pengelolaan Data.png` |
+| Admin | Data Orang Tua | `Admin - Data Orang Tua.png` |
+| Admin | Kelola Akun | `Admin - Kelola Akun.png` |
+| Admin | Laporan | `Laporan Presensi.png` |
+| Guru Ampu | Dashboard | `Guru Ampu - Dashboard.png` |
+| Guru Ampu | Jadwal Mengajar | `Guru Ampu - Jadwal Mengajar.png` |
+| Guru Ampu | Absensi Pelajaran | `Guru Ampu - Absensi Pelajaran.png` |
+| Guru Ampu | Riwayat Absensi | `Guru Ampu - Riwayat Absensi.png` |
+| Guru Piket | Dashboard | `Guru Piket -Dashboard.png` |
+| Guru Piket | Catat Keterlambatan | `Guru Piket - Catat Keterlambatan.png` |
+| Guru Piket | Riwayat & Pembinaan | `Guru Piket - Riwayat & Pembinaan.png` |
+| Orang Tua | Dashboard (desktop / mobile) | `Orang Tua Dashboard.png` / `MOBILE VIEWPORT CONTAINER_ 390px x 844px.png` |
+| Orang Tua | Kehadiran & Presensi (desktop / mobile) | `Orang Tua - Kehadiran & Presensi.png` / `…-1.png` |
+| Orang Tua | Riwayat Presensi (desktop / mobile) | `Orang Tua - Riwayat Presensi.png` / `…-1.png` |
+| Orang Tua | Pengajuan Izin (desktop / mobile) | `Orang Tua - Pengajuan Izin.png` / `…-1.png` |
+
+**Belum ada desain** (ikuti gaya mockup terdekat, tandai `TODO(desain)`): Ganti Password, Verifikasi Izin (wali kelas), semua modal/form tambah-ubah, dialog detail, dropdown notifikasi, halaman 403/404, tampilan mobile untuk Admin/Guru.
+
+**Aset:** logo Al-Izhar diekspor dari Figma ke `frontend/src/assets/`. Jangan memotong dari screenshot. Selama belum ada, pakai ikon topi wisuda dalam lingkaran (seperti sidebar mockup).
+
+### Pola visual bersama
+- **Shell desktop (semua portal):** sidebar hijau ±264px (header ikon bulat + "Al-Izhar" + label portal; menu ikon outline putih; item aktif = latar hijau lebih terang + garis tepi tipis; di bawah: kartu profil + tombol keluar). Header atas putih: nama sekolah + sub-judul portal, chip hijau muda **"T.A. 2026/2027 • Semester …"**, chip tanggal (Guru Piket), lonceng notifikasi (titik merah bila ada yang belum dibaca), avatar.
+- **Perbedaan per portal:**
+  - Admin: label "Panel Admin", profil nama + "Administrator", tombol "Keluar".
+  - Guru Ampu: label "Panel Guru", header "Portal Akademik Presensi Guru Ampu", profil nama + mapel yang diampu + chip "NIP: …", tombol "Keluar Portal".
+  - Guru Piket: label "Panel Guru Piket", header "Portal Guru Piket Kedisiplinan", profil nama + NIP + "Piket Kedisiplinan", tombol "Keluar Portal".
+  - Orang Tua: label "Portal Orang Tua" + badge "SMP", profil inisial + nama + "Wali {nama anak} {kelas}", ikon keluar di kartu profil.
+- **Mobile Orang Tua (< 768px):** header hijau (logo, "Al-Izhar" + badge SMP, "Portal Orang Tua", lonceng, ikon profil) dan **bottom navigation** 4 item: Dashboard, Presensi, Riwayat, Ajukan Izin.
+- **Kepala halaman:** eyebrow/breadcrumb kecil hijau, judul besar, sub-judul abu, chip tanggal di kanan, tombol aksi utama hijau.
+- **Kartu KPI:** putih, `rounded-xl`, garis atas berwarna (hijau/ungu/merah/kuning/biru sesuai mockup) atau ikon dalam lingkaran.
+- **Tabel:** header huruf kapital kecil abu; baris berupa blok abu muda membulat; kolom NO dua digit; footer "Menampilkan x–y dari N …" + paginasi `‹ Sebelumnya 1 2 3 … Berikutnya ›`.
+- **Warna status kehadiran (dipakai di semua portal):** Hadir = hijau, Izin = kuning, Sakit = kuning/amber, Tidak Hadir/Alfa = merah, Hadir Terlambat = oranye, Menunggu = abu.
+
+### Identitas visual
+- Font sementara **Poppins** (sudah terpasang). Mockup Guru, Orang Tua, dan Login terbaru tampak memakai font sans geometris lain (mirip Plus Jakarta Sans), lihat Pertanyaan Terbuka #6.
+- Hijau utama: token `primary` = `#277A45` sementara (hex final dari Figma). Sidebar Orang Tua/Login tampak hijau lebih tua (±`#1B6B3A`).
+- Latar area kerja `#F4F6F8`. Kartu putih `rounded-xl`, bayangan sangat halus.
+- Semua warna sebagai token di `frontend/src/index.css` (`primary`, `surface`, `accent-*`, `badge-*`, `status-*`). Jangan hardcode hex di komponen.
+
+---
+
+## 3. Struktur folder
 
 ```
 absensi-alizhar/
-├── frontend/                       # tampilan website (React + Vite)
+├── high-fidelity-mockup/                 # gambar desain
+├── frontend/src/
+│   ├── pages/{publik,admin,guru-ampu,guru-piket,orang-tua}/
+│   ├── components/{ui,layout,bersama}/
+│   ├── services/                         # authService, notifikasiService, akunService, …
+│   ├── hooks/                            # usePolling, useWaktuServer
+│   ├── lib/                              # api.ts, format.ts, AuthContext.tsx, utils.ts
+│   ├── assets/
+│   ├── routes.tsx
+│   └── main.tsx
+├── backend/
+│   ├── prisma/{schema.prisma, migrations/, seed.ts, seed-produksi.ts, data-sinkronisasi.json, buat-data-sinkronisasi.ts}
 │   ├── src/
-│   │   ├── pages/                  # mengikuti Struktur Navigasi proposal
-│   │   │   ├── publik/             # landing, login, ganti password
-│   │   │   ├── admin/              # dashboard, pengelolaan data, data orang tua, kelola akun, laporan
-│   │   │   ├── guru-ampu/          # (tahap berikutnya, sementara placeholder)
-│   │   │   ├── guru-piket/         # (tahap berikutnya, sementara placeholder)
-│   │   │   └── orang-tua/          # (tahap berikutnya, sementara placeholder)
-│   │   ├── components/
-│   │   │   ├── ui/                 # komponen shadcn/ui
-│   │   │   └── layout/             # sidebar, bottom navigation, header
-│   │   ├── services/               # fungsi pemanggilan API per fitur
-│   │   ├── lib/                    # api client (axios), format tanggal, AuthContext
-│   │   ├── assets/                 # logo & foto login (ekspor dari Figma)
-│   │   ├── routes.tsx              # route & guard per peran
-│   │   └── main.tsx
-│   ├── index.html
-│   └── package.json
-├── backend/                        # server & API (Express + Prisma)
-│   ├── prisma/
-│   │   ├── schema.prisma           # salin dari file schema.prisma di folder rencana ini
-│   │   ├── migrations/
-│   │   ├── seed.ts                 # data sintetis
-│   │   └── data-sinkronisasi.json  # contoh data "dari website sekolah"
-│   ├── src/
-│   │   ├── modules/                # satu modul per aktor
-│   │   │   ├── auth/               # login, logout, me, ganti password
-│   │   │   ├── admin/              # dashboard, data-sekolah, sinkronisasi, orang-tua, akun
-│   │   │   ├── guru-ampu/          # (tahap berikutnya)
-│   │   │   ├── guru-piket/         # (tahap berikutnya)
-│   │   │   ├── orang-tua/          # (tahap berikutnya)
-│   │   │   └── laporan/            # rekap kehadiran, keterlambatan, aktivitas, export
-│   │   ├── middleware/             # requireAuth, requireRole, validate, errorHandler, rateLimit
-│   │   ├── lib/                    # prisma client, waktu, kepemilikan data, AppError, nik
-│   │   ├── app.ts                  # merangkai middleware & routes
-│   │   └── server.ts               # HTTP server (app.listen)
-│   ├── tests/                      # Vitest + Supertest
-│   └── package.json
-├── docs/
-│   ├── arsitektur.md
-│   ├── api.md
-│   ├── instalasi.md
-│   └── pengujian.md
-├── docker-compose.yml
+│   │   ├── modules/
+│   │   │   ├── auth/          # login, logout, me, ganti password
+│   │   │   ├── umum/          # tahun ajaran aktif, ringkasan publik login, notifikasi (semua role)
+│   │   │   ├── admin/         # dashboard, data-sekolah, sinkronisasi, orang-tua, akun, verifikasi-izin
+│   │   │   ├── laporan/       # rekap kehadiran, keterlambatan, aktivitas, export
+│   │   │   ├── guru-ampu/     # dashboard, jadwal, absensi, riwayat, verifikasi-izin (wali kelas)
+│   │   │   ├── guru-piket/    # dashboard, keterlambatan, pembinaan, riwayat
+│   │   │   └── orang-tua/     # dashboard, kehadiran, riwayat, pengajuan-izin
+│   │   ├── middleware/
+│   │   ├── lib/
+│   │   ├── app.ts
+│   │   └── server.ts
+│   ├── uploads/                          # lampiran izin (di-.gitignore)
+│   └── tests/{*.test.ts, db/}
+├── docs/{arsitektur.md, api.md, instalasi.md, pengujian.md, panduan-pengguna.md}
+├── docker-compose.yml                    # dev: PostgreSQL
+├── docker-compose.prod.yml               # rilis (Fase 16)
 ├── .env.example
 └── README.md
 ```
 
-**Isi modul `admin/`** (contoh pola file untuk modul lain):
-```
-modules/admin/
-├── admin.routes.ts            # gabungkan semua router admin di /api/admin
-├── dashboard.controller.ts / dashboard.service.ts / dashboard.repository.ts
-├── data-sekolah.controller.ts / .service.ts / .repository.ts / .schema.ts
-├── sinkronisasi.controller.ts / .service.ts / .repository.ts
-├── orang-tua.controller.ts / .service.ts / .repository.ts / .schema.ts
-└── akun.controller.ts / .service.ts / .repository.ts / .schema.ts
-```
+---
 
-**Dibuang dari contoh struktur awal** karena tidak dibutuhkan di tahap ini: `realtime/` + Socket.IO, `shared/` (zod cukup di backend), mailer, halaman aktivasi akun & lupa password via email (orang tua login pakai NIK, reset password dilakukan admin), dan TanStack Query (cukup `useEffect` + axios).
+## 4. Peran, portal, dan aturan turunan
 
-## 3. Fase pengerjaan
+### Peran & akses
+| Role | Login dengan | Portal | Catatan |
+|---|---|---|---|
+| `ADMIN` | username | `/admin` | Tata usaha |
+| `GURU` | username | `/guru` (Guru Ampu) | Semua guru berakun |
+| `GURU` + punya `jadwal_piket` | username | `/piket` (Guru Piket) | Guru Piket **bukan** role; akses portal piket bila guru punya jadwal piket. Mencatat keterlambatan hanya pada hari piketnya. |
+| `GURU` + wali kelas | username | `/guru/verifikasi-izin` | Menu muncul bila guru menjadi wali kelas suatu rombel |
+| `ORANG_TUA` | **NIK** | `/orang-tua` | Hanya melihat data anak yang terhubung (`orang_tua_murid`) |
 
-### Fase 1 — Fondasi proyek
+Guru yang juga piket: sidebar Guru Ampu menampilkan tautan "Portal Piket" (dan sebaliknya) — `TODO(desain)`.
+
+### Aturan status turunan (`lib/statusKehadiran.ts`, satu sumber untuk semua portal)
+1. **Status per sesi (orang tua):** dari `absensi_pelajaran`. Bila belum ada record dan sesi belum mulai/sedang berjalan → **Menunggu**. Bila status Hadir, murid tercatat terlambat hari itu, dan sesi dimulai sebelum jam tibanya → **Hadir Terlambat**.
+2. **Status harian murid:** prioritas **Alfa** (di sesi mana pun) → **Sakit** → **Izin** → **Hadir**. Hadir + tercatat terlambat → **Hadir Terlambat** (untuk tampilan orang tua; di Laporan admin keterlambatan dihitung di kolom tersendiri). Hari tanpa record sama sekali tidak dihitung.
+3. **Status sesi untuk guru:** **Presensi Selesai** (sudah ada record untuk jadwal+tanggal) · **Belum Diabsen** (sesi sudah dimulai, belum ada record) · **Menunggu Jam Pelajaran** (sesi belum dimulai).
+4. **Pembinaan keterlambatan:** **Sedang Pembinaan** bila `pembinaan_diselesaikan_pada` kosong dan sekarang < `pembinaan_mulai` + 20 menit; selain itu **Pembinaan Selesai** — "Disubmit piket" bila diselesaikan manual, "Otomatis" bila lewat 20 menit.
+5. **Tindak lanjut keterlambatan:** akumulasi keterlambatan murid di bulan berjalan: ≥ 3 → **Arahan BK**, ≥ 4 → **Panggilan Orang Tua**.
+6. **Pekan ke-n:** `floor((tanggal − tahun_ajaran.tanggal_mulai) / 7) + 1` dari tahun ajaran aktif.
+7. **Persentase kehadiran:** Hadir (termasuk Hadir Terlambat) / (Hadir + Izin + Sakit + Alfa) × 100, satu desimal.
+
+---
+
+## 5. Fase pengerjaan
+
+### Fase 1 — Fondasi proyek ✅ selesai
+Backend Express + frontend Vite/React/Tailwind/shadcn, `docker-compose.yml` PostgreSQL 15, `.env.example`, `GET /api/health`, proxy Vite `/api`, token warna, TypeScript strict.
+
+### Fase 2 — Database & seed (selesai dikodekan, menunggu verifikasi Docker)
 **Tugas**
-1. Buat folder `backend/` dan `frontend/` sesuai struktur di atas. TypeScript `strict: true` di keduanya.
-2. `docker-compose.yml` dengan PostgreSQL 15 (db `pppl_absensi`, port 5432). Boleh juga pakai PostgreSQL yang sudah terpasang di laptop.
-3. `.env.example` di root (disalin ke `backend/.env`): `DATABASE_URL`, `JWT_SECRET`, `JWT_EXPIRES_IN=8h`, `FRONTEND_URL=http://localhost:5173`, `PORT=4000`.
-4. Backend: Express + `cors` (origin = `FRONTEND_URL`, `credentials: true`), `cookie-parser`, `express.json()`, satu error handler sederhana yang mengirim `{ message }`, endpoint `GET /api/health`.
-5. Frontend: Vite + React + Tailwind + font Poppins + token warna; proxy Vite `/api` → `http://localhost:4000`.
-6. Script: `backend` → `npm run dev` (tsx watch), `npm run seed`, `npm test` (`vitest run`, file test di `backend/tests/`; test service boleh memakai repository yang di-mock dengan `vi.mock`). Inisialisasi shadcn/ui di frontend (`npx shadcn@latest init`) dengan warna primary dari token (bagian Identitas visual); `frontend` → `npm run dev`, `npm run build`.
+1. `schema.prisma` lengkap untuk semua portal (perubahan di bagian 10). Migrasi awal `prisma/migrations/…_init`.
+2. `data-sinkronisasi.json` (dummy "dari website sekolah"): 40 guru ber-NIP & mapel, 27 rombel + wali kelas + ruang, 330 murid, 10 mapel, 30 ruang. Generator: `npm run db:data-sinkronisasi`.
+3. `seed.ts` (sintetis, idempoten): tahun ajaran, admin, guru + akun, jadwal piket, kelas, 336 murid (6 nonaktif), 25 orang tua + relasi anak + akun, jadwal Senin–Jumat (4 sesi × 2 JP per rombel, tanpa bentrok), absensi pelajaran & keterlambatan 3 minggu terakhir, pengajuan izin (menunggu & disetujui, tercermin di absensi), notifikasi, log sinkronisasi & aktivitas.
+4. Akun demo: `admin`/`Admin123!`, `guru.budi`/`Guru123!` (Matematika, wali kelas 7A, piket Sen/Rab/Jum), orang tua NIK `3171000000000001`/`OrangTua123!` (2 anak: 7A & 8B), `guru.nonaktif`/`Guru123!` (nonaktif).
+5. Script: `db:reset`, `db:migrate`, `seed`, `test:db`.
 
 **Kriteria penerimaan**
-- `cd backend && npm run dev` jalan di :4000, `cd frontend && npm run dev` jalan di :5173.
-- `GET /api/health` → `200 { status: "ok" }`.
-- `npx tsc --noEmit` lulus di kedua folder.
-
-### Fase 2 — Database & seed
-**Tugas**
-1. Salin `schema.prisma` dari folder rencana ini ke `backend/prisma/`. Jalankan `prisma migrate dev --name init`.
-2. `seed.ts` (data sintetis, idempoten):
-   - 1 admin: username `admin`, password `Admin123!`, nama "Jonathan".
-   - 27 kelas: 7A–7I, 8A–8I, 9A–9I dengan `tingkat` 7/8/9.
-   - ±10 mapel, ±10 ruang, ±25 guru (beberapa punya akun, beberapa juga punya `jadwal_piket`).
-   - ±336 murid dengan NIS unik (mis. `2026001`…), tersebar ke kelas.
-   - ±25 orang tua dengan NIK 16 digit dummy yang unik (mis. `3171000000000001`…), masing-masing terhubung ke ≥1 murid via `orang_tua_murid`; sebagian punya akun. Satu orang tua demo: NIK `3171000000000001`, password `OrangTua123!`.
-   - Satu guru demo: username `guru.budi`, password `Guru123!`.
-   - Jadwal moving class contoh untuk beberapa kelas, plus absensi pelajaran & keterlambatan 2–3 minggu terakhir (agar Laporan dan Dashboard ada isinya).
-   - 1 baris `log_sinkronisasi` sukses, beberapa baris `log_aktivitas`.
-   - Gunakan `@faker-js/faker` dengan locale `id_ID` dan seed tetap.
-3. Script `npm run db:reset` di `backend/` (= `prisma migrate reset --force`, otomatis menjalankan seed).
-
-**Kriteria penerimaan**
-- `npm run db:reset` sukses tanpa error, bisa dijalankan berulang.
-- Constraint UNIQUE berfungsi (uji: insert NIS duplikat gagal; NIK orang tua duplikat gagal; `orang_tua_murid` duplikat gagal).
+- `npm run db:reset` sukses dan bisa diulang dengan hasil sama.
+- `npm run test:db` lulus (UNIQUE NIS, NIK, `orang_tua_murid`, username; isi seed sesuai).
 
 ### Fase 3 — Autentikasi (backend)
 **Endpoint**
 | Method | Path | Keterangan |
 |---|---|---|
-| POST | `/api/auth/login` | body `{ identifier, password }`. `identifier` = **username** (guru & admin) atau **NIK** (orang tua). |
+| POST | `/api/auth/login` | `{ identifier, password, ingatPerangkat? }`. `identifier` = username (guru/admin) atau NIK 16 digit (orang tua) |
 | POST | `/api/auth/logout` | hapus cookie |
-| GET | `/api/auth/me` | profil akun yang login: `{ id, username, nama, role, isGuruPiketHariIni, harusGantiPassword }` (NIK tidak dikirim) |
+| GET | `/api/auth/me` | `{ id, username, nama, role, isGuruPiket, isGuruPiketHariIni, isWaliKelas, harusGantiPassword, guru?: { nip, mapel[] }, anak?: [{ id, nama, kelas }] }` — tanpa NIK |
 | POST | `/api/auth/change-password` | `{ passwordLama, passwordBaru }` |
 
 **Aturan**
-- Cara mencari akun:
-  - Jika `identifier` berisi **tepat 16 digit angka** → anggap NIK: cari `orang_tua` dengan `nik` tersebut, lalu ambil akunnya (wajib role `ORANG_TUA`).
-  - Selain itu → anggap username: cari `akun` dengan `username` (case-insensitive) dan role `GURU` atau `ADMIN`.
-  - Bandingkan password dengan `bcrypt.compare`.
-- Username tidak boleh berupa 16 digit angka (validasi saat membuat akun guru/admin) supaya tidak bentrok dengan format NIK.
-- Akun `status = NONAKTIF` → tolak (`403`, "Akun Anda dinonaktifkan. Hubungi admin sekolah.").
-- Kredensial salah → `401` dengan pesan generik "Username/NIK atau password salah." (jangan bocorkan mana yang salah).
-- Rate limit login: maks 5 percobaan gagal / 15 menit per IP+identifier (`express-rate-limit`).
-- Sukses: set cookie `token` (httpOnly), update `terakhir_login`, catat `log_aktivitas` jenis `LOGIN`.
-- Payload JWT: `{ sub: id_akun, role }`. `nama` diambil dari tabel profil (`admin`/`guru`/`orang_tua`).
-- `isGuruPiketHariIni`: true jika role `GURU` dan ada `jadwal_piket` untuk hari ini (zona waktu **Asia/Jakarta**).
-- Middleware `requireAuth` dan `requireRole('ADMIN')` (folder `middleware/`) dipasang di semua route `/api/admin/*`.
+- Tepat 16 digit angka → cari `orang_tua.nik` lalu akunnya (wajib `ORANG_TUA`); selain itu → `akun.username` (case-insensitive, role `GURU`/`ADMIN`). `bcrypt.compare`.
+- Username tidak boleh 16 digit angka.
+- Nonaktif → 403 "Akun Anda dinonaktifkan. Hubungi admin sekolah." Salah → 401 "Username/NIK atau password salah."
+- Rate limit: 5 gagal / 15 menit per IP+identifier → 429.
+- Sukses: cookie `token` httpOnly, `sameSite=lax`, `secure` di produksi. **Ingat perangkat** dicentang → JWT & cookie 30 hari; tidak → cookie sesi + JWT `JWT_EXPIRES_IN` (8 jam). Update `terakhir_login`, log `LOGIN`.
+- `requireAuth` + `requireRole(...)` di semua route terproteksi; `requireGuruPiket` untuk `/api/piket/*`.
 
-**Kriteria penerimaan (test Vitest + Supertest)**
-- Login guru/admin pakai username → 200 + cookie ter-set. Login orang tua pakai NIK → 200.
-- Orang tua mencoba login pakai username apa pun → 401. Guru mencoba login pakai NIK → 401.
-- Password salah → 401. Akun nonaktif → 403. Percobaan ke-6 → 429.
-- `/api/auth/me` tanpa cookie → 401.
-- Akun role `GURU` mengakses `/api/admin/dashboard` → 403.
-- Password di DB tidak pernah plaintext; response tidak pernah memuat `password_hash`.
+**Kriteria penerimaan (Vitest + Supertest)**
+- Login guru/admin pakai username → 200 + cookie; orang tua pakai NIK → 200.
+- Orang tua pakai username → 401; guru pakai NIK → 401; password salah → 401; nonaktif → 403; percobaan ke-6 → 429.
+- `/api/auth/me` tanpa cookie → 401; GURU ke `/api/admin/*` → 403; ORANG_TUA ke `/api/guru/*` → 403.
+- Response tidak pernah memuat `password_hash` atau NIK.
 
-### Fase 4 — Halaman Login (frontend)
-**Desain:** layar terbagi dua. Kiri ±50%: foto upacara bendera full-height dengan gradasi memudar ke putih di sisi kanan. Kanan: logo bulat + teks "Al-Izhar" di pojok kiri atas; blok form di tengah vertikal: judul **"Login"** (bold besar), sub-judul **"Hi, Welcome Back!"**, label **Username**, input (lihat Tugas 1 untuk perubahan label); label **Password**, input; tombol hijau penuh lebar **"Login"** dengan sudut membulat.
+### Fase 4 — Login & kerangka semua portal
+**Desain:** `Login.png`, `Login - Mobile.png`.
+- **Desktop:** kiri panel hijau (chip T.A., eyebrow "SISTEM PRESENSI & PEMANTAUAN", judul sekolah, paragraf deskripsi, dua kartu info "Cakupan Jenjang SMP Terpadu ±N Siswa" dan "Pencatatan Digital Terarah — Wali & Piket", alamat di bawah). Kanan latar abu: teks kecil "Akses Portal Terverifikasi", chip "SMP Islam Al-Izhar"; kartu putih **"Masuk ke Portal"** + sub "Satu pintu akses untuk seluruh layanan presensi dan informasi sekolah.", input Username, input Kata Sandi + tautan "Sembunyikan/Lihat", centang **"Ingat perangkat ini"**, tautan **"Lupa kata sandi?"**, tombol hijau **"Masuk ke Portal"**, footer kartu "Bantuan Tata Usaha". Footer halaman "© 2026 SMP Islam Al-Izhar Pondok Labu".
+- **Mobile:** header hijau (chip "SMP • Pondok Labu", chip T.A., logo + nama sekolah + "Sistem Monitoring Orang Tua & Absensi Real-Time"), kartu "Masuk ke Portal" menimpa header.
 
 **Tugas**
-1. `pages/publik/Login.tsx` dengan `useState` untuk dua input; tampilkan pesan jika kosong. Label input pertama diubah dari desain menjadi **"Username / NIK"** dengan placeholder "Username (guru/admin) atau NIK (orang tua)". Satu input untuk semua role, backend yang membedakan.
-2. Tambahan yang tidak ada di desain tapi wajib secara UX (gaya mengikuti desain): ikon mata tampil/sembunyi password, state loading pada tombol, pesan error di atas form (kotak merah muda) dari respons API, `autocomplete="username"` / `"current-password"`, submit dengan Enter.
-3. Setelah login, redirect berdasarkan role:
-   - `ADMIN` → `/admin`
-   - `GURU` → `/guru` (placeholder; tampilkan juga tautan ke `/piket` jika `isGuruPiketHariIni`)
-   - `ORANG_TUA` → `/orang-tua` (placeholder)
-4. Jika sudah login lalu membuka `/login` → redirect ke beranda role.
-5. Responsif: di layar < 1024px foto disembunyikan, form tampil penuh di tengah.
-6. Jika `harusGantiPassword = true` → arahkan ke modal/halaman Ganti Password sebelum masuk dashboard.
+1. `pages/publik/Login.tsx` sesuai desain. Label input pertama **"Username / NIK"**, placeholder "Username (guru/admin) atau NIK (orang tua)" (mockup menulis email/NIS — Pertanyaan Terbuka #14).
+2. Ikon mata, loading, pesan error (kotak merah muda), `autocomplete`, Enter untuk submit.
+3. "Lupa kata sandi?" dan "Bantuan Tata Usaha" → dialog: reset kata sandi dilakukan Tata Usaha (admin) + kontak (`TODO(desain)`, konten dari Pertanyaan Terbuka #15).
+4. Angka "±N Siswa" & chip T.A. dari `GET /api/publik/ringkasan` → `{ jumlahSiswaAktif, tahunAjaran: { nama, semester } }` (tanpa login).
+5. `AuthContext` (`/api/auth/me` saat aplikasi dibuka), `ProtectedRoute`, redirect per role (ADMIN → `/admin`, GURU → `/guru`, ORANG_TUA → `/orang-tua`), `/login` saat sudah login → beranda role.
+6. **Shell 4 portal** (`components/layout/`): `AdminLayout`, `GuruLayout`, `PiketLayout`, `OrangTuaLayout` (dengan bottom nav di < 768px) sesuai bagian 2. Halaman isi sementara placeholder.
+7. **Header bersama:** chip T.A. dari `GET /api/tahun-ajaran/aktif`; **lonceng notifikasi**: `GET /api/notifikasi?belumDibaca=` (polling 60 detik), dropdown daftar 10 terbaru, klik → tandai dibaca & buka `tautan`; `PATCH /api/notifikasi/:id/baca`, `PATCH /api/notifikasi/baca-semua`.
+8. Halaman **Ganti Password** (`/ganti-password`, semua role); `harusGantiPassword = true` → dipaksa ke halaman ini dulu.
+9. Halaman 403 & 404 sederhana.
 
 **Kriteria penerimaan**
-- Tampilan desktop 1440px cocok dengan frame Login (tata letak, teks, warna tombol).
-- Login admin seed → masuk `/admin`; login orang tua demo pakai NIK → masuk `/orang-tua`. Login salah → pesan error tampil, input tidak terhapus.
-- Tidak bisa membuka `/admin/*` tanpa login (redirect ke `/login`), role lain diarahkan ke beranda role-nya.
-- Logout (tombol "Keluar") menghapus sesi dan kembali ke `/login`.
+- Desktop 1440px cocok `Login.png`; mobile 390px cocok `Login - Mobile.png`.
+- Ketiga akun demo masuk ke portal masing-masing; login salah menampilkan error tanpa menghapus input.
+- Rute portal lain → diarahkan ke beranda role; tanpa login → `/login`.
+- Lonceng menampilkan jumlah belum dibaca dari seed; klik menandai dibaca.
+- Keluar menghapus sesi.
 
-### Fase 5 — Layout Admin & Dashboard
-**AdminLayout:** sidebar hijau lebar ±264px. Header: ikon bulat + "Al-Izhar" / "Panel Admin". Menu: **Dashboard, Pengelolaan Data, Data Orang Tua, Kelola Akun, Laporan** (ikon outline putih; item aktif = latar hijau lebih terang, rounded, teks bold). Di bawah: garis pemisah + **"Keluar"**. Di mobile sidebar jadi drawer dengan tombol hamburger.
+### Fase 5 — Admin: Dashboard
+**Desain** `Admin - Dashboard.png`: judul "Dashboard Admin", "Selamat Datang kembali, {nama}!", chip tanggal; kartu **Ringkasan Kehadiran Per Jenjang** (chip "Live Update"; per tingkat: "Kelas 7 (9 Kelas)", "N Siswa Terdaftar", "97,5% Hadir" + progress + badge status); kartu **Aktivitas Sistem Terbaru** ("Lihat Semua" → `/admin/laporan?tipe=aktivitas`); kartu **Akses Cepat Admin** ("Tambah Siswa Baru" diganti **"Sinkronisasi Data"** → `/admin/data?sinkron=1`, "Kelola Akun Pengguna" → `/admin/akun`, "Unduh Laporan Bulanan" → PDF rekap bulan berjalan).
 
-**Endpoint** `GET /api/admin/dashboard` →
-```json
-{ "totalSiswa": 336, "totalGuru": 25, "totalOrangTua": 25,
-  "sinkronisasiTerakhir": { "waktu": "...", "status": "SUKSES", "pesan": "Data berhasil diperbaharui!" },
-  "aktivitasTerbaru": [{ "jenis": "PEMETAAN_ORANG_TUA", "deskripsi": "Pemetaan orang tua", "waktu": "..." }] }
-```
+**Endpoint** `GET /api/admin/dashboard` → `{ kehadiranPerJenjang: [{ tingkat, jumlahKelas, jumlahSiswa, persenHadir, status }], aktivitasTerbaru: [...5], sinkronisasiTerakhir }`.
 
-**Halaman** (`/admin`): judul "Selamat Datang kembali, {nama}!", sub "Mari mulai aktivitas pembelajaran hari ini."; 3 `StatCard` (Total Siswa / Total Guru / Total Orang Tua, aksen hijau/ungu/merah); kartu **Status Sistem** ("Sinkronisasi Terakhir : HH:mm" + pesan; jika gagal tampil merah); kartu **Aktivitas Terbaru** (maks 5 item, ikon + deskripsi + waktu format "16 nov 2026, 03:08").
+**Aturan:** persen = kehadiran **hari ini** per tingkat (aturan bagian 4); status ≥ 95% "Optimal", 90–94,9% "Perlu Perhatian", < 90% "Rendah", tanpa data "Belum ada data". Polling 60 detik. Sinkronisasi terakhir gagal → banner merah kecil (`TODO(desain)`).
 
-**Kriteria penerimaan**
-- Angka sesuai jumlah di DB. Jika belum pernah sinkronisasi, tampil "Belum pernah sinkronisasi".
-- Aktivitas terurut terbaru di atas.
+**Kriteria:** angka sesuai query manual; aktivitas terbaru di atas; tombol akses cepat benar.
 
-### Fase 6 — Pengelolaan Data (hasil sinkronisasi)
-**Halaman**
-1. `/admin/data` — kartu **Daftar Kelas** berisi 3 baris: **Kelas 7 / Kelas 8 / Kelas 9**, sub-label "Daftar Kelas 7A - 7I" dst. (**perbaiki** typo desain yang menulis "9A - 9I" di semua baris — sub-label dibangun dari data, bukan hardcode). Tombol **"Sinkronisasi Data"** di kanan atas (tidak ada di desain, lihat Pertanyaan Terbuka #2).
-2. `/admin/data/tingkat/:tingkat` — daftar rombel (7A…7I) dengan jumlah murid, wali kelas jika ada.
-3. `/admin/data/kelas/:idKelas` — tab **Murid** (NIS, Nama, dengan pencarian) dan tab **Jadwal** (hari, jam, mapel, guru, ruang).
-4. Tab/halaman sekunder untuk **Data Guru** dan **Data Guru Piket** (tabel sederhana: nama, email, punya akun?, hari piket). Bentuk tampilannya belum ada di desain → buat tabel sederhana konsisten dengan Kelola Akun.
+### Fase 6 — Admin: Pengelolaan Data Siswa & Sinkronisasi
+**Desain** `Admin - Pengelolaan Data.png`: eyebrow "DATA INDUK AKADEMIK • T.A. …", judul "Pengelolaan Data Siswa", chip tanggal, tombol "Export Data", tombol hijau (lihat keputusan); tab **Kelas 7/8/9**, chip rombel **A–I** (dari data), kotak "Rombel Terpilih: Kelas 8–B • N Siswa" + "x% Aktif"; search nama/NIS, filter Status; tabel NO, Nama Siswa + NIS, Jenis Kelamin, Wali Kelas, Status, Aksi. Pilihan di query string `?tingkat=8&rombel=B`.
 
-**Endpoint**
-- `GET /api/admin/kelas?tingkat=7`, `GET /api/admin/kelas/:id`, `GET /api/admin/kelas/:id/murid?search=`, `GET /api/admin/kelas/:id/jadwal`
-- `GET /api/admin/guru?search=&piket=true`
-- `POST /api/admin/sync` → menjalankan sinkronisasi, mengembalikan ringkasan; `GET /api/admin/sync/logs`
+**Keputusan:** murid selalu dari data sekolah (sinkronisasi), tidak ada tambah/ubah manual. Tombol "+ Tambah Siswa Baru" → **"Sinkronisasi Data"** (dialog konfirmasi, `?sinkron=1`); ikon pensil → **"Lihat"** (dialog detail read-only: NIS, nama, jenis kelamin, kelas, wali kelas, orang tua terhubung). Waktu & status sinkronisasi terakhir tampil kecil di bawah tombol. Tab Jadwal/Data Guru tidak dikerjakan (tidak ada desain).
 
-**Sinkronisasi** (logika di `modules/admin/sinkronisasi.service.ts`, query di `sinkronisasi.repository.ts`): untuk tahap ini sumber datanya file `prisma/data-sinkronisasi.json` (data dummy yang meniru data dari website sekolah). Nanti kalau API website sekolah sudah jelas, cukup ganti fungsi `ambilDataSumber()` saja.
-Proses: buat baris `log_sinkronisasi` status `BERJALAN` → cek data wajib ada (NIS, nama, kelas) → simpan dengan `upsert` (berdasarkan NIS / `kode_sumber`) di dalam `prisma.$transaction` → isi jumlah ditambah/diperbarui → status `SUKSES`/`GAGAL` + pesan. Murid yang tidak lagi ada di sumber **tidak dihapus**, tapi `aktif = false`. Catat `log_aktivitas` jenis `SINKRONISASI`.
+**Endpoint:** `GET /api/admin/kelas?tingkat=`, `GET /api/admin/kelas/:id/murid?search=&status=&page=&limit=`, `GET /api/admin/kelas/:id/murid/export`, `GET /api/admin/murid/:id`, `GET /api/admin/guru?search=&tanpaAkun=true`, `POST /api/admin/sync`, `GET /api/admin/sync/logs`.
 
-**Kriteria penerimaan**
-- Menjalankan sync dua kali tidak menimbulkan duplikat.
-- Sync gagal (data invalid) → transaksi di-rollback, log berstatus `GAGAL` dengan pesan, Dashboard menampilkan status gagal.
-- Navigasi Kelas 7 → 7A → daftar murid berjalan; sub-label sesuai tingkat.
+**Sinkronisasi** (`sinkronisasi.service.ts`, sumber via `ambilDataSumber()` = `prisma/data-sinkronisasi.json`): log `BERJALAN` → validasi (NIS, nama, kelas wajib) → upsert dalam `$transaction` (murid by NIS; guru/mapel/ruang by `kode_sumber`; kelas by `nama_kelas` + wali kelas) → murid hilang dari sumber `aktif = false`, muncul lagi → aktif → log `SUKSES`/`GAGAL` + jumlah → `log_aktivitas` `SINKRONISASI`.
 
-### Fase 7 — Data Orang Tua & Pemetaan Orang Tua–Murid
-> Desain halaman ini **belum ada**. Bangun mengikuti pola tabel Kelola Akun (kartu putih, search bar abu, tombol hijau "+ Tambah", tabel, paginasi).
+**Kriteria:** sync 2× tanpa duplikat; data invalid → rollback + log `GAGAL`; sync atas data seed → 0 ditambah, 0 dinonaktifkan; navigasi Kelas 8 → B benar.
 
-**Halaman**
-1. `/admin/orang-tua` — tabel: Nama, NIK (tampil tersamar, mis. `3171********0001`), Email, No. HP, Anak (chip "Ahmad Fauzan • 7A", bisa lebih dari satu), Status Akun (Belum ada / Aktif / Nonaktif), Aksi (lihat, ubah, hapus). Search nama/NIK/NIS anak, filter tingkat/kelas, paginasi 10/hal.
-2. Modal **Tambah/Ubah Orang Tua**: **NIK (wajib, 16 digit)**, nama, email (opsional), no. HP, hubungan (Ayah/Ibu/Wali), pilih anak (autocomplete cari nama/NIS, multi), centang "Buatkan akun login sekarang".
-3. `/admin/orang-tua/:id` — detail + daftar anak terhubung; tombol "Hubungkan Murid" dan "Lepas".
+### Fase 7 — Admin: Data Orang Tua & pemetaan
+**Desain** `Admin - Data Orang Tua.png`: eyebrow "DIREKTORI KONTAK • {tanggal}", judul "Data Orang Tua & Wali Murid", tombol "+ Tambah Data Orang Tua"; KPI **Total Wali Murid** (chip "x% Terdaftar") & **Terhubung WhatsApp**; search nama/no. HP/nama siswa (+ NIS & NIK), filter kelas; tabel NO, Nama + email, No. WhatsApp/HP (`0812-8834-9910`), Anak yang Terhubung (chip "● Nama • 8B"), Aksi "Edit" + "Hubungi".
 
-**Endpoint**
-- `GET/POST /api/admin/orang-tua`, `GET/PATCH/DELETE /api/admin/orang-tua/:id`
-- `POST /api/admin/orang-tua/:id/murid` `{ idMurid, hubungan }`, `DELETE /api/admin/orang-tua/:id/murid/:idMurid`
-- `GET /api/admin/murid/search?q=` (untuk autocomplete)
+**Keputusan:** "x% Terdaftar" = persen yang punya akun; "Terhubung WhatsApp" = punya no. HP; "Hubungi" → `https://wa.me/62…`; pemetaan anak & hapus di modal Edit; NIK tidak tampil di tabel (tersamar di modal).
+
+**Modal Tambah/Edit** (`TODO(desain)`): NIK (wajib 16 digit), nama, email, no. HP, hubungan, anak (autocomplete multi), centang "Buatkan akun login sekarang".
+
+**Endpoint:** `GET/POST /api/admin/orang-tua`, `GET/PATCH/DELETE /api/admin/orang-tua/:id`, `POST /api/admin/orang-tua/:id/murid`, `DELETE /api/admin/orang-tua/:id/murid/:idMurid`, `GET /api/admin/murid/search?q=`.
+
+**Aturan:** NIK unik 16 digit; email unik bila diisi; pasangan orang tua–murid unik; orang tua berakun aktif minimal 1 anak; hapus → relasi & pengajuan ikut terhapus, akun dinonaktifkan; log `KELOLA_ORANG_TUA`/`PEMETAAN_ORANG_TUA`. NIK tidak pernah masuk log.
+
+**Kriteria:** 1 orang tua ↔ 2 anak beda kelas; hubungkan murid sama 2× → "Murid sudah terhubung"; cari via NIS/no. HP berhasil; KPI sesuai DB.
+
+### Fase 8 — Admin: Kelola Akun
+**Desain** `Admin - Kelola Akun.png`: eyebrow "MANAJEMEN AKSES", judul "Kelola Akun Pengguna", tombol "+ Tambah Akun Baru"; KPI Total/Guru/Orang Tua/Admin; search, filter Role & Status; tabel "Daftar Akun Terdaftar" (chip "x dari N akun"): NO, Nama Pengguna (inisial + nama + "{email/username/NIK tersamar} • {keterangan}"), Role (teks), Terakhir Login ("Hari ini, 07:15 WIB"), Status (badge), Aksi "Edit" + "Reset Password".
+
+**Keputusan:** keterangan guru "Guru Ampu"/"Guru Piket"/"Wali Kelas 7A"; orang tua "Wali Murid {kelas anak}"; admin → username. Hapus akun di modal Edit. "Real-time" = polling 60 detik.
+
+**Endpoint:** `GET /api/admin/akun?search=&role=&status=&page=&limit=` (+ `ringkasan`), `POST /api/admin/akun` (ADMIN: buat profil; GURU: pilih guru tanpa akun; ORANG_TUA: pilih orang tua tanpa akun, login via NIK), `PATCH /api/admin/akun/:id`, `POST /api/admin/akun/:id/reset-password` (sandi sementara 12 karakter, `harus_ganti_password`), `DELETE /api/admin/akun/:id`.
+
+**Aturan:** tidak boleh menonaktifkan/menghapus diri sendiri atau admin aktif terakhir; username unik 3–50 karakter, bukan 16 digit; password ≥ 8; log `BUAT_AKUN`/`UBAH_AKUN`/`RESET_PASSWORD`/`HAPUS_AKUN`; konfirmasi sebelum hapus/reset.
+
+**Kriteria:** filter + search + paginasi benar; akun nonaktif tidak bisa login; reset password memaksa ganti; tidak bisa 2 akun untuk 1 guru.
+
+### Fase 9 — Admin: Laporan
+**Desain** `Laporan Presensi.png`: eyebrow "ARSIP & EKSPOR RESMI", judul "Laporan Presensi & Kedisiplinan"; kartu filter (Tipe Laporan, Pilih Kelas, Rentang Tanggal; "Unduh PDF", "Export Excel", "Tampilkan Laporan"); tabel "Pratinjau Rekapitulasi Per Rombel": NO, Kelas/Rombel, Jumlah Siswa, Hadir (%) + bar, Izin/Sakit (kasus), Terlambat (kasus, merah bila ≥ 5), Alfa, "Unduh Rincian".
+
+**Tipe:** Rekap Kehadiran Bulanan (default), Keterlambatan, Aktivitas Sistem, **Pengajuan Izin** (tambahan, `TODO(desain)`).
+
+**Endpoint:** `GET /api/admin/laporan/kehadiran`, `/kehadiran/export?format=pdf|xlsx`, `/kehadiran/:idKelas/rincian?format=`, `/keterlambatan`, `/aktivitas`, `/izin` (+ `/export`).
+
+**Aturan:** agregasi SQL (`$queryRaw`/view), aturan bagian 4; filter diterapkan saat "Tampilkan Laporan".
+
+**Kriteria:** angka cocok dengan data uji kecil yang dihitung manual (test); export sama dengan filter aktif.
+
+### Fase 10 — Guru Ampu: Dashboard & Jadwal Mengajar
+**Desain** `Guru Ampu - Dashboard.png`, `Guru Ampu - Jadwal Mengajar.png`.
+- **Dashboard** (`/guru`): breadcrumb "PORTAL AKADEMIK / {nama}", judul "Dashboard Guru Ampu", "Selamat datang kembali, {nama}! …", chip tanggal. KPI: **Jadwal Mengajar Hari Ini** ("3 Sesi", "2 Selesai • 1 Mendatang"), **Kelas yang Diampu** ("6 Rombel", daftar rombel + jumlah siswa), **Absensi Belum Diisi** (merah, "Perlu pengisian untuk Kelas 9–B (Sesi 3)"). Kartu **Jadwal Pelajaran Hari Ini** (chip "Pekan Ke-n"): per sesi kotak "SESI 01", kelas, ruang, mapel, jam, jumlah siswa, badge status (bagian 4), tombol "Lihat Rekap" (selesai) / **"Buka Absensi"** (belum). Banner info di bawah. Kartu **Rekapitulasi Kehadiran** (persen, bar chart Sen–Jum pekan ini, legenda Hadir Tepat Waktu / Izin-Sakit / Alfa dengan jumlah siswa) — chart dibuat dengan div/SVG sederhana, tanpa library chart.
+- **Jadwal Mengajar** (`/guru/jadwal`): eyebrow "TAHUN AKADEMIK …", judul "Jadwal Mengajar Mingguan"; KPI Agenda Hari Ini & Siswa Terjadwal (+ rata-rata kehadiran); filter tab hari **Semua Hari / Senin … Jum'at**, dropdown Rombel & Mapel; daftar sesi seperti dashboard.
+
+**Endpoint:** `GET /api/guru/dashboard`, `GET /api/guru/jadwal?hari=&idKelas=&idMapel=`.
+
+**Kriteria:** jadwal `guru.budi` sesuai seed; status sesi berubah sesuai jam (uji dengan jam tiruan di test service); "Absensi Belum Diisi" menghitung sesi yang sudah mulai tanpa record.
+
+### Fase 11 — Guru Ampu: Absensi Pelajaran & Riwayat
+**Desain** `Guru Ampu - Absensi Pelajaran.png`, `Guru Ampu - Riwayat Absensi.png`.
+- **Absensi Pelajaran** (`/guru/absensi/:idJadwal?tanggal=`; menu sidebar membuka sesi aktif/terdekat hari ini): breadcrumb "Jadwal Mengajar > Input Presensi Sesi", chip tanggal + "Pekan Akademik Ke-n"; kartu kelas (ikon buku, "Kelas 8–B" + ikon gembok bila terkunci, sesi & jam, ruang + gedung, jumlah peserta); bar **Rekap Terkini** (Total, Hadir, Izin, Sakit, Alfa) + tombol **"Tandai Semua Hadir"**; tabel NO, NIS, Nama (avatar inisial + jenis kelamin), Opsi Presensi (4 tombol Hadir/Izin/Sakit/Alfa; baris non-hadir diberi latar warna); tombol "Batal / Kembali ke Jadwal" & **"Simpan Absensi"**.
+- **Riwayat Absensi** (`/guru/riwayat`): breadcrumb, judul "Riwayat Absensi Pelajaran", tombol "Ekspor Rekap Excel" & "Unduh PDF"; filter Dari/Sampai Tanggal, Kelas, Reset, Terapkan Filter; tabel NO, Tanggal & Sesi (jam + "Jam 1–2"), Kelas, Rekap Hadir ("28 Hadir (93,3%)"), Izin/Sakit, Alfa, Aksi "Detail" (dialog daftar murid) + ikon cetak (PDF satu sesi).
+
+**Endpoint:** `GET /api/guru/absensi/:idJadwal?tanggal=` (murid + status tersimpan + prefill izin), `PUT /api/guru/absensi/:idJadwal` `{ tanggal, entri: [{ idMurid, status }] }`, `GET /api/guru/riwayat?dari=&sampai=&idKelas=&page=`, `GET /api/guru/riwayat/:idJadwal/:tanggal`, `/riwayat/export?format=`.
 
 **Aturan**
-- NIK orang tua wajib, 16 digit angka, unik. Email opsional tapi unik jika diisi. Pasangan (orang_tua, murid) unik.
-- NIK adalah data pribadi: jangan tampilkan utuh di tabel/daftar (tersamar), jangan masukkan ke log atau respons `/api/auth/me`.
-- Orang tua yang **punya akun** wajib terhubung ke ≥1 murid (proposal). Tolak melepas murid terakhir jika akun aktif (pesan jelas).
-- Hapus orang tua → hapus relasi & notifikasinya; jika punya akun, akun ikut dinonaktifkan (bukan dihapus) — atau konfirmasi dulu di UI.
-- Setiap tambah/lepas pemetaan → `log_aktivitas` `PEMETAAN_ORANG_TUA`.
+- Hanya guru pengampu jadwal itu yang boleh membuka/menyimpan (`kepemilikan.ts`); hari jadwal harus cocok dengan tanggal.
+- Bisa dibuka mulai 10 menit sebelum jam mulai; bisa diubah sampai pukul 23.59 hari yang sama, setelah itu **terkunci** (ikon gembok, read-only) — `TODO(desain)`, Pertanyaan Terbuka #17.
+- Simpan = upsert semua murid aktif rombel dalam satu transaksi; semua murid wajib punya status.
+- Prefill: murid dengan pengajuan izin **disetujui** untuk tanggal itu → Izin/Sakit terpilih otomatis (Dispensasi → Izin) + keterangan kecil.
+- Murid yang berubah menjadi **Alfa** → notifikasi `ALFA` ke akun orang tua (sekali per murid per hari). Log `SUBMIT_ABSENSI`.
 
-**Kriteria penerimaan**
-- Satu orang tua bisa dihubungkan ke 2 anak di kelas berbeda.
-- Menghubungkan murid yang sama dua kali → error validasi "Murid sudah terhubung".
-- Pencarian berdasarkan NIS anak menemukan orang tuanya.
+**Kriteria:** simpan lalu buka ulang menampilkan status tersimpan; guru lain → 403; setelah hari berganti → terkunci; Alfa memunculkan notifikasi di akun orang tua demo; rekap riwayat cocok dengan data.
 
-### Fase 8 — Kelola Akun
-**Desain** (`/admin/akun`): judul "Kelola Akun Pengguna"; kartu putih berisi search "Cari nama, email…" (cari juga berdasarkan username/NIK), dropdown "Semua Role" (Semua / Guru / Orang Tua / Admin), tombol hijau "+ Tambah Akun Baru"; tabel kolom **Nama Lengkap, Email/Username, Role (badge), Status (badge), Aksi** (ikon kunci = reset password, pensil = ubah, tempat sampah = hapus); footer "Menampilkan 1–3 dari 49 pengguna" + paginasi Sebelumnya/1/2/3/Berikutnya.
+### Fase 12 — Guru Piket: Keterlambatan, Dashboard, Riwayat & Pembinaan
+**Desain** `Guru Piket -Dashboard.png`, `Guru Piket - Catat Keterlambatan.png`, `Guru Piket - Riwayat & Pembinaan.png`.
+- **Catat Keterlambatan** (`/piket/catat`): judul "Catat Keterlambatan Siswa", chip merah "Batas Masuk: 07.00 WIB" + chip tanggal. Kiri **Form Input Keterlambatan Cepat**: Nama Siswa (autocomplete nama/NIS), Kelas (terisi otomatis, terkunci), Timestamp (jam sekarang), kartu "Pembinaan Baca Buku Perpustakaan (20 Menit)" (timer 20:00), kartu "Status Tindak Lanjut Akumulasi" (akumulasi bulan ini murid terpilih; ≥ 3× arahan BK, ≥ 4× panggilan orang tua), tombol **"Simpan & Mulai Timer (20m)"**, tautan "Reset Form". Kanan **Antrean Pencatatan & Pembinaan Hari Ini** (chip "x Berjalan", "y Selesai"): per murid nama, kelas, jam tiba, chip "Telat n×", chip tindak lanjut, countdown + tombol "Selesai", atau "Pembinaan Selesai" + "Otomatis 00:00"/"Disubmit piket".
+- **Dashboard** (`/piket`): judul "Dashboard Guru Piket", tombol "+ Catat Siswa Terlambat"; KPI **Terlambat Hari Ini** (merah, "Batas toleransi masuk: 07.00 WIB") & **Sedang Pembinaan (20 Mnt)** (ungu); kartu **Keterlambatan Terbaru Hari Ini** (search, filter tingkat, daftar + badge status/countdown, "Lihat Semua Log Gerbang →"); kartu **Pembinaan Perpus (20 Mnt)** (aturan pembinaan, daftar countdown + progress + tombol "Selesaikan", "Riwayat Pembinaan Hari Ini ›").
+- **Riwayat & Pembinaan** (`/piket/riwayat`): dropdown bulan, "Ekspor Spreadsheet", "Ekspor PDF"; KPI Total Catatan (bulan), Sedang Pembinaan, Pembinaan Selesai, Perlu Tindak Lanjut BK/Ortu; search, filter kelas, tab status (Semua / Sedang Pembinaan / Pembinaan Selesai / Arahan BK ≥3× / Panggilan Ortu ≥4×); tabel Siswa & Kelas, Tanggal & Jam Tiba, Akumulasi, Pembinaan (progress/"Tuntas (20:00)"), Status & Tindak Lanjut, Aksi "Detail".
 
-**Endpoint**
-- `GET /api/admin/akun?search=&role=&status=&page=&limit=` → `{ data, total, page, limit }`
-- `POST /api/admin/akun` — buat akun. Body: `role`, `username` (wajib untuk GURU/ADMIN, **tidak dipakai** untuk ORANG_TUA), `password?` (jika kosong → generate), dan tautan profil:
-  - `ADMIN` → buat baris `admin` baru (nama wajib),
-  - `GURU` → pilih `id_guru` yang **belum** punya akun (dari hasil sinkronisasi),
-  - `ORANG_TUA` → pilih `id_orang_tua` yang belum punya akun; identitas login otomatis memakai NIK di data orang tua (`akun.username` = NULL).
-- `PATCH /api/admin/akun/:id` — ubah username (guru/admin) dan status (Aktif ⇄ Nonaktif). NIK orang tua diubah lewat halaman Data Orang Tua.
-- `POST /api/admin/akun/:id/reset-password` → generate password sementara (12 karakter), set `harus_ganti_password = true`, kembalikan sekali ke admin untuk disalin.
-- `DELETE /api/admin/akun/:id` — hapus akun (profil guru/orang tua tetap ada, `id_akun` jadi null).
+**Endpoint:** `GET /api/piket/dashboard`, `GET /api/piket/murid/cari?q=` (+ akumulasi bulan ini), `POST /api/piket/keterlambatan` `{ idMurid, catatan? }` (jam = sekarang dari server), `PATCH /api/piket/keterlambatan/:id/selesai`, `GET /api/piket/keterlambatan/hari-ini`, `GET /api/piket/riwayat?bulan=&idKelas=&status=&search=&page=`, `/riwayat/export?format=`, `GET /api/waktu` (jam server untuk timer).
 
 **Aturan**
-- Admin tidak boleh menonaktifkan atau menghapus **akunnya sendiri**, dan tidak boleh menghapus admin terakhir yang aktif.
-- Username unik (case-insensitive), 3–50 karakter, tidak boleh 16 digit angka. Password min 8 karakter.
-- Kolom "Email/Username" pada desain diganti judulnya menjadi **"Username / NIK"**: guru & admin tampil username, orang tua tampil NIK tersamar.
-- Badge Role: `GURU` biru, `ORANG_TUA` oranye, `ADMIN` ungu. Jika guru sedang punya jadwal piket, tampilkan badge kecil tambahan "Piket" (opsional).
-- Semua aksi → `log_aktivitas` (`BUAT_AKUN`, `UBAH_AKUN`, `RESET_PASSWORD`, `HAPUS_AKUN`).
-- Konfirmasi modal sebelum hapus & reset password.
+- Akses portal: guru yang punya `jadwal_piket`; **mencatat** hanya pada hari piketnya (selain itu tombol nonaktif + pesan).
+- Hanya boleh mencatat setelah `BATAS_MASUK`; satu catatan per murid per hari (UNIQUE); murid nonaktif ditolak.
+- Timer di frontend dihitung dari `pembinaan_mulai` + selisih jam server (`useWaktuServer`), bukan dari jam laptop; status selesai otomatis dihitung di backend (bagian 4), tanpa cron.
+- Simpan → notifikasi `TERLAMBAT` ke akun orang tua; log `CATAT_KETERLAMBATAN`.
 
-**Kriteria penerimaan**
-- Filter role + search bekerja bersamaan dan paginasi benar ("Menampilkan x–y dari N pengguna").
-- Akun yang dinonaktifkan tidak bisa login (uji end-to-end dengan Fase 3).
-- Setelah reset password, login dengan password lama gagal, password sementara berhasil dan memaksa ganti password.
-- Tidak bisa membuat 2 akun untuk guru yang sama.
+**Kriteria:** catat murid → muncul di antrean dengan countdown; "Selesai" mengubah status; setelah 20 menit status otomatis selesai (test service dengan waktu tiruan); duplikat hari yang sama → error jelas; akumulasi & tindak lanjut sesuai ambang; orang tua demo menerima notifikasi.
 
-### Fase 9 — Laporan
-**Desain** (`/admin/laporan`): judul "Laporan", sub "Laporan Kehadiran & Aktivitas"; panel filter: **Tipe Laporan** (default "Kehadiran Siswa"), **Kelas** ("Semua Kelas"), **Date Range** ("Pilih Tanggal"), **Search**, tombol **Terapkan Filter**; 3 kartu KPI: **Total Kehadiran** (persen + "Rata-rata bulan ini" + indikator tren), **Siswa Absen / Alfa** ("Hari ini"), **Terlambat** ("Bulan ini"); tabel: **Tanggal, Kelas, Hadir, Izin, Sakit, Alfa, Persentase** + paginasi "Menampilkan 1–5 dari 48 Laporan".
+### Fase 13 — Orang Tua: Dashboard, Kehadiran & Presensi, Riwayat
+**Desain** `Orang Tua Dashboard.png`, `MOBILE VIEWPORT CONTAINER_ 390px x 844px.png`, `Orang Tua - Kehadiran & Presensi(-1).png`, `Orang Tua - Riwayat Presensi(-1).png`.
+- **Dashboard** (`/orang-tua`): eyebrow "PORTAL ORANG TUA / DASHBOARD UTAMA", judul, tombol "+ Ajukan Izin / Sakit"; KPI **Status Kehadiran Hari Ini** ("Hadir di 3 dari 4 jam pelajaran"), **Ringkasan Bulan Ini** ("95,5% Hadir", "18 Hadir • 1 Izin • 0 Sakit • 0 Alpa"), **Catatan Keterlambatan** ("0 Kali"); kartu **Status Kehadiran Per Jam Pelajaran Hari Ini** (chip kelas, chip "Real-Time", legenda warna, daftar "Jam ke-1 07:15–07:55", mapel, guru, badge status, "Dicatat 07:18 WIB"; "Lihat Detail Presensi Harian →"); **Akses Cepat Orang Tua** (Ajukan Izin, Cek Riwayat, Notifikasi Kehadiran Real-Time); **Notifikasi & Aktivitas Terbaru** (chip "Live").
+- **Kehadiran & Presensi** (`/orang-tua/kehadiran?tanggal=`): pemilih tanggal (default hari ini), tombol "+ Ajukan Izin"; kartu murid (inisial, nama, kelas, NIS, "Tiba: 07:14 WIB", badge status harian, "Terpantau 5 dari 6 jam"); legenda kode warna; tabel **Presensi Per Jam Pelajaran** (Jam & Waktu, Mapel, Guru Ampu, Waktu Input, Status; klik baris → detail di bawah); kartu kanan **Log Gerbang & Keterlambatan** (timestamp tiba, info pembinaan), **Verifikasi Dua Jalur Absensi** (jalur guru ampu vs jalur guru piket + kesimpulan), **Tindak Lanjut Cepat** (Pengajuan Izin, Riwayat Presensi).
+- **Riwayat Presensi** (`/orang-tua/riwayat?bulan=`): dropdown bulan; KPI Hadir (x% dari n hari efektif), Hadir Terlambat, Izin, Tidak Hadir; filter chip status + search; tabel Tanggal, Ringkasan Jam, Status; panel kanan **Rincian Jam Pelajaran Harian** untuk baris terpilih.
+- **Mobile:** bottom nav; kartu murid di atas (nama, kelas, NIS, wali kelas, badge Aktif); daftar berbentuk kartu sesuai mockup mobile.
 
-**Tipe laporan (dropdown)**: `Kehadiran Siswa` (default, per tanggal × kelas), `Keterlambatan` (per tanggal: nama, kelas, jam datang, pembinaan, guru piket), `Aktivitas Sistem` (log_aktivitas).
+**Endpoint:** `GET /api/orang-tua/anak`, `GET /api/orang-tua/anak/:idMurid/dashboard`, `/anak/:idMurid/kehadiran?tanggal=`, `/anak/:idMurid/riwayat?bulan=`, `/anak/:idMurid/riwayat/:tanggal`, `GET /api/orang-tua/aktivitas?idMurid=` (gabungan notifikasi + record presensi terbaru).
 
-**Endpoint**
-- `GET /api/admin/laporan/ringkasan?dari=&sampai=&idKelas=` → KPI
-- `GET /api/admin/laporan/kehadiran?dari=&sampai=&idKelas=&search=&page=&limit=`
-- `GET /api/admin/laporan/keterlambatan?...`
-- `GET /api/admin/laporan/kehadiran/export?format=csv|xlsx` (proposal: admin bisa "mengunduh laporan")
+**Aturan:** semua endpoint cek kepemilikan (`kepemilikan.ts`: murid harus terhubung ke orang tua yang login) → 403/404 bila bukan; orang tua dengan > 1 anak memakai **pemilih anak** di header (`TODO(desain)`, anak terpilih disimpan di `localStorage`); polling 30 detik pada halaman hari ini; "hari efektif" = hari sekolah yang punya record presensi.
 
-**Aturan perhitungan (keputusan default, lihat Pertanyaan Terbuka #4)**
-- Status harian murid per tanggal diturunkan dari `absensi_pelajaran` hari itu dengan prioritas: ada **Alfa** di sesi mana pun → Alfa; else ada Sakit → Sakit; else ada Izin → Izin; else Hadir. Murid tanpa satu pun record pada hari itu tidak dihitung.
-- Persentase = Hadir / (Hadir + Izin + Sakit + Alfa) × 100, satu desimal.
-- "Terlambat bulan ini" = jumlah baris `absensi_harian` di bulan berjalan.
-- Implementasikan agregasi dengan SQL (`prisma.$queryRaw`) atau view `v_rekap_harian_kelas`, bukan loop di JS.
+**Kriteria:** orang tua demo melihat 2 anak & bisa berganti; akses murid lain → 403; status per jam, "Hadir Terlambat", dan ringkasan bulan cocok dengan seed; tampilan 390px cocok mockup mobile.
 
-**Kriteria penerimaan**
-- Angka tabel cocok dengan data seed (buat test dengan data kecil yang hasilnya dihitung manual).
-- Filter kelas & rentang tanggal mengubah KPI dan tabel. Export CSV berisi baris yang sama dengan filter aktif.
+### Fase 14 — Pengajuan Izin & Verifikasi Wali Kelas
+**Desain** `Orang Tua - Pengajuan Izin(-1).png`.
+- **Orang tua** (`/orang-tua/izin`): kartu murid; **Jenis Permohonan** (Sakit / Izin Keluarga / Dispensasi, kartu pilihan); Tanggal Mulai & Selesai; Alasan (maks 250, penghitung); **Unggah Surat Keterangan** (PDF/JPG/PNG maks 5 MB, "Pilih File"/"Hapus"); "Batal / Reset" & **"Kirim Permohonan Izin"**. Kanan **Status Permohonan Terakhir** (jenis, tanggal, badge Menunggu Verifikasi/Disetujui/Ditolak, nama lampiran; klik → detail + catatan verifikasi); kartu **Regulasi & Bantuan Piket** (teks aturan + kontak pos piket dari konfigurasi).
+- **Wali kelas** (`/guru/verifikasi-izin`, `TODO(desain)`, gaya tabel Guru Ampu): daftar pengajuan murid rombelnya (filter status), buka lampiran, **Setujui** / **Tolak** + catatan.
+- **Admin** (`/admin/izin`, `TODO(desain)`): daftar semua pengajuan; admin bisa memverifikasi bila rombel tidak punya wali kelas berakun.
 
-### Fase 10 — Penyempurnaan
-1. Empty state, loading skeleton, toast sukses/gagal untuk semua aksi.
-2. Aksesibilitas dasar: label input terhubung, fokus terlihat, kontras badge cukup.
-3. Responsif admin minimal di 768px (tablet).
-4. README + `docs/` (arsitektur, api, instalasi, pengujian): cara setup, akun demo, struktur folder, daftar endpoint, cara menambah sumber sinkronisasi.
-5. Test: endpoint auth dan kelola akun punya test otomatis; sisanya dicek manual pakai kriteria penerimaan di atas.
+**Endpoint:** `GET/POST /api/orang-tua/izin` (multipart), `GET /api/izin/:id/lampiran` (cek akses: orang tua pemilik, wali kelas murid, admin), `GET /api/guru/izin?status=`, `PATCH /api/guru/izin/:id` `{ status, catatan }`, `GET /api/admin/izin`, `PATCH /api/admin/izin/:id`.
+
+**Aturan**
+- Tanggal selesai ≥ mulai; tidak boleh mundur lebih dari 7 hari; tidak boleh tumpang tindih dengan pengajuan lain yang menunggu/disetujui untuk murid yang sama.
+- Sakit > 2 hari **wajib** lampiran; selain itu opsional.
+- File disimpan di `backend/uploads/izin/<uuid>.<ext>` (nama acak, cek tipe MIME & ukuran), tidak bisa diakses publik.
+- Ajukan → notifikasi `PENGAJUAN_IZIN_BARU` ke wali kelas (atau admin); verifikasi → `IZIN_DISETUJUI`/`IZIN_DITOLAK` ke orang tua; log `AJUKAN_IZIN`/`VERIFIKASI_IZIN`.
+- Disetujui → prefill di Absensi Pelajaran (Fase 11). Bila absensi hari itu sudah tersimpan sebagai Alfa, status **tidak** diubah otomatis; wali kelas mendapat peringatan untuk menghubungi guru ampu (`TODO(desain)`).
+
+**Kriteria:** kirim dengan lampiran → muncul di daftar orang tua & wali kelas; file > 5 MB/tipe salah ditolak; wali kelas lain tidak bisa melihat; setujui → notifikasi orang tua + prefill absensi; lampiran tidak bisa diunduh tanpa login.
+
+### Fase 15 — Penyempurnaan menyeluruh
+1. Empty state, skeleton loading, toast sukses/gagal di semua aksi.
+2. Responsif: Orang Tua & Login sesuai mockup mobile 390px; Admin/Guru/Piket rapi minimal 768px (sidebar jadi drawer).
+3. Aksesibilitas dasar: label input, fokus terlihat, kontras badge, `aria-label` tombol ikon.
+4. Bandingkan setiap halaman dengan mockup di 1440px & 390px, catat selisih yang tersisa.
+5. Performa: cek query lambat (indeks), paginasi semua daftar, batasi polling saat tab tidak aktif (`document.visibilityState`).
+6. Keamanan: header keamanan dasar, batas ukuran body, sanitasi nama file, cek ulang semua endpoint memakai `requireRole` + kepemilikan, CORS produksi.
+7. Test otomatis: auth, kelola akun, simpan absensi, keterlambatan/pembinaan, kepemilikan orang tua, pengajuan izin (service + endpoint).
+
+### Fase 16 — Dokumentasi & rilis
+1. `README.md` + `docs/` (arsitektur, api, instalasi, pengujian, **panduan pengguna** per peran dengan screenshot).
+2. `prisma/seed-produksi.ts`: hanya membuat tahun ajaran aktif & 1 akun admin dari `ADMIN_USERNAME`/`ADMIN_PASSWORD` (wajib ganti saat login pertama). Data induk masuk lewat Sinkronisasi.
+3. Build produksi: `docker-compose.prod.yml` (PostgreSQL + backend Node + nginx menyajikan `frontend/dist` dan mem-proxy `/api`), volume untuk data DB & `uploads/`, variabel lingkungan produksi (`NODE_ENV=production`, `JWT_SECRET` kuat, `FRONTEND_URL`).
+4. Skrip backup harian database & folder `uploads/` (`pg_dump`), panduan restore.
+5. Uji penerimaan akhir bersama sekolah dengan checklist semua kriteria fase; perbaikan temuan.
+6. Target hosting (server sekolah/VPS/cloud) mengikuti Pertanyaan Terbuka #22.
 
 ---
 
-## 4. Ringkasan rute frontend
+## 6. Ringkasan rute frontend
 
 | Rute | Akses | Halaman |
 |---|---|---|
 | `/login` | publik | Login |
-| `/admin` | ADMIN | Dashboard |
-| `/admin/data`, `/admin/data/tingkat/:t`, `/admin/data/kelas/:id` | ADMIN | Pengelolaan Data |
-| `/admin/orang-tua`, `/admin/orang-tua/:id` | ADMIN | Data Orang Tua |
-| `/admin/akun` | ADMIN | Kelola Akun |
-| `/admin/laporan` | ADMIN | Laporan |
-| `/guru`, `/piket`, `/orang-tua` | role terkait | placeholder (tahap berikutnya) |
+| `/ganti-password` | semua role | Ganti Password |
+| `/admin` · `/admin/data` · `/admin/orang-tua` · `/admin/akun` · `/admin/laporan` · `/admin/izin` | ADMIN | Panel Admin |
+| `/guru` · `/guru/jadwal` · `/guru/absensi/:idJadwal` · `/guru/riwayat` · `/guru/verifikasi-izin` | GURU (verifikasi: wali kelas) | Portal Guru Ampu |
+| `/piket` · `/piket/catat` · `/piket/riwayat` | GURU dengan jadwal piket | Portal Guru Piket |
+| `/orang-tua` · `/orang-tua/kehadiran` · `/orang-tua/riwayat` · `/orang-tua/izin` | ORANG_TUA | Portal Orang Tua |
 
 ---
 
-## 5. Keputusan default (dipakai sampai desain/tim memutuskan lain)
+## 7. Keputusan default (dipakai sampai desain/tim memutuskan lain)
 
-1. Role akun hanya 3: `ADMIN`, `GURU`, `ORANG_TUA` (sesuai badge di Kelola Akun). Guru Piket **bukan** role terpisah; ditentukan dari `jadwal_piket` per hari.
-2. Guru & admin login pakai **username**, orang tua login pakai **NIK**. Satu input di halaman Login berlabel "Username / NIK".
-3. Zona waktu semua logika tanggal: `Asia/Jakarta`.
-4. Hapus data master hasil sinkronisasi tidak dilakukan; yang ada hanya penandaan `aktif = false`.
-5. Halaman tanpa desain (Data Orang Tua, Data Guru, modal tambah/ubah) mengikuti pola visual Kelola Akun.
+1. Role hanya `ADMIN`, `GURU`, `ORANG_TUA`. Guru Piket ditentukan dari `jadwal_piket`; wali kelas dari `kelas.id_wali_kelas`.
+2. Guru & admin login pakai **username**, orang tua pakai **NIK**. Satu input "Username / NIK".
+3. Zona waktu `Asia/Jakarta`; jam ditampilkan dengan akhiran "WIB".
+4. Data hasil sinkronisasi tidak dihapus, hanya `aktif = false`. Murid selalu dari data sekolah (tidak ada tambah/ubah manual).
+5. Bagian tanpa desain mengikuti gaya mockup terdekat dan ditandai `TODO(desain)`.
+6. **"Real-time" / "Live Update"** = polling HTTP: 30 detik untuk halaman hari-ini Orang Tua & Guru, 60 detik untuk dashboard admin & lonceng notifikasi; timer pembinaan berjalan di browser berdasarkan jam server. Tidak ada Socket.IO.
+7. **Notifikasi** hanya di dalam aplikasi (lonceng). WhatsApp/Email belum dikerjakan (Pertanyaan Terbuka #13).
+8. Hari sekolah **Senin–Jumat**, jadwal bel di `lib/jamPelajaran.ts` (jam ke-1 07:15, 40 menit per JP), batas masuk 07:00, pembinaan 20 menit, ambang BK 3× & orang tua 4× per bulan.
+9. Dispensasi dicatat sebagai **Izin** di absensi pelajaran.
 
-## 6. Pertanyaan terbuka (perlu jawaban tim/desainer)
+---
 
-1. **Halaman "Data Orang Tua"** belum ada desainnya (di proposal masih kosong). Kolom apa saja yang ditampilkan, dan apakah pemetaan dilakukan di halaman ini atau di halaman terpisah?
-2. **Tombol/alur sinkronisasi** tidak terlihat di desain. Di mana admin memicu sinkronisasi (Dashboard "Status Sistem" atau Pengelolaan Data)? Otomatis terjadwal (mis. tiap 07:00) atau manual?
-3. **Sumber sinkronisasi "website sekolah"**: apakah ada API (format, autentikasi), ekspor CSV/Excel, atau akses database? Saat ini dibuat adapter mock + CSV.
-4. **Definisi kehadiran harian untuk Laporan**: absensi dicatat per jam pelajaran, sementara tabel laporan per tanggal × kelas (Hadir/Izin/Sakit/Alfa). Aturan prioritas di Fase 9 perlu dikonfirmasi; alternatifnya laporan dihitung per sesi.
-5. **Waktu masuk murid yang tidak terlambat**: Dashboard Orang Tua menampilkan "Hadir • 06.45" dan kolom "Waktu Masuk" setiap hari, dan Dashboard Piket menampilkan "Siswa Hadir 328 / Belum Terpantau 3". Padahal di proposal Guru Piket **hanya** mencatat murid terlambat. Dari mana jam 06.45 itu berasal? (Mempengaruhi skema; lihat REVISI_ERD.)
-6. **Menu "Pengajuan Izin"** muncul di desain Orang Tua tetapi tidak ada di proposal/use case. Masuk cakupan atau tidak? (Tabel sudah disiapkan sebagai opsional.)
-7. **Detail Kelas 7/8/9**: desain berhenti di daftar tingkat. Tampilan daftar rombel dan daftar murid belum ada.
-8. **Form "Tambah Akun Baru"**, modal ubah, konfirmasi hapus/reset belum ada desainnya.
-9. **Tahun ajaran / semester**: apakah kelas & jadwal perlu dipisah per tahun ajaran? (Saat ini tidak; bisa ditambah tabel `tahun_ajaran` nanti.)
-10. **Warna pasti** hijau utama: proposal `#1E6B3A` vs tampilan desain lebih terang. Mohon hex final dari Figma.
+## 8. Pertanyaan terbuka (perlu jawaban tim/desainer)
+
+1. ~~Desain halaman "Data Orang Tua"~~ → sudah ada.
+2. **Tombol/alur sinkronisasi** tidak ada di desain mana pun. Manual (tombol) atau otomatis terjadwal (mis. tiap 06:00)? Di mana status sinkronisasi terakhir ditampilkan?
+3. **Sumber sinkronisasi "website sekolah"**: API (format, autentikasi), ekspor CSV/Excel, atau akses database? Termasuk jadwal pelajaran & jadwal piket?
+4. **Aturan status harian** (prioritas Alfa → Sakit → Izin → Hadir) perlu dikonfirmasi; juga apakah murid Hadir Terlambat dihitung "hadir" di persentase.
+5. **Semester**: semua mockup menulis "T.A. 2026/2027 • Semester **Genap**" untuk November (biasanya Ganjil); "Pekan Ke-12" (dashboard) vs "Pekan Akademik Ke-14" (absensi) juga tidak konsisten. Kapan tanggal mulai semester?
+6. **Font**: Login lama memakai Poppins; mockup Login baru, Guru, dan Orang Tua tampak memakai font lain (mirip Plus Jakarta Sans). Font mana yang final?
+7. **KPI Data Orang Tua**: "100% Terdaftar" persen dari apa, dan "Terhubung WhatsApp" dihitung dari apa?
+8. Label **"Wali Kelas 8A"** untuk akun orang tua di Kelola Akun rancu dengan wali kelas (guru). Usul: "Wali Murid 8A".
+9. **Lonceng notifikasi admin**: notifikasi apa yang ditampilkan untuk admin?
+10. **Format PDF resmi**: perlu kop surat/format baku sekolah?
+11. **Ambang** status "Optimal" kehadiran dan badge merah "Terlambat" di Laporan.
+12. **Jadwal bel resmi**: mockup Orang Tua jam ke-1 07:15–07:55 (40 menit), mockup Guru Ampu sesi 07:00–08:20; dashboard piket bertanggal **Sabtu**. Sekolah 5 atau 6 hari? Berapa jam pelajaran per hari?
+13. **Saluran notifikasi**: Dashboard Guru menyebut "Notifikasi **WhatsApp** Orang Tua", Dashboard Orang Tua menyebut "Web & **Email**". Mana yang wajib, dan dengan layanan apa (biaya API WhatsApp/SMTP)?
+14. **Identitas login orang tua**: mockup Login menulis contoh "email / NIS", rencana memakai **NIK**. Mana yang dipakai?
+15. **"Lupa kata sandi?"**: tanpa email, reset dilakukan Tata Usaha. Nomor/kontak bantuan Tata Usaha yang ditampilkan?
+16. **Verifikasi izin**: siapa yang menyetujui (wali kelas, guru piket, atau keduanya)? Mockup memakai status "Disetujui" dan "Terverifikasi" — apa bedanya? Apakah Dispensasi perlu status absensi tersendiri?
+17. **Batas waktu ubah absensi** oleh guru ampu (gembok di mockup): sampai akhir hari, akhir sesi, atau tidak dibatasi?
+18. **Portal Guru Piket**: boleh diakses di luar hari piket? Apakah tindak lanjut BK/panggilan orang tua perlu ditandai "sudah ditangani"?
+19. **Orang tua dengan > 1 anak**: pemilih anak tidak ada di mockup. Di mana posisinya?
+20. **Jurnal mengajar**: sub-judul Absensi Pelajaran menyebut "jurnal kegiatan belajar mengajar", tapi tidak ada isian. Perlu kolom materi/catatan per sesi?
+21. **Hari libur & hari efektif** ("82,4% dari 17 hari efektif"): perlu kalender libur yang dikelola admin?
+22. **Hosting rilis**: server sekolah, VPS, atau cloud? Domain?
+23. **Kontak pos piket** "(021) 765-8812" & alamat sekolah di mockup — data resmi atau contoh?
+24. **"Ingat perangkat ini"** di Login: berapa lama sesi diingat (default rencana 30 hari)?
+
+---
+
+## 9. Ringkasan endpoint per modul
+
+| Modul | Prefix | Role |
+|---|---|---|
+| auth | `/api/auth` | publik / semua |
+| umum | `/api/publik/ringkasan`, `/api/tahun-ajaran/aktif`, `/api/notifikasi`, `/api/waktu`, `/api/izin/:id/lampiran` | publik / semua |
+| admin | `/api/admin/*` | ADMIN |
+| laporan | `/api/admin/laporan/*` | ADMIN |
+| guru-ampu | `/api/guru/*` | GURU |
+| guru-piket | `/api/piket/*` | GURU + jadwal piket |
+| orang-tua | `/api/orang-tua/*` | ORANG_TUA (+ kepemilikan) |
+
+Detail request/response ditulis di `docs/api.md` saat fase masing-masing dikerjakan.
+
+---
+
+## 10. Perubahan skema dari ERD proposal (salin ke `REVISI_ERD.md`)
+
+**Fase 2 (disetujui):** `murid.jenis_kelamin` (enum `jenis_kelamin`, nullable); `kelas.id_wali_kelas` (FK guru, nullable). Ditolak: email/jabatan admin, `kode_sumber` murid.
+
+**Rencana lengkap (desain Guru Ampu, Guru Piket, Orang Tua):**
+| Perubahan | Alasan (desain) |
+|---|---|
+| `guru.nip` (unik, nullable) | Profil sidebar Guru Ampu & Guru Piket menampilkan NIP |
+| Tabel `tahun_ajaran` + enum `semester` | Chip "T.A. 2026/2027 • Semester …", "Pekan Ke-n", periode riwayat |
+| `jadwal.jam_ke_mulai`, `jadwal.jam_ke_selesai` | Label "Jam ke-1", "Jam 1–2" di Guru Ampu & Orang Tua |
+| `absensi_harian`: kolom `pembinaan` (teks) diganti `pembinaan_mulai`, `pembinaan_diselesaikan_pada`, `catatan` | Timer pembinaan perpustakaan 20 menit, "Selesaikan", "Otomatis 00:00" vs "Disubmit piket" |
+| Tabel `pengajuan_izin` + enum `jenis_izin`, `status_pengajuan` | Halaman Pengajuan Izin & Sakit (jenis, tanggal, alasan ≤ 250, lampiran ≤ 5 MB, status verifikasi) |
+| `notifikasi`: `id_orang_tua` → `id_akun`, `id_murid` opsional, tambah `judul`, `tautan`; enum `jenis_notifikasi` + `PENGAJUAN_IZIN_BARU`, `IZIN_DISETUJUI`, `IZIN_DITOLAK` | Lonceng notifikasi di semua portal (orang tua & guru) |
+| Enum `jenis_aktivitas` + `SUBMIT_ABSENSI`, `CATAT_KETERLAMBATAN`, `AJUKAN_IZIN`, `VERIFIKASI_IZIN` | Log aktivitas lintas portal (Dashboard & Laporan admin) |
+| Indeks `absensi_pelajaran(id_jadwal, tanggal)` | Status sesi & riwayat per sesi Guru Ampu |

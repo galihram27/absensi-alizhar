@@ -5,22 +5,32 @@
   "scripts": {
     "dev": "tsx watch --env-file=.env src/server.ts",
     "start": "tsx --env-file=.env src/server.ts",
+    "postinstall": "prisma generate",
+    "db:migrate": "prisma migrate dev",
+    "db:reset": "prisma migrate reset --force",
+    "db:data-sinkronisasi": "tsx prisma/buat-data-sinkronisasi.ts",
     "seed": "tsx --env-file=.env prisma/seed.ts",
     "test": "vitest run",
+    "test:db": "vitest run --config vitest.db.config.ts",
     "typecheck": "tsc --noEmit"
   },
   "type": "module",
   "dependencies": {
+    "@prisma/client": "^6.19.3",
+    "bcrypt": "^6.0.0",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.6",
     "express": "^5.3.0"
   },
   "devDependencies": {
+    "@faker-js/faker": "^10.6.0",
+    "@types/bcrypt": "^6.0.0",
     "@types/cookie-parser": "^1.4.10",
     "@types/cors": "^2.8.19",
     "@types/express": "^5.0.6",
     "@types/node": "^24.19.4",
     "@types/supertest": "^7.2.1",
+    "prisma": "^6.19.3",
     "supertest": "^7.3.2",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
@@ -29,5 +39,8 @@
   "private": true,
   "engines": {
     "node": ">=22"
+  },
+  "prisma": {
+    "seed": "tsx prisma/seed.ts"
   }
 }

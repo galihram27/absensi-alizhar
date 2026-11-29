@@ -1,0 +1,2626 @@
+{
+  "sumber": "mock-website-sekolah",
+  "diambilPada": "2026-11-16T07:00:00+07:00",
+  "mapel": [
+    {
+      "kode": "MP01",
+      "nama": "Matematika"
+    },
+    {
+      "kode": "MP02",
+      "nama": "Bahasa Indonesia"
+    },
+    {
+      "kode": "MP03",
+      "nama": "Bahasa Inggris"
+    },
+    {
+      "kode": "MP04",
+      "nama": "IPA Terpadu"
+    },
+    {
+      "kode": "MP05",
+      "nama": "IPS"
+    },
+    {
+      "kode": "MP06",
+      "nama": "Pendidikan Agama Islam"
+    },
+    {
+      "kode": "MP07",
+      "nama": "Al-Qur'an Hadits"
+    },
+    {
+      "kode": "MP08",
+      "nama": "Fiqih Ibadah"
+    },
+    {
+      "kode": "MP09",
+      "nama": "Pendidikan Pancasila"
+    },
+    {
+      "kode": "MP10",
+      "nama": "Informatika"
+    }
+  ],
+  "ruang": [
+    {
+      "kode": "R-7A",
+      "nama": "Ruang 7A",
+      "gedung": "Gedung Abu Bakar"
+    },
+    {
+      "kode": "R-7B",
+      "nama": "Ruang 7B",
+      "gedung": "Gedung Abu Bakar"
+    },
+    {
+      "kode": "R-7C",
+      "nama": "Ruang 7C",
+      "gedung": "Gedung Abu Bakar"
+    },
+    {
+      "kode": "R-7D",
+      "nama": "Ruang 7D",
+      "gedung": "Gedung Abu Bakar"
+    },
+    {
+      "kode": "R-7E",
+      "nama": "Ruang 7E",
+      "gedung": "Gedung Abu Bakar"
+    },
+    {
+      "kode": "R-7F",
+      "nama": "Ruang 7F",
+      "gedung": "Gedung Abu Bakar"
+    },
+    {
+      "kode": "R-7G",
+      "nama": "Ruang 7G",
+      "gedung": "Gedung Abu Bakar"
+    },
+    {
+      "kode": "R-7H",
+      "nama": "Ruang 7H",
+      "gedung": "Gedung Abu Bakar"
+    },
+    {
+      "kode": "R-7I",
+      "nama": "Ruang 7I",
+      "gedung": "Gedung Abu Bakar"
+    },
+    {
+      "kode": "R-8A",
+      "nama": "Ruang 8A",
+      "gedung": "Gedung Umar bin Khattab"
+    },
+    {
+      "kode": "R-8B",
+      "nama": "Ruang 8B",
+      "gedung": "Gedung Umar bin Khattab"
+    },
+    {
+      "kode": "R-8C",
+      "nama": "Ruang 8C",
+      "gedung": "Gedung Umar bin Khattab"
+    },
+    {
+      "kode": "R-8D",
+      "nama": "Ruang 8D",
+      "gedung": "Gedung Umar bin Khattab"
+    },
+    {
+      "kode": "R-8E",
+      "nama": "Ruang 8E",
+      "gedung": "Gedung Umar bin Khattab"
+    },
+    {
+      "kode": "R-8F",
+      "nama": "Ruang 8F",
+      "gedung": "Gedung Umar bin Khattab"
+    },
+    {
+      "kode": "R-8G",
+      "nama": "Ruang 8G",
+      "gedung": "Gedung Umar bin Khattab"
+    },
+    {
+      "kode": "R-8H",
+      "nama": "Ruang 8H",
+      "gedung": "Gedung Umar bin Khattab"
+    },
+    {
+      "kode": "R-8I",
+      "nama": "Ruang 8I",
+      "gedung": "Gedung Umar bin Khattab"
+    },
+    {
+      "kode": "R-9A",
+      "nama": "Ruang 9A",
+      "gedung": "Gedung Utsman bin Affan"
+    },
+    {
+      "kode": "R-9B",
+      "nama": "Ruang 9B",
+      "gedung": "Gedung Utsman bin Affan"
+    },
+    {
+      "kode": "R-9C",
+      "nama": "Ruang 9C",
+      "gedung": "Gedung Utsman bin Affan"
+    },
+    {
+      "kode": "R-9D",
+      "nama": "Ruang 9D",
+      "gedung": "Gedung Utsman bin Affan"
+    },
+    {
+      "kode": "R-9E",
+      "nama": "Ruang 9E",
+      "gedung": "Gedung Utsman bin Affan"
+    },
+    {
+      "kode": "R-9F",
+      "nama": "Ruang 9F",
+      "gedung": "Gedung Utsman bin Affan"
+    },
+    {
+      "kode": "R-9G",
+      "nama": "Ruang 9G",
+      "gedung": "Gedung Utsman bin Affan"
+    },
+    {
+      "kode": "R-9H",
+      "nama": "Ruang 9H",
+      "gedung": "Gedung Utsman bin Affan"
+    },
+    {
+      "kode": "R-9I",
+      "nama": "Ruang 9I",
+      "gedung": "Gedung Utsman bin Affan"
+    },
+    {
+      "kode": "R-LABKOM",
+      "nama": "Lab Komputer",
+      "gedung": "Gedung Ali bin Abi Thalib"
+    },
+    {
+      "kode": "R-LABIPA",
+      "nama": "Lab IPA",
+      "gedung": "Gedung Ali bin Abi Thalib"
+    },
+    {
+      "kode": "R-PERPUS",
+      "nama": "Perpustakaan",
+      "gedung": "Gedung Ali bin Abi Thalib"
+    }
+  ],
+  "guru": [
+    {
+      "kode": "G001",
+      "nip": "197704062003121001",
+      "nama": "Budi Santoso, S.Pd.",
+      "email": "budi.santoso@alizhar.test",
+      "mapel": "MP01"
+    },
+    {
+      "kode": "G002",
+      "nip": "198505252014041002",
+      "nama": "Yoga Waluyo, M.Pd.",
+      "email": "yoga.waluyo@alizhar.test",
+      "mapel": "MP02"
+    },
+    {
+      "kode": "G003",
+      "nip": "198009222008121003",
+      "nama": "Asirwada Pradana, S.Pd.",
+      "email": "asirwada.pradana@alizhar.test",
+      "mapel": "MP03"
+    },
+    {
+      "kode": "G004",
+      "nip": "197507311998061004",
+      "nama": "Lurhur Winarno, S.Ag.",
+      "email": "lurhur.winarno@alizhar.test",
+      "mapel": "MP04"
+    },
+    {
+      "kode": "G005",
+      "nip": "198403102011062005",
+      "nama": "Mutia Hariyah, S.Pd.",
+      "email": "mutia.hariyah@alizhar.test",
+      "mapel": "MP05"
+    },
+    {
+      "kode": "G006",
+      "nip": "197701232001091006",
+      "nama": "Gading Hermawan, S.Ag.",
+      "email": "gading.hermawan@alizhar.test",
+      "mapel": "MP06"
+    },
+    {
+      "kode": "G007",
+      "nip": "198212252005082007",
+      "nama": "Ella Afifah, S.Pd.I",
+      "email": "ella.afifah@alizhar.test",
+      "mapel": "MP07"
+    },
+    {
+      "kode": "G008",
+      "nip": "198602052009121008",
+      "nama": "Makara Prasetya, S.Kom.",
+      "email": "makara.prasetya@alizhar.test",
+      "mapel": "MP08"
+    },
+    {
+      "kode": "G009",
+      "nip": "198011072007061009",
+      "nama": "Catur Pangestu, S.Pd.",
+      "email": "catur.pangestu@alizhar.test",
+      "mapel": "MP09"
+    },
+    {
+      "kode": "G010",
+      "nip": "197809132007092010",
+      "nama": "Elisa Ramadhani, S.Pd.I",
+      "email": "elisa.ramadhani@alizhar.test",
+      "mapel": "MP10"
+    },
+    {
+      "kode": "G011",
+      "nip": "197403302001121011",
+      "nama": "Darmana Tamba, S.Ag.",
+      "email": "darmana.tamba@alizhar.test",
+      "mapel": "MP01"
+    },
+    {
+      "kode": "G012",
+      "nip": "199305162017121012",
+      "nama": "Wasis Pratama, S.Pd.",
+      "email": "wasis.pratama@alizhar.test",
+      "mapel": "MP02"
+    },
+    {
+      "kode": "G013",
+      "nip": "198711282014062013",
+      "nama": "Ilsa Pertiwi, S.Pd.I",
+      "email": "ilsa.pertiwi@alizhar.test",
+      "mapel": "MP03"
+    },
+    {
+      "kode": "G014",
+      "nip": "198107302005122014",
+      "nama": "Rika Andriani, S.Ag.",
+      "email": "rika.andriani@alizhar.test",
+      "mapel": "MP04"
+    },
+    {
+      "kode": "G015",
+      "nip": "199205312016052015",
+      "nama": "Azalea Uyainah, S.Si.",
+      "email": "azalea.uyainah@alizhar.test",
+      "mapel": "MP05"
+    },
+    {
+      "kode": "G016",
+      "nip": "198511022011092016",
+      "nama": "Maimunah Salma, S.Pd.",
+      "email": "maimunah.salma@alizhar.test",
+      "mapel": "MP06"
+    },
+    {
+      "kode": "G017",
+      "nip": "197512022004031017",
+      "nama": "Marsudi Haryanto, S.Kom.",
+      "email": "marsudi.haryanto@alizhar.test",
+      "mapel": "MP07"
+    },
+    {
+      "kode": "G018",
+      "nip": "199507262018092018",
+      "nama": "Puspa Damayanti, S.Ag.",
+      "email": "puspa.damayanti@alizhar.test",
+      "mapel": "MP08"
+    },
+    {
+      "kode": "G019",
+      "nip": "197412232000122019",
+      "nama": "Wulan Farida, S.Ag.",
+      "email": "wulan.farida@alizhar.test",
+      "mapel": "MP09"
+    },
+    {
+      "kode": "G020",
+      "nip": "198003232008121020",
+      "nama": "Caket Perdana, S.Pd.",
+      "email": "caket.perdana@alizhar.test",
+      "mapel": "MP10"
+    },
+    {
+      "kode": "G021",
+      "nip": "197508141999041021",
+      "nama": "Saka Winarno, S.Pd.",
+      "email": "saka.winarno@alizhar.test",
+      "mapel": "MP01"
+    },
+    {
+      "kode": "G022",
+      "nip": "199510192023112022",
+      "nama": "Ade Harini, S.Pd.",
+      "email": "ade.harini@alizhar.test",
+      "mapel": "MP02"
+    },
+    {
+      "kode": "G023",
+      "nip": "197610152000011023",
+      "nama": "Wahyu Antoni, S.Pd.",
+      "email": "wahyu.antoni@alizhar.test",
+      "mapel": "MP03"
+    },
+    {
+      "kode": "G024",
+      "nip": "199202232016102024",
+      "nama": "Endah Wastuti, M.Ag.",
+      "email": "endah.wastuti@alizhar.test",
+      "mapel": "MP04"
+    },
+    {
+      "kode": "G025",
+      "nip": "198209292008062025",
+      "nama": "Nadia Aqila, S.Pd.",
+      "email": "nadia.aqila@alizhar.test",
+      "mapel": "MP05"
+    },
+    {
+      "kode": "G026",
+      "nip": "197709282001051026",
+      "nama": "Setya Rayhan, S.Ag.",
+      "email": "setya.rayhan@alizhar.test",
+      "mapel": "MP06"
+    },
+    {
+      "kode": "G027",
+      "nip": "198610132012072027",
+      "nama": "Rosa Fathina, S.Pd.",
+      "email": "rosa.fathina@alizhar.test",
+      "mapel": "MP07"
+    },
+    {
+      "kode": "G028",
+      "nip": "199104082018081028",
+      "nama": "Marsito Herlambang, M.Pd.",
+      "email": "marsito.herlambang@alizhar.test",
+      "mapel": "MP08"
+    },
+    {
+      "kode": "G029",
+      "nip": "197609022004091029",
+      "nama": "Bagiya Hutasoit, M.Ag.",
+      "email": "bagiya.hutasoit@alizhar.test",
+      "mapel": "MP09"
+    },
+    {
+      "kode": "G030",
+      "nip": "198605102016021030",
+      "nama": "Purwa Sudrajat, M.Ag.",
+      "email": "purwa.sudrajat@alizhar.test",
+      "mapel": "MP10"
+    },
+    {
+      "kode": "G031",
+      "nip": "198301182012081031",
+      "nama": "Gaman Manullang, M.Pd.",
+      "email": "gaman.manullang@alizhar.test",
+      "mapel": "MP01"
+    },
+    {
+      "kode": "G032",
+      "nip": "197207222002052032",
+      "nama": "Mila Wijayanti, S.Pd.",
+      "email": "mila.wijayanti@alizhar.test",
+      "mapel": "MP02"
+    },
+    {
+      "kode": "G033",
+      "nip": "197907062006012033",
+      "nama": "Yuni Laksita, S.Pd.",
+      "email": "yuni.laksita@alizhar.test",
+      "mapel": "MP03"
+    },
+    {
+      "kode": "G034",
+      "nip": "197903242007092034",
+      "nama": "Tami Wijayanti, S.Pd.",
+      "email": "tami.wijayanti@alizhar.test",
+      "mapel": "MP04"
+    },
+    {
+      "kode": "G035",
+      "nip": "199210172020092035",
+      "nama": "Usyi Ananda, S.Ag.",
+      "email": "usyi.ananda@alizhar.test",
+      "mapel": "MP05"
+    },
+    {
+      "kode": "G036",
+      "nip": "197403181998081036",
+      "nama": "Kasim Putra, S.Pd.",
+      "email": "kasim.putra@alizhar.test",
+      "mapel": "MP06"
+    },
+    {
+      "kode": "G037",
+      "nip": "197304152001061037",
+      "nama": "Respati Damanik, S.Ag.",
+      "email": "respati.damanik@alizhar.test",
+      "mapel": "MP07"
+    },
+    {
+      "kode": "G038",
+      "nip": "198709192017062038",
+      "nama": "Kiandra Usamah, M.Ag.",
+      "email": "kiandra.usamah@alizhar.test",
+      "mapel": "MP08"
+    },
+    {
+      "kode": "G039",
+      "nip": "198711092015121039",
+      "nama": "Darsirah Abimanyu, S.Kom.",
+      "email": "darsirah.abimanyu@alizhar.test",
+      "mapel": "MP09"
+    },
+    {
+      "kode": "G040",
+      "nip": "197304191997061040",
+      "nama": "Cakrabirawa Lazuardi, M.Pd.",
+      "email": "cakrabirawa.lazuardi@alizhar.test",
+      "mapel": "MP10"
+    }
+  ],
+  "kelas": [
+    {
+      "nama": "7A",
+      "tingkat": 7,
+      "waliKelas": "G001",
+      "ruang": "R-7A"
+    },
+    {
+      "nama": "7B",
+      "tingkat": 7,
+      "waliKelas": "G002",
+      "ruang": "R-7B"
+    },
+    {
+      "nama": "7C",
+      "tingkat": 7,
+      "waliKelas": "G003",
+      "ruang": "R-7C"
+    },
+    {
+      "nama": "7D",
+      "tingkat": 7,
+      "waliKelas": "G004",
+      "ruang": "R-7D"
+    },
+    {
+      "nama": "7E",
+      "tingkat": 7,
+      "waliKelas": "G005",
+      "ruang": "R-7E"
+    },
+    {
+      "nama": "7F",
+      "tingkat": 7,
+      "waliKelas": "G006",
+      "ruang": "R-7F"
+    },
+    {
+      "nama": "7G",
+      "tingkat": 7,
+      "waliKelas": "G007",
+      "ruang": "R-7G"
+    },
+    {
+      "nama": "7H",
+      "tingkat": 7,
+      "waliKelas": "G008",
+      "ruang": "R-7H"
+    },
+    {
+      "nama": "7I",
+      "tingkat": 7,
+      "waliKelas": "G009",
+      "ruang": "R-7I"
+    },
+    {
+      "nama": "8A",
+      "tingkat": 8,
+      "waliKelas": "G010",
+      "ruang": "R-8A"
+    },
+    {
+      "nama": "8B",
+      "tingkat": 8,
+      "waliKelas": "G011",
+      "ruang": "R-8B"
+    },
+    {
+      "nama": "8C",
+      "tingkat": 8,
+      "waliKelas": "G012",
+      "ruang": "R-8C"
+    },
+    {
+      "nama": "8D",
+      "tingkat": 8,
+      "waliKelas": "G013",
+      "ruang": "R-8D"
+    },
+    {
+      "nama": "8E",
+      "tingkat": 8,
+      "waliKelas": "G014",
+      "ruang": "R-8E"
+    },
+    {
+      "nama": "8F",
+      "tingkat": 8,
+      "waliKelas": "G015",
+      "ruang": "R-8F"
+    },
+    {
+      "nama": "8G",
+      "tingkat": 8,
+      "waliKelas": "G016",
+      "ruang": "R-8G"
+    },
+    {
+      "nama": "8H",
+      "tingkat": 8,
+      "waliKelas": "G017",
+      "ruang": "R-8H"
+    },
+    {
+      "nama": "8I",
+      "tingkat": 8,
+      "waliKelas": "G018",
+      "ruang": "R-8I"
+    },
+    {
+      "nama": "9A",
+      "tingkat": 9,
+      "waliKelas": "G019",
+      "ruang": "R-9A"
+    },
+    {
+      "nama": "9B",
+      "tingkat": 9,
+      "waliKelas": "G020",
+      "ruang": "R-9B"
+    },
+    {
+      "nama": "9C",
+      "tingkat": 9,
+      "waliKelas": "G021",
+      "ruang": "R-9C"
+    },
+    {
+      "nama": "9D",
+      "tingkat": 9,
+      "waliKelas": "G022",
+      "ruang": "R-9D"
+    },
+    {
+      "nama": "9E",
+      "tingkat": 9,
+      "waliKelas": "G023",
+      "ruang": "R-9E"
+    },
+    {
+      "nama": "9F",
+      "tingkat": 9,
+      "waliKelas": "G024",
+      "ruang": "R-9F"
+    },
+    {
+      "nama": "9G",
+      "tingkat": 9,
+      "waliKelas": "G025",
+      "ruang": "R-9G"
+    },
+    {
+      "nama": "9H",
+      "tingkat": 9,
+      "waliKelas": "G026",
+      "ruang": "R-9H"
+    },
+    {
+      "nama": "9I",
+      "tingkat": 9,
+      "waliKelas": "G027",
+      "ruang": "R-9I"
+    }
+  ],
+  "murid": [
+    {
+      "nis": "202600001",
+      "nama": "Linda Maryati",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "7A"
+    },
+    {
+      "nis": "202600028",
+      "nama": "Irma Rahayu",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "7A"
+    },
+    {
+      "nis": "202600055",
+      "nama": "Tira Ningrum",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "7A"
+    },
+    {
+      "nis": "202600082",
+      "nama": "Nadine Wijayanti",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "7A"
+    },
+    {
+      "nis": "202600109",
+      "nama": "Novi Namaga",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "7A"
+    },
+    {
+      "nis": "202600136",
+      "nama": "Utama Salahudin",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "7A"
+    },
+    {
+      "nis": "202600163",
+      "nama": "Latika Kuswandari",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "7A"
+    },
+    {
+      "nis": "202600190",
+      "nama": "Lamar Ardana",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "7A"
+    },
+    {
+      "nis": "202600217",
+      "nama": "Zulfikar Sirait",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "7A"
+    },
+    {
+      "nis": "202600244",
+      "nama": "Mala Puspasari",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "7A"
+    },
+    {
+      "nis": "202600271",
+      "nama": "Kiandra Hassanah",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "7A"
+    },
+    {
+      "nis": "202600298",
+      "nama": "Caket Nashiruddin",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "7A"
+    },
+    {
+      "nis": "202600325",
+      "nama": "Adinata Firgantoro",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "7A"
+    },
+    {
+      "nis": "202600002",
+      "nama": "Laras Lestari",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "7B"
+    },
+    {
+      "nis": "202600029",
+      "nama": "Virman Kuswoyo",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "7B"
+    },
+    {
+      "nis": "202600056",
+      "nama": "Ditya Lestari",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "7B"
+    },
+    {
+      "nis": "202600083",
+      "nama": "Natalia Oktaviani",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "7B"
+    },
+    {
+      "nis": "202600110",
+      "nama": "Gilda Juwita",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "7B"
+    },
+    {
+      "nis": "202600137",
+      "nama": "Tri Mangunsong",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "7B"
+    },
+    {
+      "nis": "202600164",
+      "nama": "Tri Leilani",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "7B"
+    },
+    {
+      "nis": "202600191",
+      "nama": "Kenzie Siregar",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "7B"
+    },
+    {
+      "nis": "202600218",
+      "nama": "Uchita Suryatmi",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "7B"
+    },
+    {
+      "nis": "202600245",
+      "nama": "Mitra Suryono",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "7B"
+    },
+    {
+      "nis": "202600272",
+      "nama": "Surya Permadi",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "7B"
+    },
+    {
+      "nis": "202600299",
+      "nama": "Yono Manullang",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "7B"
+    },
+    {
+      "nis": "202600326",
+      "nama": "Tri Pranowo",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "7B"
+    },
+    {
+      "nis": "202600003",
+      "nama": "Cakrabuana Lazuardi",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "7C"
+    },
+    {
+      "nis": "202600030",
+      "nama": "Rahmi Rachmawati",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "7C"
+    },
+    {
+      "nis": "202600057",
+      "nama": "Halim Febian",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "7C"
+    },
+    {
+      "nis": "202600084",
+      "nama": "Martaka Iswahyudi",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "7C"
+    },
+    {
+      "nis": "202600111",
+      "nama": "Ulva Yolanda",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "7C"
+    },
+    {
+      "nis": "202600138",
+      "nama": "Wakiman Situmorang",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "7C"
+    },
+    {
+      "nis": "202600165",
+      "nama": "Elon Simbolon",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "7C"
+    },
+    {
+      "nis": "202600192",
+      "nama": "Bagya Lesmana",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "7C"
+    },
+    {
+      "nis": "202600219",
+      "nama": "Umar Saragih",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "7C"
+    },
+    {
+      "nis": "202600246",
+      "nama": "Nadia Nasyiah",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "7C"
+    },
+    {
+      "nis": "202600273",
+      "nama": "Gambira Firmansyah",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "7C"
+    },
+    {
+      "nis": "202600300",
+      "nama": "Kasiyah Jelita",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "7C"
+    },
+    {
+      "nis": "202600327",
+      "nama": "Samiah Azizah",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "7C"
+    },
+    {
+      "nis": "202600004",
+      "nama": "Oni Nurlaela",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "7D"
+    },
+    {
+      "nis": "202600031",
+      "nama": "Kirana Padmasari",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "7D"
+    },
+    {
+      "nis": "202600058",
+      "nama": "Febrina Mayasari",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "7D"
+    },
+    {
+      "nis": "202600085",
+      "nama": "Julia Maryati",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "7D"
+    },
+    {
+      "nis": "202600112",
+      "nama": "Kiandra Anandya",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "7D"
+    },
+    {
+      "nis": "202600139",
+      "nama": "Vanya Nuraini",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "7D"
+    },
+    {
+      "nis": "202600166",
+      "nama": "Artawan Nashiruddin",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "7D"
+    },
+    {
+      "nis": "202600193",
+      "nama": "Halima Yulianti",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "7D"
+    },
+    {
+      "nis": "202600220",
+      "nama": "Mila Mayasari",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "7D"
+    },
+    {
+      "nis": "202600247",
+      "nama": "Cinta Winarsih",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "7D"
+    },
+    {
+      "nis": "202600274",
+      "nama": "Yuliana Rahimah",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "7D"
+    },
+    {
+      "nis": "202600301",
+      "nama": "Nabila Melani",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "7D"
+    },
+    {
+      "nis": "202600328",
+      "nama": "Kamidin Mangunsong",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "7D"
+    },
+    {
+      "nis": "202600005",
+      "nama": "Dipa Najmudin",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "7E"
+    },
+    {
+      "nis": "202600032",
+      "nama": "Talia Harini",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "7E"
+    },
+    {
+      "nis": "202600059",
+      "nama": "Salsabila Pertiwi",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "7E"
+    },
+    {
+      "nis": "202600086",
+      "nama": "Nur Harini",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "7E"
+    },
+    {
+      "nis": "202600113",
+      "nama": "Dwi Saputri",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "7E"
+    },
+    {
+      "nis": "202600140",
+      "nama": "Qori Puspita",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "7E"
+    },
+    {
+      "nis": "202600167",
+      "nama": "Himawan Irawan",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "7E"
+    },
+    {
+      "nis": "202600194",
+      "nama": "Kamidin Halim",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "7E"
+    },
+    {
+      "nis": "202600221",
+      "nama": "Umaya Rajata",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "7E"
+    },
+    {
+      "nis": "202600248",
+      "nama": "Endah Yuliarti",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "7E"
+    },
+    {
+      "nis": "202600275",
+      "nama": "Ganjaran Mustofa",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "7E"
+    },
+    {
+      "nis": "202600302",
+      "nama": "Martani Widodo",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "7E"
+    },
+    {
+      "nis": "202600329",
+      "nama": "Setya Nababan",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "7E"
+    },
+    {
+      "nis": "202600006",
+      "nama": "Zulfikar Suryono",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "7F"
+    },
+    {
+      "nis": "202600033",
+      "nama": "Bagus Utama",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "7F"
+    },
+    {
+      "nis": "202600060",
+      "nama": "Taswir Wasita",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "7F"
+    },
+    {
+      "nis": "202600087",
+      "nama": "Febriana Aryanti",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "7F"
+    },
+    {
+      "nis": "202600114",
+      "nama": "Radika Rajata",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "7F"
+    },
+    {
+      "nis": "202600141",
+      "nama": "Okto Santoso",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "7F"
+    },
+    {
+      "nis": "202600168",
+      "nama": "Salwa Anggraini",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "7F"
+    },
+    {
+      "nis": "202600195",
+      "nama": "Irfan Iswahyudi",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "7F"
+    },
+    {
+      "nis": "202600222",
+      "nama": "Tomi Hakim",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "7F"
+    },
+    {
+      "nis": "202600249",
+      "nama": "Kala Sirait",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "7F"
+    },
+    {
+      "nis": "202600276",
+      "nama": "Leo Samosir",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "7F"
+    },
+    {
+      "nis": "202600303",
+      "nama": "Najwa Nurdiyanti",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "7F"
+    },
+    {
+      "nis": "202600330",
+      "nama": "Amalia Kusmawati",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "7F"
+    },
+    {
+      "nis": "202600007",
+      "nama": "Ika Yulianti",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "7G"
+    },
+    {
+      "nis": "202600034",
+      "nama": "Mila Febrianti",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "7G"
+    },
+    {
+      "nis": "202600061",
+      "nama": "Kartika Kuswandari",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "7G"
+    },
+    {
+      "nis": "202600088",
+      "nama": "Opung Sirait",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "7G"
+    },
+    {
+      "nis": "202600115",
+      "nama": "Tina Fernanda",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "7G"
+    },
+    {
+      "nis": "202600142",
+      "nama": "Naradi Alamsyah",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "7G"
+    },
+    {
+      "nis": "202600169",
+      "nama": "Aurora Harini",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "7G"
+    },
+    {
+      "nis": "202600196",
+      "nama": "Lidya Mustika",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "7G"
+    },
+    {
+      "nis": "202600223",
+      "nama": "Oliva Mayasari",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "7G"
+    },
+    {
+      "nis": "202600250",
+      "nama": "Balapati Bagaskara",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "7G"
+    },
+    {
+      "nis": "202600277",
+      "nama": "Aris Sitorus",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "7G"
+    },
+    {
+      "nis": "202600304",
+      "nama": "Harto Napitupulu",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "7G"
+    },
+    {
+      "nis": "202600008",
+      "nama": "Novi Ningrum",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "7H"
+    },
+    {
+      "nis": "202600035",
+      "nama": "Kenes Satria",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "7H"
+    },
+    {
+      "nis": "202600062",
+      "nama": "Salman Halim",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "7H"
+    },
+    {
+      "nis": "202600089",
+      "nama": "Septi Novitasari",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "7H"
+    },
+    {
+      "nis": "202600116",
+      "nama": "Imam Kusumo",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "7H"
+    },
+    {
+      "nis": "202600143",
+      "nama": "Umay Saragih",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "7H"
+    },
+    {
+      "nis": "202600170",
+      "nama": "Nalar Januar",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "7H"
+    },
+    {
+      "nis": "202600197",
+      "nama": "Fathonah Wijayanti",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "7H"
+    },
+    {
+      "nis": "202600224",
+      "nama": "Zelda Andriani",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "7H"
+    },
+    {
+      "nis": "202600251",
+      "nama": "Kusuma Firgantoro",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "7H"
+    },
+    {
+      "nis": "202600278",
+      "nama": "Farah Zulaika",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "7H"
+    },
+    {
+      "nis": "202600305",
+      "nama": "Daru Supriyanto",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "7H"
+    },
+    {
+      "nis": "202600009",
+      "nama": "Melani Wastuti",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "7I"
+    },
+    {
+      "nis": "202600036",
+      "nama": "Hana Mahestri",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "7I"
+    },
+    {
+      "nis": "202600063",
+      "nama": "Faizah Andriani",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "7I"
+    },
+    {
+      "nis": "202600090",
+      "nama": "Kani Nathania",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "7I"
+    },
+    {
+      "nis": "202600117",
+      "nama": "Kamila Juwita",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "7I"
+    },
+    {
+      "nis": "202600144",
+      "nama": "Tiara Mulyani",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "7I"
+    },
+    {
+      "nis": "202600171",
+      "nama": "Jaswadi Rayhan",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "7I"
+    },
+    {
+      "nis": "202600198",
+      "nama": "Gilda Afifah",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "7I"
+    },
+    {
+      "nis": "202600225",
+      "nama": "Rangga Jailani",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "7I"
+    },
+    {
+      "nis": "202600252",
+      "nama": "Fara Mayasari",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "7I"
+    },
+    {
+      "nis": "202600279",
+      "nama": "Sadina Putri",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "7I"
+    },
+    {
+      "nis": "202600306",
+      "nama": "Agustina Puspita",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "7I"
+    },
+    {
+      "nis": "202600010",
+      "nama": "Paris Winarsih",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "8A"
+    },
+    {
+      "nis": "202600037",
+      "nama": "Kasusra Situmorang",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "8A"
+    },
+    {
+      "nis": "202600064",
+      "nama": "Baktianto Prayoga",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "8A"
+    },
+    {
+      "nis": "202600091",
+      "nama": "Nilam Puspita",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "8A"
+    },
+    {
+      "nis": "202600118",
+      "nama": "Dyah Yuliarti",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "8A"
+    },
+    {
+      "nis": "202600145",
+      "nama": "Jumadi Zulkarnain",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "8A"
+    },
+    {
+      "nis": "202600172",
+      "nama": "Najam Darmawan",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "8A"
+    },
+    {
+      "nis": "202600199",
+      "nama": "Yulia Wijayanti",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "8A"
+    },
+    {
+      "nis": "202600226",
+      "nama": "Wardi Hutagalung",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "8A"
+    },
+    {
+      "nis": "202600253",
+      "nama": "Pangeran Wicaksono",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "8A"
+    },
+    {
+      "nis": "202600280",
+      "nama": "Asmianto Narpati",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "8A"
+    },
+    {
+      "nis": "202600307",
+      "nama": "Hilda Mustika",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "8A"
+    },
+    {
+      "nis": "202600011",
+      "nama": "Febrina Kahyang",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "8B"
+    },
+    {
+      "nis": "202600038",
+      "nama": "Laksita Nuraini",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "8B"
+    },
+    {
+      "nis": "202600065",
+      "nama": "Puji Mustika",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "8B"
+    },
+    {
+      "nis": "202600092",
+      "nama": "Sabrina Juwita",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "8B"
+    },
+    {
+      "nis": "202600119",
+      "nama": "Jumari Waluyo",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "8B"
+    },
+    {
+      "nis": "202600146",
+      "nama": "Ade Aqila",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "8B"
+    },
+    {
+      "nis": "202600173",
+      "nama": "Yusuf Yanuar",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "8B"
+    },
+    {
+      "nis": "202600200",
+      "nama": "Agnes Haryanti",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "8B"
+    },
+    {
+      "nis": "202600227",
+      "nama": "Tsabita Wulandari",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "8B"
+    },
+    {
+      "nis": "202600254",
+      "nama": "Kamal Irfandi",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "8B"
+    },
+    {
+      "nis": "202600281",
+      "nama": "Ella Nasyiah",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "8B"
+    },
+    {
+      "nis": "202600308",
+      "nama": "Rahayu Elvina",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "8B"
+    },
+    {
+      "nis": "202600012",
+      "nama": "Paris Saputri",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "8C"
+    },
+    {
+      "nis": "202600039",
+      "nama": "Eka Dirgantara",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "8C"
+    },
+    {
+      "nis": "202600066",
+      "nama": "Malika Aryanti",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "8C"
+    },
+    {
+      "nis": "202600093",
+      "nama": "Gabriella Oktaviani",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "8C"
+    },
+    {
+      "nis": "202600120",
+      "nama": "Oliva Widiastuti",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "8C"
+    },
+    {
+      "nis": "202600147",
+      "nama": "Chelsea Mulyani",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "8C"
+    },
+    {
+      "nis": "202600174",
+      "nama": "Gasti Zahrah",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "8C"
+    },
+    {
+      "nis": "202600201",
+      "nama": "Eka Haikal",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "8C"
+    },
+    {
+      "nis": "202600228",
+      "nama": "Ilsa Purnawati",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "8C"
+    },
+    {
+      "nis": "202600255",
+      "nama": "Karya Herlambang",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "8C"
+    },
+    {
+      "nis": "202600282",
+      "nama": "Ikhsan Permadi",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "8C"
+    },
+    {
+      "nis": "202600309",
+      "nama": "Respati Tamba",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "8C"
+    },
+    {
+      "nis": "202600013",
+      "nama": "Ani Yuniar",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "8D"
+    },
+    {
+      "nis": "202600040",
+      "nama": "Kamila Widiastuti",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "8D"
+    },
+    {
+      "nis": "202600067",
+      "nama": "Empluk Herlambang",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "8D"
+    },
+    {
+      "nis": "202600094",
+      "nama": "Dodo Yanuar",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "8D"
+    },
+    {
+      "nis": "202600121",
+      "nama": "Hasta Kuswoyo",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "8D"
+    },
+    {
+      "nis": "202600148",
+      "nama": "Ulva Juwita",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "8D"
+    },
+    {
+      "nis": "202600175",
+      "nama": "Irsad Mandala",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "8D"
+    },
+    {
+      "nis": "202600202",
+      "nama": "Linda Usada",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "8D"
+    },
+    {
+      "nis": "202600229",
+      "nama": "Ria Laksmiwati",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "8D"
+    },
+    {
+      "nis": "202600256",
+      "nama": "Gaiman Habibi",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "8D"
+    },
+    {
+      "nis": "202600283",
+      "nama": "Hari Kuswoyo",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "8D"
+    },
+    {
+      "nis": "202600310",
+      "nama": "Eva Anandya",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "8D"
+    },
+    {
+      "nis": "202600014",
+      "nama": "Harsanto Wicaksono",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "8E"
+    },
+    {
+      "nis": "202600041",
+      "nama": "Zalindra Nasyidah",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "8E"
+    },
+    {
+      "nis": "202600068",
+      "nama": "Luwar Damanik",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "8E"
+    },
+    {
+      "nis": "202600095",
+      "nama": "Nada Lestari",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "8E"
+    },
+    {
+      "nis": "202600122",
+      "nama": "Imam Prayoga",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "8E"
+    },
+    {
+      "nis": "202600149",
+      "nama": "Nadia Padmasari",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "8E"
+    },
+    {
+      "nis": "202600176",
+      "nama": "Tina Saraswati",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "8E"
+    },
+    {
+      "nis": "202600203",
+      "nama": "Cawisadi Budiyanto",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "8E"
+    },
+    {
+      "nis": "202600230",
+      "nama": "Gandewa Febian",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "8E"
+    },
+    {
+      "nis": "202600257",
+      "nama": "Jamalia Putri",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "8E"
+    },
+    {
+      "nis": "202600284",
+      "nama": "Kawaya Sudrajat",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "8E"
+    },
+    {
+      "nis": "202600311",
+      "nama": "Kayla Hartati",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "8E"
+    },
+    {
+      "nis": "202600015",
+      "nama": "Agus Hutapea",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "8F"
+    },
+    {
+      "nis": "202600042",
+      "nama": "Yunita Usamah",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "8F"
+    },
+    {
+      "nis": "202600069",
+      "nama": "Elvina Farida",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "8F"
+    },
+    {
+      "nis": "202600096",
+      "nama": "Ella Oktaviani",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "8F"
+    },
+    {
+      "nis": "202600123",
+      "nama": "Jarwi Wardana",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "8F"
+    },
+    {
+      "nis": "202600150",
+      "nama": "Daru Sitompul",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "8F"
+    },
+    {
+      "nis": "202600177",
+      "nama": "Jaiman Abimanyu",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "8F"
+    },
+    {
+      "nis": "202600204",
+      "nama": "Galuh Saragih",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "8F"
+    },
+    {
+      "nis": "202600231",
+      "nama": "Ami Purwanti",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "8F"
+    },
+    {
+      "nis": "202600258",
+      "nama": "Aris Haikal",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "8F"
+    },
+    {
+      "nis": "202600285",
+      "nama": "Indira Nuraini",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "8F"
+    },
+    {
+      "nis": "202600312",
+      "nama": "Oliva Nathania",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "8F"
+    },
+    {
+      "nis": "202600016",
+      "nama": "Kamal Agustian",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "8G"
+    },
+    {
+      "nis": "202600043",
+      "nama": "Karta Pradipta",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "8G"
+    },
+    {
+      "nis": "202600070",
+      "nama": "Pangeran Winarno",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "8G"
+    },
+    {
+      "nis": "202600097",
+      "nama": "Zulaikha Lailasari",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "8G"
+    },
+    {
+      "nis": "202600124",
+      "nama": "Zamira Utami",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "8G"
+    },
+    {
+      "nis": "202600151",
+      "nama": "Imam Haryanto",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "8G"
+    },
+    {
+      "nis": "202600178",
+      "nama": "Hasna Usada",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "8G"
+    },
+    {
+      "nis": "202600205",
+      "nama": "Jati Sudrajat",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "8G"
+    },
+    {
+      "nis": "202600232",
+      "nama": "Manah Purwadi",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "8G"
+    },
+    {
+      "nis": "202600259",
+      "nama": "Raditya Sirait",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "8G"
+    },
+    {
+      "nis": "202600286",
+      "nama": "Endah Anjani",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "8G"
+    },
+    {
+      "nis": "202600313",
+      "nama": "Lukman Faresta",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "8G"
+    },
+    {
+      "nis": "202600017",
+      "nama": "Fitriani Permata",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "8H"
+    },
+    {
+      "nis": "202600044",
+      "nama": "Cager Simanjuntak",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "8H"
+    },
+    {
+      "nis": "202600071",
+      "nama": "Saiful Permadi",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "8H"
+    },
+    {
+      "nis": "202600098",
+      "nama": "Luhung Mansur",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "8H"
+    },
+    {
+      "nis": "202600125",
+      "nama": "Cawisadi Antoni",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "8H"
+    },
+    {
+      "nis": "202600152",
+      "nama": "Zalindra Puspasari",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "8H"
+    },
+    {
+      "nis": "202600179",
+      "nama": "Zahra Haryanti",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "8H"
+    },
+    {
+      "nis": "202600206",
+      "nama": "Rangga Hardiansyah",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "8H"
+    },
+    {
+      "nis": "202600233",
+      "nama": "Wadi Tampubolon",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "8H"
+    },
+    {
+      "nis": "202600260",
+      "nama": "Bahuwarna Hardiansyah",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "8H"
+    },
+    {
+      "nis": "202600287",
+      "nama": "Lintang Salma",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "8H"
+    },
+    {
+      "nis": "202600314",
+      "nama": "Cengkal Latupono",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "8H"
+    },
+    {
+      "nis": "202600018",
+      "nama": "Kenes Prasetya",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "8I"
+    },
+    {
+      "nis": "202600045",
+      "nama": "Jamil Hutasoit",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "8I"
+    },
+    {
+      "nis": "202600072",
+      "nama": "Genta Aurelia",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "8I"
+    },
+    {
+      "nis": "202600099",
+      "nama": "Jamalia Andini",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "8I"
+    },
+    {
+      "nis": "202600126",
+      "nama": "Olivia Yolanda",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "8I"
+    },
+    {
+      "nis": "202600153",
+      "nama": "Johan Siregar",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "8I"
+    },
+    {
+      "nis": "202600180",
+      "nama": "Tiara Rahayu",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "8I"
+    },
+    {
+      "nis": "202600207",
+      "nama": "Vanesa Ningrum",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "8I"
+    },
+    {
+      "nis": "202600234",
+      "nama": "Wawan Prabowo",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "8I"
+    },
+    {
+      "nis": "202600261",
+      "nama": "Siti Nathania",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "8I"
+    },
+    {
+      "nis": "202600288",
+      "nama": "Fitri Namaga",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "8I"
+    },
+    {
+      "nis": "202600315",
+      "nama": "Martana Rajata",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "8I"
+    },
+    {
+      "nis": "202600019",
+      "nama": "Bakianto Tarihoran",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "9A"
+    },
+    {
+      "nis": "202600046",
+      "nama": "Ian Kuswoyo",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "9A"
+    },
+    {
+      "nis": "202600073",
+      "nama": "Irwan Anggriawan",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "9A"
+    },
+    {
+      "nis": "202600100",
+      "nama": "Wasis Najmudin",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "9A"
+    },
+    {
+      "nis": "202600127",
+      "nama": "Amelia Pertiwi",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "9A"
+    },
+    {
+      "nis": "202600154",
+      "nama": "Novita Nathania",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "9A"
+    },
+    {
+      "nis": "202600181",
+      "nama": "Zahra Widiastuti",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "9A"
+    },
+    {
+      "nis": "202600208",
+      "nama": "Lasmanto Yulianto",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "9A"
+    },
+    {
+      "nis": "202600235",
+      "nama": "Asmuni Airlangga",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "9A"
+    },
+    {
+      "nis": "202600262",
+      "nama": "Ikhsan Simbolon",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "9A"
+    },
+    {
+      "nis": "202600289",
+      "nama": "Luis Darmawan",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "9A"
+    },
+    {
+      "nis": "202600316",
+      "nama": "Umi Agustina",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "9A"
+    },
+    {
+      "nis": "202600020",
+      "nama": "Rachel Salma",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "9B"
+    },
+    {
+      "nis": "202600047",
+      "nama": "Gilda Padmasari",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "9B"
+    },
+    {
+      "nis": "202600074",
+      "nama": "Siska Ramadhani",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "9B"
+    },
+    {
+      "nis": "202600101",
+      "nama": "Danu Nababan",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "9B"
+    },
+    {
+      "nis": "202600128",
+      "nama": "Lukita Agustian",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "9B"
+    },
+    {
+      "nis": "202600155",
+      "nama": "Darimin Thamrin",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "9B"
+    },
+    {
+      "nis": "202600182",
+      "nama": "Simon Pangestu",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "9B"
+    },
+    {
+      "nis": "202600209",
+      "nama": "Rosa Fathina",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "9B"
+    },
+    {
+      "nis": "202600236",
+      "nama": "Tri Budiman",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "9B"
+    },
+    {
+      "nis": "202600263",
+      "nama": "Juli Hartati",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "9B"
+    },
+    {
+      "nis": "202600290",
+      "nama": "Yani Handayani",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "9B"
+    },
+    {
+      "nis": "202600317",
+      "nama": "Lanjar Tamba",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "9B"
+    },
+    {
+      "nis": "202600021",
+      "nama": "Jaya Widodo",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "9C"
+    },
+    {
+      "nis": "202600048",
+      "nama": "Halima Aqila",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "9C"
+    },
+    {
+      "nis": "202600075",
+      "nama": "Ganjaran Utama",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "9C"
+    },
+    {
+      "nis": "202600102",
+      "nama": "Asmianto Rendra",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "9C"
+    },
+    {
+      "nis": "202600129",
+      "nama": "Cemeti Saragih",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "9C"
+    },
+    {
+      "nis": "202600156",
+      "nama": "Salwa Ningrum",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "9C"
+    },
+    {
+      "nis": "202600183",
+      "nama": "Elisa Handayani",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "9C"
+    },
+    {
+      "nis": "202600210",
+      "nama": "Bambang Natsir",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "9C"
+    },
+    {
+      "nis": "202600237",
+      "nama": "Karma Sihombing",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "9C"
+    },
+    {
+      "nis": "202600264",
+      "nama": "Rudi Waskita",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "9C"
+    },
+    {
+      "nis": "202600291",
+      "nama": "Garan Saragih",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "9C"
+    },
+    {
+      "nis": "202600318",
+      "nama": "Ana Hasanah",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "9C"
+    },
+    {
+      "nis": "202600022",
+      "nama": "Tari Agustina",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "9D"
+    },
+    {
+      "nis": "202600049",
+      "nama": "Dian Laksita",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "9D"
+    },
+    {
+      "nis": "202600076",
+      "nama": "Ilsa Ramadhani",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "9D"
+    },
+    {
+      "nis": "202600103",
+      "nama": "Jais Febian",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "9D"
+    },
+    {
+      "nis": "202600130",
+      "nama": "Jaeman Winarno",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "9D"
+    },
+    {
+      "nis": "202600157",
+      "nama": "Hana Wastuti",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "9D"
+    },
+    {
+      "nis": "202600184",
+      "nama": "Ikhsan Purnawarman",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "9D"
+    },
+    {
+      "nis": "202600211",
+      "nama": "Arsipatra Wibisono",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "9D"
+    },
+    {
+      "nis": "202600238",
+      "nama": "Wakiman Permadi",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "9D"
+    },
+    {
+      "nis": "202600265",
+      "nama": "Karen Namaga",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "9D"
+    },
+    {
+      "nis": "202600292",
+      "nama": "Muni Darmawan",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "9D"
+    },
+    {
+      "nis": "202600319",
+      "nama": "Maimunah Nurdiyanti",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "9D"
+    },
+    {
+      "nis": "202600023",
+      "nama": "Harsanto Budiman",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "9E"
+    },
+    {
+      "nis": "202600050",
+      "nama": "Winda Afifah",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "9E"
+    },
+    {
+      "nis": "202600077",
+      "nama": "Michelle Prastuti",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "9E"
+    },
+    {
+      "nis": "202600104",
+      "nama": "Lantar Hidayat",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "9E"
+    },
+    {
+      "nis": "202600131",
+      "nama": "Sartika Jelita",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "9E"
+    },
+    {
+      "nis": "202600158",
+      "nama": "Dalima Putri",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "9E"
+    },
+    {
+      "nis": "202600185",
+      "nama": "Maida Hasanah",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "9E"
+    },
+    {
+      "nis": "202600212",
+      "nama": "Atma Simanjuntak",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "9E"
+    },
+    {
+      "nis": "202600239",
+      "nama": "Lasmono Prabowo",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "9E"
+    },
+    {
+      "nis": "202600266",
+      "nama": "Artanto Maheswara",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "9E"
+    },
+    {
+      "nis": "202600293",
+      "nama": "Tri Abimanyu",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "9E"
+    },
+    {
+      "nis": "202600320",
+      "nama": "Tari Yuniar",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "9E"
+    },
+    {
+      "nis": "202600024",
+      "nama": "Edward Gunarto",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "9F"
+    },
+    {
+      "nis": "202600051",
+      "nama": "Febi Astuti",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "9F"
+    },
+    {
+      "nis": "202600078",
+      "nama": "Prayogo Wicaksono",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "9F"
+    },
+    {
+      "nis": "202600105",
+      "nama": "Mitra Sabian",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "9F"
+    },
+    {
+      "nis": "202600132",
+      "nama": "Gibran Prayoga",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "9F"
+    },
+    {
+      "nis": "202600159",
+      "nama": "Rahayu Anggraini",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "9F"
+    },
+    {
+      "nis": "202600186",
+      "nama": "Narji Pradipta",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "9F"
+    },
+    {
+      "nis": "202600213",
+      "nama": "Mutia Lestari",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "9F"
+    },
+    {
+      "nis": "202600240",
+      "nama": "Laksana Ahmad",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "9F"
+    },
+    {
+      "nis": "202600267",
+      "nama": "Sakura Anggraini",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "9F"
+    },
+    {
+      "nis": "202600294",
+      "nama": "Dwi Salma",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "9F"
+    },
+    {
+      "nis": "202600321",
+      "nama": "Raditya Waluyo",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "9F"
+    },
+    {
+      "nis": "202600025",
+      "nama": "Nadia Widiastuti",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "9G"
+    },
+    {
+      "nis": "202600052",
+      "nama": "Adika Prayoga",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "9G"
+    },
+    {
+      "nis": "202600079",
+      "nama": "Atmaja Waluyo",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "9G"
+    },
+    {
+      "nis": "202600106",
+      "nama": "Dodo Widodo",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "9G"
+    },
+    {
+      "nis": "202600133",
+      "nama": "Bambang Wardana",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "9G"
+    },
+    {
+      "nis": "202600160",
+      "nama": "Kezia Usamah",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "9G"
+    },
+    {
+      "nis": "202600187",
+      "nama": "Ajimat Mangunsong",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "9G"
+    },
+    {
+      "nis": "202600214",
+      "nama": "Ditya Wastuti",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "9G"
+    },
+    {
+      "nis": "202600241",
+      "nama": "Anom Wasita",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "9G"
+    },
+    {
+      "nis": "202600268",
+      "nama": "Umaya Mahendra",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "9G"
+    },
+    {
+      "nis": "202600295",
+      "nama": "Wage Simbolon",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "9G"
+    },
+    {
+      "nis": "202600322",
+      "nama": "Kirana Yulianti",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "9G"
+    },
+    {
+      "nis": "202600026",
+      "nama": "Laksana Anggriawan",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "9H"
+    },
+    {
+      "nis": "202600053",
+      "nama": "Dewi Febrianti",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "9H"
+    },
+    {
+      "nis": "202600080",
+      "nama": "Atmaja Yanuar",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "9H"
+    },
+    {
+      "nis": "202600107",
+      "nama": "Bagas Syahreza",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "9H"
+    },
+    {
+      "nis": "202600134",
+      "nama": "Unjani Purwanti",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "9H"
+    },
+    {
+      "nis": "202600161",
+      "nama": "Lanjar Manullang",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "9H"
+    },
+    {
+      "nis": "202600188",
+      "nama": "Lintang Handayani",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "9H"
+    },
+    {
+      "nis": "202600215",
+      "nama": "Dwi Fathina",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "9H"
+    },
+    {
+      "nis": "202600242",
+      "nama": "Putri Mulyani",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "9H"
+    },
+    {
+      "nis": "202600269",
+      "nama": "Michelle Palastri",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "9H"
+    },
+    {
+      "nis": "202600296",
+      "nama": "Ade Purnawati",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "9H"
+    },
+    {
+      "nis": "202600323",
+      "nama": "Indira Kusmawati",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "9H"
+    },
+    {
+      "nis": "202600027",
+      "nama": "Mursinin Sitorus",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "9I"
+    },
+    {
+      "nis": "202600054",
+      "nama": "Tri Leilani",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "9I"
+    },
+    {
+      "nis": "202600081",
+      "nama": "Salman Widodo",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "9I"
+    },
+    {
+      "nis": "202600108",
+      "nama": "Laila Rahmawati",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "9I"
+    },
+    {
+      "nis": "202600135",
+      "nama": "Indira Leilani",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "9I"
+    },
+    {
+      "nis": "202600162",
+      "nama": "Harsana Abimanyu",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "9I"
+    },
+    {
+      "nis": "202600189",
+      "nama": "Rosa Handayani",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "9I"
+    },
+    {
+      "nis": "202600216",
+      "nama": "Cakrajiya Halim",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "9I"
+    },
+    {
+      "nis": "202600243",
+      "nama": "Gibran Maryadi",
+      "jenisKelamin": "LAKI_LAKI",
+      "kelas": "9I"
+    },
+    {
+      "nis": "202600270",
+      "nama": "Ana Salma",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "9I"
+    },
+    {
+      "nis": "202600297",
+      "nama": "Tina Hariyah",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "9I"
+    },
+    {
+      "nis": "202600324",
+      "nama": "Zelda Hartati",
+      "jenisKelamin": "PEREMPUAN",
+      "kelas": "9I"
+    }
+  ]
+}

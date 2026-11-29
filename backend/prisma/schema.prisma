@@ -1,0 +1,467 @@
+// Skema database revisi — Sistem Monitoring Orang Tua & Absensi Real-Time SMP Al-Izhar
+// Revisi dari ERD proposal v1.1 agar sesuai seluruh desain di high-fidelity-mockup/
+// (Admin, Guru Ampu, Guru Piket, Orang Tua). Lihat REVISI_ERD.md dan PLAN.md §7 untuk changelog.
+//
+// Penanda komentar:
+//   BARU / DIUBAH                 → revisi dari ERD proposal
+//   BARU (Fase 2)                 → tambahan yang disetujui saat Fase 2
+//   BARU / DIUBAH (rencana lengkap) → tambahan untuk portal Guru Ampu, Guru Piket, Orang Tua
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ───────────────────────── ENUM ─────────────────────────
+
+enum Role {
+  ADMIN
+  GURU // Guru Ampu; Guru Piket ditentukan lewat JadwalPiket
+  ORANG_TUA
+
+  @@map("role")
+}
+
+enum StatusAkun {
+  AKTIF
+  NONAKTIF
+
+  @@map("status_akun")
+}
+
+enum Hari {
+  SENIN
+  SELASA
+  RABU
+  KAMIS
+  JUMAT
+  SABTU
+
+  @@map("hari")
+}
+
+enum StatusHarian {
+  TERLAMBAT
+
+  @@map("status_harian")
+}
+
+enum StatusPelajaran {
+  HADIR
+  SAKIT
+  IZIN
+  ALFA
+
+  @@map("status_pelajaran")
+}
+
+// DIUBAH (rencana lengkap): notifikasi untuk semua akun (orang tua & guru), bukan hanya orang tua
+enum JenisNotifikasi {
+  TERLAMBAT // orang tua: anak dicatat terlambat oleh guru piket
+  ALFA // orang tua: anak alfa di suatu jam pelajaran
+  IZIN
+  SAKIT
+  PENGAJUAN_IZIN_BARU // BARU (rencana lengkap): wali kelas menerima pengajuan izin
+  IZIN_DISETUJUI // BARU (rencana lengkap): orang tua
+  IZIN_DITOLAK // BARU (rencana lengkap): orang tua
+
+  @@map("jenis_notifikasi")
+}
+
+// BARU (Fase 2): kolom "Jenis Kelamin" di tabel Pengelolaan Data Siswa
+enum JenisKelamin {
+  LAKI_LAKI
+  PEREMPUAN
+
+  @@map("jenis_kelamin")
+}
+
+enum HubunganWali {
+  AYAH
+  IBU
+  WALI
+
+  @@map("hubungan_wali")
+}
+
+enum StatusSinkronisasi {
+  BERJALAN
+  SUKSES
+  GAGAL
+
+  @@map("status_sinkronisasi")
+}
+
+enum JenisAktivitas {
+  LOGIN
+  SINKRONISASI
+  PEMETAAN_ORANG_TUA
+  BUAT_AKUN
+  UBAH_AKUN
+  RESET_PASSWORD
+  HAPUS_AKUN
+  KELOLA_ORANG_TUA
+  SUBMIT_ABSENSI // BARU (rencana lengkap): guru ampu menyimpan presensi sesi
+  CATAT_KETERLAMBATAN // BARU (rencana lengkap): guru piket
+  AJUKAN_IZIN // BARU (rencana lengkap): orang tua
+  VERIFIKASI_IZIN // BARU (rencana lengkap): wali kelas / admin
+
+  @@map("jenis_aktivitas")
+}
+
+// BARU (rencana lengkap): chip "T.A. 2026/2027 • Semester Genap" & "Pekan Ke-12" di semua portal
+enum Semester {
+  GANJIL
+  GENAP
+
+  @@map("semester")
+}
+
+// BARU (rencana lengkap): pilihan "Jenis Permohonan" di halaman Pengajuan Izin
+enum JenisIzin {
+  SAKIT // surat dokter / keterangan
+  IZIN_KELUARGA // keperluan penting / mendesak
+  DISPENSASI // lomba / kegiatan sekolah
+
+  @@map("jenis_izin")
+}
+
+// BARU (rencana lengkap): status di kartu "Status Permohonan Terakhir"
+enum StatusPengajuan {
+  MENUNGGU
+  DISETUJUI
+  DITOLAK
+
+  @@map("status_pengajuan")
+}
+
+// ───────────────────── AKUN & PROFIL ─────────────────────
+
+model Akun {
+  id                 Int        @id @default(autoincrement()) @map("id_akun")
+  // Login: GURU & ADMIN pakai username; ORANG_TUA pakai NIK (kolom orang_tua.nik), username dibiarkan NULL.
+  username           String?    @unique @db.VarChar(50)
+  passwordHash       String     @map("password_hash") @db.VarChar(255)
+  role               Role
+  status             StatusAkun @default(AKTIF)
+  harusGantiPassword Boolean    @default(false) @map("harus_ganti_password") // BARU: setelah reset password
+  terakhirLogin      DateTime?  @map("terakhir_login") @db.Timestamptz
+  dibuatPada         DateTime   @default(now()) @map("dibuat_pada") @db.Timestamptz
+  diperbaruiPada     DateTime   @updatedAt @map("diperbarui_pada") @db.Timestamptz
+
+  admin                 Admin?
+  guru                  Guru?
+  orangTua              OrangTua?
+  logAktivitas          LogAktivitas[]
+  logSinkronisasi       LogSinkronisasi[]
+  notifikasi            Notifikasi[] // BARU (rencana lengkap)
+  pengajuanDiverifikasi PengajuanIzin[]   @relation("VerifikatorIzin") // BARU (rencana lengkap)
+
+  @@map("akun")
+}
+
+// BARU: profil admin (desain menampilkan nama admin "Jonathan", "Budi Santoso")
+model Admin {
+  id     Int    @id @default(autoincrement()) @map("id_admin")
+  idAkun Int    @unique @map("id_akun")
+  nama   String @db.VarChar(100)
+
+  akun Akun @relation(fields: [idAkun], references: [id], onDelete: Cascade)
+
+  @@map("admin")
+}
+
+model Guru {
+  id             Int      @id @default(autoincrement()) @map("id_guru")
+  idAkun         Int?     @unique @map("id_akun") // nullable: guru hasil sinkronisasi belum tentu punya akun
+  kodeSumber     String?  @unique @map("kode_sumber") @db.VarChar(50) // BARU: id dari website sekolah
+  nip            String?  @unique @db.VarChar(30) // BARU (rencana lengkap): profil sidebar Guru Ampu & Guru Piket ("NIP: 1985…")
+  nama           String   @db.VarChar(100)
+  email          String?  @db.VarChar(100) // BARU: kontak guru (desain: ahmad.fauzi@school.id)
+  aktif          Boolean  @default(true) // BARU: tidak dihapus saat hilang dari sumber
+  diperbaruiPada DateTime @updatedAt @map("diperbarui_pada") @db.Timestamptz
+
+  akun             Akun?              @relation(fields: [idAkun], references: [id], onDelete: SetNull)
+  jadwal           Jadwal[]
+  jadwalPiket      JadwalPiket[]
+  kelasWali        Kelas[]            @relation("WaliKelas") // BARU (Fase 2)
+  absensiHarian    AbsensiHarian[]    @relation("GuruPiketPencatat")
+  absensiPelajaran AbsensiPelajaran[] @relation("GuruPencatatPelajaran")
+
+  @@map("guru")
+}
+
+model OrangTua {
+  id             Int      @id @default(autoincrement()) @map("id_orang_tua")
+  idAkun         Int?     @unique @map("id_akun") // nullable: data orang tua bisa ada sebelum akun dibuat
+  nik            String   @unique @db.Char(16) // BARU: identitas login orang tua (16 digit, wajib unik)
+  nama           String   @db.VarChar(100)
+  email          String?  @unique @db.VarChar(100) // DIUBAH: jadi opsional, hanya kontak
+  noHp           String?  @map("no_hp") @db.VarChar(20) // BARU
+  dibuatPada     DateTime @default(now()) @map("dibuat_pada") @db.Timestamptz
+  diperbaruiPada DateTime @updatedAt @map("diperbarui_pada") @db.Timestamptz
+
+  akun          Akun?           @relation(fields: [idAkun], references: [id], onDelete: SetNull)
+  anak          OrangTuaMurid[]
+  pengajuanIzin PengajuanIzin[] // BARU (rencana lengkap)
+  // DIUBAH (rencana lengkap): relasi notifikasi dipindah ke Akun (penerima notifikasi = akun login)
+
+  @@map("orang_tua")
+}
+
+model OrangTuaMurid {
+  id         Int           @id @default(autoincrement()) @map("id_relasi")
+  idOrangTua Int           @map("id_orang_tua")
+  idMurid    Int           @map("id_murid")
+  hubungan   HubunganWali? // BARU
+  dibuatPada DateTime      @default(now()) @map("dibuat_pada") @db.Timestamptz
+
+  orangTua OrangTua @relation(fields: [idOrangTua], references: [id], onDelete: Cascade)
+  murid    Murid    @relation(fields: [idMurid], references: [id], onDelete: Cascade)
+
+  @@unique([idOrangTua, idMurid])
+  @@index([idMurid])
+  @@map("orang_tua_murid")
+}
+
+// ───────────────────── DATA MASTER ─────────────────────
+
+// BARU (rencana lengkap): tahun ajaran & semester aktif (chip header, "Pekan Ke-12", periode riwayat)
+model TahunAjaran {
+  id             Int      @id @default(autoincrement()) @map("id_tahun_ajaran")
+  nama           String   @db.VarChar(9) // "2026/2027"
+  semester       Semester
+  tanggalMulai   DateTime @map("tanggal_mulai") @db.Date
+  tanggalSelesai DateTime @map("tanggal_selesai") @db.Date
+  aktif          Boolean  @default(false) // tepat satu baris aktif (dijaga di service)
+
+  @@unique([nama, semester])
+  @@map("tahun_ajaran")
+}
+
+model Kelas {
+  id          Int    @id @default(autoincrement()) @map("id_kelas")
+  namaKelas   String @unique @map("nama_kelas") @db.VarChar(10) // "7A"
+  tingkat     Int    @db.SmallInt // BARU: 7 | 8 | 9 → halaman Pengelolaan Data dikelompokkan per tingkat
+  idWaliKelas Int?   @map("id_wali_kelas") // BARU (Fase 2): kolom "Wali Kelas" di Pengelolaan Data
+
+  waliKelas Guru?    @relation("WaliKelas", fields: [idWaliKelas], references: [id], onDelete: SetNull)
+  murid     Murid[]
+  jadwal    Jadwal[]
+
+  @@index([tingkat])
+  @@index([idWaliKelas])
+  @@map("kelas")
+}
+
+model MataPelajaran {
+  id         Int     @id @default(autoincrement()) @map("id_mapel")
+  kodeSumber String? @unique @map("kode_sumber") @db.VarChar(50) // BARU
+  namaMapel  String  @map("nama_mapel") @db.VarChar(100)
+
+  jadwal Jadwal[]
+
+  @@map("mata_pelajaran")
+}
+
+model Ruang {
+  id         Int     @id @default(autoincrement()) @map("id_ruang")
+  kodeSumber String? @unique @map("kode_sumber") @db.VarChar(50) // BARU
+  namaRuang  String  @map("nama_ruang") @db.VarChar(50)
+  gedung     String? @db.VarChar(50)
+
+  jadwal Jadwal[]
+
+  @@map("ruang")
+}
+
+model Murid {
+  id             Int           @id @default(autoincrement()) @map("id_murid")
+  nis            String        @unique @db.VarChar(20)
+  nama           String        @db.VarChar(100)
+  idKelas        Int           @map("id_kelas")
+  jenisKelamin   JenisKelamin? @map("jenis_kelamin") // BARU (Fase 2): nullable bila sumber tidak mengirim
+  aktif          Boolean       @default(true) // BARU
+  diperbaruiPada DateTime      @updatedAt @map("diperbarui_pada") @db.Timestamptz
+
+  kelas            Kelas              @relation(fields: [idKelas], references: [id])
+  orangTua         OrangTuaMurid[]
+  absensiHarian    AbsensiHarian[]
+  absensiPelajaran AbsensiPelajaran[]
+  notifikasi       Notifikasi[]
+  pengajuanIzin    PengajuanIzin[] // BARU (rencana lengkap)
+
+  @@index([idKelas])
+  @@index([nama])
+  @@map("murid")
+}
+
+model Jadwal {
+  id           Int      @id @default(autoincrement()) @map("id_jadwal")
+  idGuru       Int      @map("id_guru")
+  idKelas      Int      @map("id_kelas")
+  idMapel      Int      @map("id_mapel")
+  idRuang      Int      @map("id_ruang")
+  hari         Hari
+  jamKeMulai   Int      @map("jam_ke_mulai") @db.SmallInt // BARU (rencana lengkap): "Jam ke-1" / "Jam 1–2"
+  jamKeSelesai Int      @map("jam_ke_selesai") @db.SmallInt // BARU (rencana lengkap)
+  jamMulai     DateTime @map("jam_mulai") @db.Time(0)
+  jamSelesai   DateTime @map("jam_selesai") @db.Time(0)
+
+  guru             Guru               @relation(fields: [idGuru], references: [id])
+  kelas            Kelas              @relation(fields: [idKelas], references: [id])
+  mapel            MataPelajaran      @relation(fields: [idMapel], references: [id])
+  ruang            Ruang              @relation(fields: [idRuang], references: [id])
+  absensiPelajaran AbsensiPelajaran[]
+
+  // BARU: cegah bentrok jadwal yang sama persis
+  @@unique([idKelas, hari, jamMulai])
+  @@unique([idGuru, hari, jamMulai])
+  @@unique([idRuang, hari, jamMulai])
+  @@map("jadwal")
+}
+
+model JadwalPiket {
+  id     Int  @id @default(autoincrement()) @map("id_jadwal_piket")
+  idGuru Int  @map("id_guru")
+  hari   Hari
+
+  guru Guru @relation(fields: [idGuru], references: [id], onDelete: Cascade)
+
+  @@unique([idGuru, hari])
+  @@map("jadwal_piket")
+}
+
+// ───────────────────── ABSENSI ─────────────────────
+
+// Keterlambatan di gerbang (dicatat Guru Piket) + pembinaan baca buku perpustakaan 20 menit.
+model AbsensiHarian {
+  id                        Int          @id @default(autoincrement()) @map("id_absensi")
+  idMurid                   Int          @map("id_murid")
+  idGuruPiket               Int          @map("id_guru_piket")
+  tanggal                   DateTime     @db.Date
+  jamDatang                 DateTime     @map("jam_datang") @db.Time(0)
+  status                    StatusHarian @default(TERLAMBAT)
+  // DIUBAH (rencana lengkap): kolom teks "pembinaan" diganti timer pembinaan perpustakaan.
+  // Status pembinaan dihitung di service: SEDANG bila belum diselesaikan & belum lewat 20 menit,
+  // SELESAI bila pembinaan_diselesaikan_pada terisi ("Disubmit piket") atau sudah lewat 20 menit ("Otomatis").
+  pembinaanMulai            DateTime     @default(now()) @map("pembinaan_mulai") @db.Timestamptz // BARU (rencana lengkap)
+  pembinaanDiselesaikanPada DateTime?    @map("pembinaan_diselesaikan_pada") @db.Timestamptz // BARU (rencana lengkap): tombol "Selesaikan"
+  catatan                   String?      @db.Text // BARU (rencana lengkap): catatan piket (opsional)
+  dibuatPada                DateTime     @default(now()) @map("dibuat_pada") @db.Timestamptz
+
+  murid     Murid @relation(fields: [idMurid], references: [id])
+  guruPiket Guru  @relation("GuruPiketPencatat", fields: [idGuruPiket], references: [id])
+
+  @@unique([idMurid, tanggal])
+  @@index([tanggal])
+  @@map("absensi_harian")
+}
+
+model AbsensiPelajaran {
+  id             Int             @id @default(autoincrement()) @map("id_absensi")
+  idMurid        Int             @map("id_murid")
+  idJadwal       Int             @map("id_jadwal")
+  tanggal        DateTime        @db.Date
+  status         StatusPelajaran
+  waktuSubmit    DateTime        @default(now()) @map("waktu_submit") @db.Timestamptz
+  idGuruPencatat Int             @map("id_guru_pencatat") // DIUBAH: dulu "pencatat VARCHAR(100)"
+
+  murid        Murid  @relation(fields: [idMurid], references: [id])
+  jadwal       Jadwal @relation(fields: [idJadwal], references: [id])
+  guruPencatat Guru   @relation("GuruPencatatPelajaran", fields: [idGuruPencatat], references: [id])
+
+  @@unique([idMurid, idJadwal, tanggal])
+  @@index([tanggal])
+  @@index([idJadwal, tanggal])
+  @@map("absensi_pelajaran")
+}
+
+// BARU (rencana lengkap): halaman "Pengajuan Izin & Sakit Siswa" (Orang Tua) + verifikasi Wali Kelas
+model PengajuanIzin {
+  id                Int             @id @default(autoincrement()) @map("id_pengajuan")
+  idOrangTua        Int             @map("id_orang_tua")
+  idMurid           Int             @map("id_murid")
+  jenis             JenisIzin
+  tanggalMulai      DateTime        @map("tanggal_mulai") @db.Date
+  tanggalSelesai    DateTime        @map("tanggal_selesai") @db.Date
+  alasan            String          @db.VarChar(250)
+  lampiranPath      String?         @map("lampiran_path") @db.VarChar(255) // lokasi file di server (bukan URL publik)
+  lampiranNama      String?         @map("lampiran_nama") @db.VarChar(255) // nama file asli
+  lampiranMime      String?         @map("lampiran_mime") @db.VarChar(50) // application/pdf | image/jpeg | image/png
+  lampiranUkuran    Int?            @map("lampiran_ukuran") // byte, maks 5 MB
+  status            StatusPengajuan @default(MENUNGGU)
+  idVerifikator     Int?            @map("id_verifikator") // akun wali kelas / admin
+  diverifikasiPada  DateTime?       @map("diverifikasi_pada") @db.Timestamptz
+  catatanVerifikasi String?         @map("catatan_verifikasi") @db.VarChar(255)
+  diajukanPada      DateTime        @default(now()) @map("diajukan_pada") @db.Timestamptz
+
+  orangTua    OrangTua @relation(fields: [idOrangTua], references: [id], onDelete: Cascade)
+  murid       Murid    @relation(fields: [idMurid], references: [id], onDelete: Cascade)
+  verifikator Akun?    @relation("VerifikatorIzin", fields: [idVerifikator], references: [id], onDelete: SetNull)
+
+  @@index([idMurid, tanggalMulai])
+  @@index([status])
+  @@map("pengajuan_izin")
+}
+
+// DIUBAH (rencana lengkap): penerima = akun (orang tua atau guru), murid opsional.
+model Notifikasi {
+  id          Int             @id @default(autoincrement()) @map("id_notifikasi")
+  idAkun      Int             @map("id_akun") // DIUBAH (rencana lengkap): dulu id_orang_tua
+  idMurid     Int?            @map("id_murid") // DIUBAH (rencana lengkap): opsional
+  jenis       JenisNotifikasi
+  judul       String          @db.VarChar(150) // BARU (rencana lengkap)
+  pesan       String          @db.Text
+  tautan      String?         @db.VarChar(255) // BARU (rencana lengkap): rute frontend tujuan saat diklik
+  waktu       DateTime        @default(now()) @db.Timestamptz
+  sudahDibaca Boolean         @default(false) @map("sudah_dibaca")
+
+  akun  Akun   @relation(fields: [idAkun], references: [id], onDelete: Cascade)
+  murid Murid? @relation(fields: [idMurid], references: [id], onDelete: Cascade)
+
+  @@index([idAkun, sudahDibaca])
+  @@index([waktu])
+  @@map("notifikasi")
+}
+
+// ───────────────────── LOG (BARU, untuk Dashboard Admin) ─────────────────────
+
+// Status & riwayat sinkronisasi data dari website sekolah
+model LogSinkronisasi {
+  id                  Int                @id @default(autoincrement()) @map("id_sinkronisasi")
+  idAkun              Int?               @map("id_akun") // null = dijalankan otomatis/terjadwal
+  sumber              String             @db.VarChar(20) // mock | csv | api
+  status              StatusSinkronisasi @default(BERJALAN)
+  waktuMulai          DateTime           @default(now()) @map("waktu_mulai") @db.Timestamptz
+  waktuSelesai        DateTime?          @map("waktu_selesai") @db.Timestamptz
+  jumlahDitambah      Int                @default(0) @map("jumlah_ditambah")
+  jumlahDiperbarui    Int                @default(0) @map("jumlah_diperbarui")
+  jumlahDinonaktifkan Int                @default(0) @map("jumlah_dinonaktifkan")
+  pesan               String?            @db.Text
+
+  akun Akun? @relation(fields: [idAkun], references: [id], onDelete: SetNull)
+
+  @@index([waktuMulai])
+  @@map("log_sinkronisasi")
+}
+
+// Kartu "Aktivitas Sistem Terbaru" (Dashboard Admin) & laporan "Aktivitas Sistem"
+model LogAktivitas {
+  id        Int            @id @default(autoincrement()) @map("id_aktivitas")
+  idAkun    Int?           @map("id_akun") // pelaku
+  jenis     JenisAktivitas
+  deskripsi String         @db.VarChar(255) // jangan memuat NIK
+  entitas   String?        @db.VarChar(50) // mis. "akun", "orang_tua_murid"
+  idEntitas Int?           @map("id_entitas")
+  waktu     DateTime       @default(now()) @db.Timestamptz
+
+  akun Akun? @relation(fields: [idAkun], references: [id], onDelete: SetNull)
+
+  @@index([waktu])
+  @@map("log_aktivitas")
+}

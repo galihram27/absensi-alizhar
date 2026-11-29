@@ -1,0 +1,36 @@
+// Aturan waktu sekolah. TODO(desain): konfirmasi jadwal bel resmi sekolah (Pertanyaan Terbuka di PLAN.md).
+// Mockup Orang Tua: Jam ke-1 07:15–07:55 (40 menit per jam pelajaran).
+
+/** Batas masuk gerbang; datang setelah jam ini dicatat terlambat oleh Guru Piket. */
+export const BATAS_MASUK = "07:00";
+
+/** Durasi pembinaan baca buku perpustakaan untuk siswa terlambat (menit). */
+export const DURASI_PEMBINAAN_MENIT = 20;
+
+/** Ambang akumulasi keterlambatan per bulan untuk tindak lanjut. */
+export const AMBANG_ARAHAN_BK = 3;
+export const AMBANG_PANGGILAN_ORTU = 4;
+
+/** Jadwal bel jam pelajaran (Senin–Jumat). */
+export const JAM_PELAJARAN = [
+  { ke: 1, mulai: "07:15", selesai: "07:55" },
+  { ke: 2, mulai: "07:55", selesai: "08:35" },
+  { ke: 3, mulai: "08:35", selesai: "09:15" },
+  // istirahat 09:15–09:35
+  { ke: 4, mulai: "09:35", selesai: "10:15" },
+  { ke: 5, mulai: "10:15", selesai: "10:55" },
+  { ke: 6, mulai: "10:55", selesai: "11:35" },
+  // istirahat & salat zuhur 11:35–12:30
+  { ke: 7, mulai: "12:30", selesai: "13:10" },
+  { ke: 8, mulai: "13:10", selesai: "13:50" },
+] as const;
+
+/** Waktu mulai/selesai untuk rentang jam ke-a s.d. ke-b. */
+export function rentangJam(jamKeMulai: number, jamKeSelesai: number): { mulai: string; selesai: string } {
+  const awal = JAM_PELAJARAN.find((j) => j.ke === jamKeMulai);
+  const akhir = JAM_PELAJARAN.find((j) => j.ke === jamKeSelesai);
+  if (!awal || !akhir || jamKeSelesai < jamKeMulai) {
+    throw new Error(`Rentang jam pelajaran tidak valid: ${jamKeMulai}–${jamKeSelesai}`);
+  }
+  return { mulai: awal.mulai, selesai: akhir.selesai };
+}

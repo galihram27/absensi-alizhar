@@ -1,31 +1,39 @@
 # CLAUDE.md
 
-Sistem Monitoring Orang Tua & Absensi Real-Time — SMP Al-Izhar Pondok Labu.
-Tahap sekarang: **Login + Panel Admin** (Dashboard, Pengelolaan Data, Data Orang Tua, Kelola Akun, Laporan).
+Sistem Monitoring Orang Tua & Absensi Real-Time — SMP Islam Al-Izhar Pondok Labu.
+Cakupan: **aplikasi lengkap** — Login, Panel Admin, Portal Guru Ampu, Portal Guru Piket, Portal Orang Tua (desktop & mobile), Pengajuan Izin, Notifikasi, sampai rilis (Fase 1–16).
 
 `PLAN.md` adalah spesifikasi lengkap (endpoint, aturan bisnis, kriteria penerimaan per fase). **Baca bagian fase yang sedang dikerjakan di `PLAN.md` sebelum menulis kode.** File ini hanya merangkum aturan yang berlaku di semua fase.
 
 ## Status & sumber kebenaran
 
-- Kerjakan **fase demi fase secara berurutan** (Fase 1–10 di `PLAN.md` §3). Jangan lanjut sebelum kriteria penerimaan fase sekarang terpenuhi.
-- Skema database: `schema.prisma` (+ `REVISI_ERD.md`) adalah sumber kebenaran. **Kedua file ini belum ada di repo** — minta ke user sebelum Fase 2; jangan mengarang skema sendiri.
-- Jika desain tidak menjelaskan sesuatu: ikuti `PLAN.md` §5 "Keputusan default" dan tandai di kode dengan `// TODO(desain): ...`. Hal yang masih terbuka ada di §6 — jangan diputuskan diam-diam.
+- Kerjakan **fase demi fase secara berurutan** (`PLAN.md` §5). Jangan lanjut sebelum kriteria penerimaan fase sekarang terpenuhi.
+- Skema database: `backend/prisma/schema.prisma` adalah sumber kebenaran (changelog di `PLAN.md` §10 / `REVISI_ERD.md`) — jangan mengarang skema sendiri; jika kolom yang dibutuhkan desain tidak ada, laporkan ke user dulu.
+- **Tampilan: gambar di `high-fidelity-mockup/`** (daftar file per halaman di `PLAN.md` §2, skill `frontend-design`). Buka gambar halaman terkait sebelum membuat UI. Nama orang di mockup hanya contoh.
+- Status turunan (status sesi, status harian, Hadir Terlambat, pembinaan, tindak lanjut, pekan ke-n) mengikuti `PLAN.md` §4 dan hanya diimplementasikan di `lib/statusKehadiran.ts`.
+- Jika desain tidak menjelaskan sesuatu: ikuti `PLAN.md` §7 "Keputusan default" dan tandai di kode dengan `// TODO(desain): ...`. Hal yang masih terbuka ada di §8 — jangan diputuskan diam-diam.
 
 ## Stack (jangan tambah library lain tanpa alasan kuat)
 
-- `frontend/`: React + TypeScript + Vite + Tailwind + shadcn/ui, React Router, axios. Data diambil dengan `useEffect` + `useState` (tanpa TanStack Query).
-- `backend/`: Node.js 20 + Express + TypeScript, Prisma + PostgreSQL 15, zod (validasi hanya di backend), bcrypt, JWT di cookie httpOnly, express-rate-limit. Test: Vitest + Supertest.
-- Tidak ada monorepo/paket bersama, tidak ada Socket.IO, mailer, atau folder `shared/`.
+- `frontend/`: React + TypeScript + Vite + Tailwind v4 + shadcn/ui, React Router, axios. Data diambil dengan `useEffect` + `useState` (tanpa TanStack Query).
+- `backend/`: Node.js ≥ 22 + Express 5 + TypeScript, **Prisma 6.19** + PostgreSQL 15, zod (validasi hanya di backend), bcrypt, JWT di cookie httpOnly, express-rate-limit, exceljs + pdfkit (export), multer (lampiran izin). Test: Vitest + Supertest.
+- "Real-time" = **polling HTTP** (30/60 detik). Tidak ada Socket.IO, mailer, WhatsApp API, monorepo, atau folder `shared/`.
 - TypeScript `strict: true` di kedua folder.
+- Ekstensi Prisma di VS Code bisa menandai `url` di `schema.prisma` sebagai error (aturan Prisma 7) — abaikan, yang berlaku `npx prisma validate` (Prisma 6).
 
 ## Perintah
 
 ```bash
+# dari root proyek
+docker compose up -d             # PostgreSQL 15 lokal
+
 # backend (port 4000)
 cd backend && npm run dev        # tsx watch
-npm test                         # vitest run (tests/ di backend/tests/)
+npm test                         # vitest run (backend/tests/, tanpa DB)
+npm run test:db                  # test yang butuh DB berisi seed (tests/db/)
 npm run seed
 npm run db:reset                 # prisma migrate reset --force (+ seed)
+npm run db:data-sinkronisasi     # buat ulang prisma/data-sinkronisasi.json (dummy)
 npx tsc --noEmit
 
 # frontend (port 5173, proxy /api -> :4000)
@@ -49,7 +57,7 @@ Setiap fase ditutup dengan `npx tsc --noEmit` dan test relevan lulus, lalu **sat
 
 ## Arsitektur backend (wajib dipatuhi)
 
-Kode dikelompokkan **per aktor** di `backend/src/modules/` (`auth`, `admin`, `guru-ampu`, `guru-piket`, `orang-tua`, `laporan`). Tiap fitur berlapis:
+Kode dikelompokkan **per aktor** di `backend/src/modules/` (`auth`, `umum`, `admin`, `laporan`, `guru-ampu`, `guru-piket`, `orang-tua`). Tiap fitur berlapis:
 
 ```
 *.routes.ts -> middleware -> *.controller.ts -> *.service.ts -> *.repository.ts -> Prisma
@@ -60,22 +68,24 @@ Kode dikelompokkan **per aktor** di `backend/src/modules/` (`auth`, `admin`, `gu
 | `*.routes.ts` | URL + method, pasang middleware & `validate(schema)` | berisi logika |
 | `*.schema.ts` | skema zod body/query | |
 | `*.controller.ts` | baca `req`, panggil service, kirim `res.status().json()` | memanggil Prisma |
-| `*.service.ts` | aturan bisnis, hash password, log aktivitas | mengenal `req`/`res` |
+| `*.service.ts` | aturan bisnis, hash password, status turunan, kirim notifikasi, log aktivitas | mengenal `req`/`res` |
 | `*.repository.ts` | **semua** query Prisma (termasuk `$transaction`, `$queryRaw`) | aturan bisnis |
 
 - Lapisan berupa **fungsi biasa yang di-export** — tanpa class, tanpa dependency injection.
 - Error bisnis: `throw new AppError(status, "pesan")` dari service; `middleware/errorHandler.ts` mengubahnya menjadi `{ message }`.
-- Bersama: `middleware/` (`requireAuth`, `requireRole`, `validate`, `errorHandler`, `rateLimit`), `lib/` (`prisma`, `waktu`, `kepemilikan`, `AppError`, `asyncHandler`, `nik`, `paginasi`).
-- Semua route `/api/admin/*` memakai `requireAuth` + `requireRole('ADMIN')`.
-- Test service boleh me-mock repository dengan `vi.mock`.
+- Bersama: `middleware/` (`requireAuth`, `requireRole`, `requireGuruPiket`, `validate`, `errorHandler`, `rateLimit`, `uploadLampiran`), `lib/` (`prisma`, `waktu`, `jamPelajaran`, `statusKehadiran`, `kepemilikan`, `notifikasi`, `AppError`, `asyncHandler`, `nik`, `paginasi`, `ekspor`).
+- Route terproteksi: `/api/admin/*` → `requireRole('ADMIN')`; `/api/guru/*` → `requireRole('GURU')`; `/api/piket/*` → `requireRole('GURU')` + `requireGuruPiket`; `/api/orang-tua/*` → `requireRole('ORANG_TUA')` + cek kepemilikan anak di setiap endpoint.
+- Aturan waktu sekolah (batas masuk 07:00, jadwal bel, pembinaan 20 menit, ambang BK/ortu) hanya dari `lib/jamPelajaran.ts`.
+- Test service boleh me-mock repository dengan `vi.mock`; logika yang bergantung jam menerima parameter `sekarang` agar bisa diuji.
 
 ## Arsitektur frontend
 
-- `pages/` mengikuti struktur navigasi: `publik/`, `admin/`, `guru-ampu/`, `guru-piket/`, `orang-tua/`.
+- `pages/` per portal: `publik/`, `admin/`, `guru-ampu/`, `guru-piket/`, `orang-tua/`.
 - Halaman → `services/` (fungsi API per fitur) → `lib/api.ts` (satu instance axios). **Halaman tidak memanggil axios langsung.**
 - `routes.tsx` berisi semua route + `ProtectedRoute` per role.
-- `components/ui/` = shadcn/ui; `components/layout/` = sidebar, bottom nav, header.
-- Warna disimpan sebagai token (`tailwind.config.ts` / variabel CSS shadcn: `primary`, `surface`, `accent-*`, `badge-*`) — **jangan hardcode hex di komponen**. `primary` sementara `#277A45` (hex final menunggu Figma). Font Poppins; latar `#F4F6F8`; kartu putih `rounded-xl`.
+- `components/ui/` = shadcn/ui; `components/layout/` = shell tiap portal (sidebar, header, bottom nav Orang Tua); `components/bersama/` = komponen lintas halaman.
+- Polling lewat hook `usePolling`; timer pembinaan memakai jam server (`useWaktuServer`), bukan jam laptop.
+- Warna disimpan sebagai token di `src/index.css` (Tailwind v4 `@theme` + variabel CSS shadcn: `primary`, `surface`, `accent-*`, `badge-*`, `status-*`) — **jangan hardcode hex di komponen**. `primary` sementara `#277A45` (hex final menunggu Figma). Font Poppins (sementara); latar `#F4F6F8`; kartu putih `rounded-xl`.
 
 ## Bahasa & penamaan
 
@@ -84,17 +94,19 @@ Kode dikelompokkan **per aktor** di `backend/src/modules/` (`auth`, `admin`, `gu
 
 ## Aturan domain penting
 
-- Role hanya `ADMIN`, `GURU`, `ORANG_TUA`. Guru Piket **bukan** role — ditentukan dari `jadwal_piket` hari ini.
+- Role hanya `ADMIN`, `GURU`, `ORANG_TUA`. Guru Piket **bukan** role — guru dengan `jadwal_piket` (mencatat hanya di hari piketnya). Wali kelas dari `kelas.id_wali_kelas`.
 - Login satu input "Username / NIK": tepat 16 digit angka → NIK orang tua (role wajib `ORANG_TUA`); selain itu → username guru/admin (case-insensitive). Karena itu username tidak boleh 16 digit angka.
 - Pesan login salah selalu generik: "Username/NIK atau password salah." (401). Akun nonaktif → 403.
 - **NIK adalah data pribadi**: tampilkan tersamar (`3171********0001`) di tabel/daftar, jangan masuk log, jangan ada di `/api/auth/me`. Response tidak pernah memuat `password_hash`.
+- Orang tua hanya boleh mengakses data anak yang terhubung; guru hanya jadwal/rombel yang diampunya (atau rombel perwaliannya untuk verifikasi izin).
 - Zona waktu semua logika tanggal: **Asia/Jakarta** (lewat `lib/waktu.ts`).
-- Data hasil sinkronisasi tidak dihapus, hanya `aktif = false`. Sinkronisasi pakai `upsert` dalam `prisma.$transaction`; sumber sementara `prisma/data-sinkronisasi.json` via `ambilDataSumber()`.
+- Murid selalu dari data sekolah (sinkronisasi), tidak ada tambah/ubah manual. Data hasil sinkronisasi tidak dihapus, hanya `aktif = false`. Sinkronisasi pakai `upsert` dalam `prisma.$transaction`; sumber sementara `prisma/data-sinkronisasi.json` via `ambilDataSumber()`.
+- Lampiran izin disimpan di `backend/uploads/izin/` dengan nama acak, hanya bisa diunduh lewat endpoint yang mengecek akses.
 - Agregasi laporan dilakukan di SQL (`$queryRaw` / view), bukan loop di JS.
-- Aksi admin penting dicatat ke `log_aktivitas` (LOGIN, SINKRONISASI, PEMETAAN_ORANG_TUA, BUAT_AKUN, UBAH_AKUN, RESET_PASSWORD, HAPUS_AKUN).
+- Aksi penting dicatat ke `log_aktivitas` (LOGIN, SINKRONISASI, PEMETAAN_ORANG_TUA, KELOLA_ORANG_TUA, BUAT_AKUN, UBAH_AKUN, RESET_PASSWORD, HAPUS_AKUN, SUBMIT_ABSENSI, CATAT_KETERLAMBATAN, AJUKAN_IZIN, VERIFIKASI_IZIN).
+- Notifikasi (lonceng, dalam aplikasi): Alfa & terlambat → orang tua; pengajuan izin baru → wali kelas; izin disetujui/ditolak → orang tua.
 
 ## Batasan
 
 - **Jangan pernah memakai data nyata murid/orang tua.** Seed hanya data sintetis (`@faker-js/faker` locale `id_ID`, seed tetap, idempoten).
-- Modul Guru Ampu, Guru Piket, dan Orang Tua **belum** dikerjakan — cukup halaman placeholder (`/guru`, `/piket`, `/orang-tua`).
-- Akun demo seed: `admin` / `Admin123!`, `guru.budi` / `Guru123!`, orang tua NIK `3171000000000001` / `OrangTua123!`.
+- Akun demo seed: `admin` / `Admin123!`, `guru.budi` / `Guru123!` (Matematika, wali kelas 7A, piket Sen/Rab/Jum), orang tua NIK `3171000000000001` / `OrangTua123!` (2 anak), `guru.nonaktif` / `Guru123!` (nonaktif).
