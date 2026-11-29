@@ -40,7 +40,18 @@ export function formatWaktuRelatif(tanggal: Date | string, sekarang: Date = new 
   return `${formatTanggalPendek(t)}, ${jam}`
 }
 
-const SAPAAN = /^(ust|ustz|ustadz|ibu|bapak|bpk|dr|dra|hj|h)\.?$/i
+/** 97.5 → "97,5%" (satu desimal, koma Indonesia). */
+export function formatPersen(nilai: number): string {
+  return `${nilai.toLocaleString('id-ID', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`
+}
+
+/** Jam saja untuk hari ini ("08:14 WIB"), selain itu waktu relatif ("Kemarin, 07:45 WIB"). */
+export function formatJamAtauRelatif(tanggal: Date | string, sekarang: Date = new Date()): string {
+  const t = new Date(tanggal)
+  return kunciHari(t) === kunciHari(sekarang) ? `${formatJam(t)} WIB` : formatWaktuRelatif(t, sekarang)
+}
+
+const SAPAAN =/^(ust|ustz|ustadz|ibu|bapak|bpk|dr|dra|hj|h)\.?$/i
 
 /** Inisial maks. 2 huruf dari nama (gelar setelah koma dan sapaan diabaikan). */
 export function inisial(nama: string): string {

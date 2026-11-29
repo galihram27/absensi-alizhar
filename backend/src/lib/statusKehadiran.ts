@@ -1,0 +1,44 @@
+// Aturan status turunan kehadiran (PLAN.md §4). SATU-SATUNYA tempat aturan ini ditulis.
+//
+// Status harian murid pada satu tanggal diturunkan dari absensi_pelajaran hari itu dengan prioritas:
+//   ada ALFA di sesi mana pun → ALFA; else ada SAKIT → SAKIT; else ada IZIN → IZIN; else HADIR.
+// Murid tanpa satu pun record di tanggal itu tidak dihitung.
+// Versi SQL (dipakai repository untuk agregasi): SQL_STATUS_HARIAN di bawah.
+
+export type StatusHarian = "HADIR" | "IZIN" | "SAKIT" | "ALFA";
+
+/** Ekspresi SQL agregat untuk status harian; dipakai di dalam GROUP BY murid + tanggal (alias tabel `ap`). */
+export const SQL_STATUS_HARIAN = `CASE
+  WHEN bool_or(ap.status = 'ALFA') THEN 'ALFA'
+  WHEN bool_or(ap.status = 'SAKIT') THEN 'SAKIT'
+  WHEN bool_or(ap.status = 'IZIN') THEN 'IZIN'
+  ELSE 'HADIR' END`;
+
+/** Versi JS dari aturan prioritas (untuk data yang sudah dimuat & untuk test). */
+export function statusHarianDariSesi(statusSesi: StatusHarian[]): StatusHarian | null {
+  if (statusSesi.length === 0) return null;
+  if (statusSesi.includes("ALFA")) return "ALFA";
+  if (statusSesi.includes("SAKIT")) return "SAKIT";
+  if (statusSesi.includes("IZIN")) return "IZIN";
+  return "HADIR";
+}
+
+/** Persentase kehadiran satu desimal; null bila belum ada data. */
+export function persenHadir(hadir: number, total: number): number | null {
+  if (total <= 0) return null;
+  return Math.round((hadir / total) * 1000) / 10;
+}
+
+export type StatusPersen = "OPTIMAL" | "PERLU_PERHATIAN" | "RENDAH" | "BELUM_ADA_DATA";
+
+// TODO(desain): ambang resmi dari sekolah (PLAN.md Pertanyaan Terbuka #11).
+export const AMBANG_OPTIMAL = 95;
+export const AMBANG_PERLU_PERHATIAN = 90;
+
+/** Badge status di kartu "Ringkasan Kehadiran Per Jenjang". */
+export function statusPersenHadir(persen: number | null): StatusPersen {
+  if (persen === null) return "BELUM_ADA_DATA";
+  if (persen >= AMBANG_OPTIMAL) return "OPTIMAL";
+  if (persen >= AMBANG_PERLU_PERHATIAN) return "PERLU_PERHATIAN";
+  return "RENDAH";
+}

@@ -8,7 +8,7 @@
  *   (relatif terhadap waktu seed dijalankan).
  *
  * Akun demo:
- *   admin            / Admin123!     ADMIN "Jonathan"
+ *   admin            / Admin123!     ADMIN "Admin"
  *   guru.budi        / Guru123!      GURU, mapel Matematika, wali kelas 7A, piket Senin/Rabu/Jumat
  *   3171000000000001 / OrangTua123!  ORANG_TUA (login pakai NIK), 2 anak (7A & 8B)
  *   guru.nonaktif    / Guru123!      GURU berstatus NONAKTIF (uji login ditolak)
@@ -117,7 +117,7 @@ async function main() {
       passwordHash: hashAdmin,
       role: "ADMIN",
       terakhirLogin: keWaktuJakarta(hariIni, "07:15"),
-      admin: { create: { nama: "Jonathan" } },
+      admin: { create: { nama: "Admin" } },
     },
   });
 
@@ -504,7 +504,7 @@ async function main() {
     { idAkun: akunAdmin.id, jenis: "RESET_PASSWORD", deskripsi: `Reset password akun guru ${guru[3]!.nama}`, entitas: "akun", idEntitas: guru[3]!.idAkun!, hariLalu: 1, jam: "13:40" },
     { idAkun: demo.idAkun!, jenis: "AJUKAN_IZIN", deskripsi: `Pengajuan izin sakit untuk ${anakDemo1.nama}`, entitas: "pengajuan_izin", hariLalu: 0, jam: "06:30" },
     { idAkun: akunAdmin.id, jenis: "UBAH_AKUN", deskripsi: `Penonaktifan akun guru ${guru[11]!.nama}`, entitas: "akun", idEntitas: guru[11]!.idAkun!, hariLalu: 0, jam: "06:50" },
-    { idAkun: akunAdmin.id, jenis: "LOGIN", deskripsi: "Login admin Jonathan", entitas: "akun", idEntitas: akunAdmin.id, hariLalu: 0, jam: "07:15" },
+    { idAkun: akunAdmin.id, jenis: "LOGIN", deskripsi: "Login admin Admin", entitas: "akun", idEntitas: akunAdmin.id, hariLalu: 0, jam: "07:15" },
   ];
   await prisma.logAktivitas.createMany({
     data: aktivitas.map((a) => ({

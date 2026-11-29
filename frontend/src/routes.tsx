@@ -10,6 +10,7 @@ import { useAuth } from '@/lib/AuthContext'
 import GantiPassword from '@/pages/publik/GantiPassword'
 import { Terlarang, TidakDitemukan } from '@/pages/publik/HalamanStatus'
 import Login from '@/pages/publik/Login'
+import DashboardAdmin from '@/pages/admin/Dashboard'
 import { berandaRole, type Profil, type Role } from '@/services/authService'
 
 function LayarMemuat() {
@@ -67,7 +68,7 @@ export const router = createBrowserRouter([
     path: '/admin',
     element: <ProtectedRoute roles={['ADMIN']}><AdminLayout /></ProtectedRoute>,
     children: [
-      { index: true, element: <HalamanSegera judul="Dashboard Admin" fase={5} /> },
+      { index: true, element: <DashboardAdmin /> },
       { path: 'data', element: <HalamanSegera judul="Pengelolaan Data Siswa" fase={6} /> },
       { path: 'orang-tua', element: <HalamanSegera judul="Data Orang Tua & Wali Murid" fase={7} /> },
       { path: 'akun', element: <HalamanSegera judul="Kelola Akun Pengguna" fase={8} /> },

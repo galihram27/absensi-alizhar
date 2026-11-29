@@ -139,9 +139,9 @@ describe("Fase 3 — autentikasi", () => {
       expect((await request(app).get("/api/piket/dashboard").set("Cookie", cookieOrtu)).status).toBe(403);
     });
 
-    it("ADMIN lolos proteksi /api/admin (endpoint belum ada → 404, bukan 401/403)", async () => {
+    it("ADMIN lolos proteksi /api/admin (alamat tak dikenal → 404, bukan 401/403)", async () => {
       const cookie = await loginSebagai(app, ADMIN);
-      expect((await request(app).get("/api/admin/dashboard").set("Cookie", cookie)).status).toBe(404);
+      expect((await request(app).get("/api/admin/tidak-ada").set("Cookie", cookie)).status).toBe(404);
     });
 
     it("guru piket lolos proteksi /api/piket", async () => {

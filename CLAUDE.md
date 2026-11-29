@@ -87,6 +87,17 @@ Kode dikelompokkan **per aktor** di `backend/src/modules/` (`auth`, `umum`, `adm
 - Polling lewat hook `usePolling`; timer pembinaan memakai jam server (`useWaktuServer`), bukan jam laptop.
 - Warna disimpan sebagai token di `src/index.css` (Tailwind v4 `@theme` + variabel CSS shadcn: `primary`, `surface`, `accent-*`, `badge-*`, `status-*`) — **jangan hardcode hex di komponen**. `primary` sementara `#277A45` (hex final menunggu Figma). Font Poppins (sementara); latar `#F4F6F8`; kartu putih `rounded-xl`.
 
+## Gaya kode: sederhana dan mudah dipahami
+
+Kode harus bisa dibaca dan dirawat oleh mahasiswa/pengembang pemula. Utamakan kejelasan daripada kecanggihan.
+
+- Pilih solusi paling lugas yang memenuhi kebutuhan; jangan membuat abstraksi, generic, atau helper "untuk jaga-jaga".
+- Fungsi pendek dengan satu tugas; nama variabel/fungsi yang menjelaskan isinya (`jumlahSiswaAktif`, bukan `n` atau `data2`).
+- Hindari trik ringkas yang sulit dibaca (ternary bertingkat, chaining panjang, regex rumit tanpa penjelasan) — pecah jadi beberapa baris/variabel bila perlu.
+- Komentar menjelaskan **alasan** ("kenapa"), bukan mengulang apa yang sudah jelas dari kode.
+- Satu file satu tanggung jawab; komponen React yang terlalu panjang dipecah menjadi komponen kecil yang diberi nama jelas.
+- Ikuti pola yang sudah ada di proyek sebelum membuat pola baru.
+
 ## Bahasa & penamaan
 
 - UI (label, pesan error, toast): **Bahasa Indonesia**.

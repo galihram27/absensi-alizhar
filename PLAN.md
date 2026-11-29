@@ -7,7 +7,7 @@
 > Sumber: Proposal v1.1 (16 Nov 2026) dan **23 gambar desain di `high-fidelity-mockup/`** (bagian 2).
 > Skema database: `backend/prisma/schema.prisma` adalah sumber kebenaran. Perubahan dari ERD proposal dicatat di bagian 10 (salin ke `REVISI_ERD.md`).
 
-**Status:** Fase 1 selesai (`d6b6af1`). Fase 2 selesai (`51f29e3`). Fase 3 selesai (`195344f`). Fase 4 selesai. Berikutnya: Fase 5.
+**Status:** Fase 1 selesai (`d6b6af1`). Fase 2 selesai (`51f29e3`). Fase 3 selesai (`195344f`). Fase 4 selesai (`0fa8a88`). Fase 5 selesai. Berikutnya: Fase 6.
 
 ---
 
@@ -250,7 +250,7 @@ Backend Express + frontend Vite/React/Tailwind/shadcn, `docker-compose.yml` Post
 - Lonceng menampilkan jumlah belum dibaca dari seed; klik menandai dibaca.
 - Keluar menghapus sesi.
 
-### Fase 5 — Admin: Dashboard
+### Fase 5 — Admin: Dashboard ✅ selesai
 **Desain** `Admin - Dashboard.png`: judul "Dashboard Admin", "Selamat Datang kembali, {nama}!", chip tanggal; kartu **Ringkasan Kehadiran Per Jenjang** (chip "Live Update"; per tingkat: "Kelas 7 (9 Kelas)", "N Siswa Terdaftar", "97,5% Hadir" + progress + badge status); kartu **Aktivitas Sistem Terbaru** ("Lihat Semua" → `/admin/laporan?tipe=aktivitas`); kartu **Akses Cepat Admin** ("Tambah Siswa Baru" diganti **"Sinkronisasi Data"** → `/admin/data?sinkron=1`, "Kelola Akun Pengguna" → `/admin/akun`, "Unduh Laporan Bulanan" → PDF rekap bulan berjalan).
 
 **Endpoint** `GET /api/admin/dashboard` → `{ kehadiranPerJenjang: [{ tingkat, jumlahKelas, jumlahSiswa, persenHadir, status }], aktivitasTerbaru: [...5], sinkronisasiTerakhir }`.
