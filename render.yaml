@@ -1,0 +1,28 @@
+# Blueprint Render untuk backend (Express + Prisma). Panduan lengkap: docs/DEPLOY.md
+services:
+  - type: web
+    name: absensi-alizhar-api
+    runtime: node
+    rootDir: backend
+    plan: free
+    region: singapore
+    # --include=dev: tsx & prisma CLI ada di devDependencies, sedangkan NODE_ENV=production
+    # membuat npm melewati devDependencies. Migrasi dijalankan setiap deploy (aman diulang).
+    buildCommand: npm ci --include=dev && npx prisma migrate deploy
+    startCommand: npm run start:produksi
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: NODE_ENV
+        value: production
+      - key: TRUST_PROXY
+        value: "2"
+      - key: JWT_EXPIRES_IN
+        value: 8h
+      - key: JWT_SECRET
+        generateValue: true # dibuat acak oleh Render, berbeda dari yang di laptop
+      - key: DATABASE_URL
+        sync: false # diisi manual: connection string Neon
+      - key: FRONTEND_URL
+        sync: false # diisi manual: alamat Vercel, mis. https://absensi-alizhar.vercel.app

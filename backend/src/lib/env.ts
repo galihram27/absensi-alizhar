@@ -6,6 +6,9 @@ export const env = {
   DATABASE_URL: process.env.DATABASE_URL ?? "",
   JWT_SECRET: process.env.JWT_SECRET ?? "",
   JWT_EXPIRES_IN: process.env.JWT_EXPIRES_IN ?? "8h",
+  // Jumlah proxy di depan server (lokal: 0; Render di belakang rewrite Vercel: 2).
+  // Dipakai Express untuk membaca IP asli pengguna dari header X-Forwarded-For (rate limit login).
+  TRUST_PROXY: Number(process.env.TRUST_PROXY ?? 0),
 };
 
 export const adalahProduksi = env.NODE_ENV === "production";

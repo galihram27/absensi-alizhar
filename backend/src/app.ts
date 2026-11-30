@@ -15,6 +15,7 @@ import { buatUmumRouter } from "./modules/umum/umum.routes.js";
 
 export function createApp() {
   const app = express();
+  app.set("trust proxy", env.TRUST_PROXY);
 
   app.use(cors({ origin: env.FRONTEND_URL, credentials: true }));
   app.use(cookieParser());
