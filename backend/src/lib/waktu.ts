@@ -65,3 +65,16 @@ export function formatWaktuJakarta(waktu: Date): string {
 export function jamDariKolomTime(jam: Date): string {
   return jam.toISOString().slice(11, 16);
 }
+
+/** Tanggal hari Senin pada pekan (Senin–Minggu) yang memuat `tanggal`. */
+export function seninPekanItu(tanggal: string): string {
+  const indeksHari = new Date(`${tanggal}T00:00:00Z`).getUTCDay(); // 0 = Minggu, 1 = Senin, …
+  const jarakDariSenin = (indeksHari + 6) % 7;
+  return tambahHari(tanggal, -jarakDariSenin);
+}
+
+/** Tanggal untuk `hari` pada pekan yang dimulai `senin`, mis. (2026-11-16, "RABU") → "2026-11-18". */
+export function tanggalPadaPekan(senin: string, hari: Hari): string {
+  const urutan = HARI_DARI_INDEKS.indexOf(hari); // SENIN = 1
+  return tambahHari(senin, urutan - 1);
+}

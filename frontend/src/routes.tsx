@@ -15,6 +15,8 @@ import PengelolaanData from '@/pages/admin/PengelolaanData'
 import DataOrangTua from '@/pages/admin/DataOrangTua'
 import KelolaAkun from '@/pages/admin/KelolaAkun'
 import Laporan from '@/pages/admin/Laporan'
+import DashboardGuru from '@/pages/guru-ampu/Dashboard'
+import JadwalMengajar from '@/pages/guru-ampu/JadwalMengajar'
 import { berandaRole, type Profil, type Role } from '@/services/authService'
 
 function LayarMemuat() {
@@ -84,8 +86,8 @@ export const router = createBrowserRouter([
     path: '/guru',
     element: <ProtectedRoute roles={['GURU']}><GuruLayout /></ProtectedRoute>,
     children: [
-      { index: true, element: <HalamanSegera judul="Dashboard Guru Ampu" fase={10} /> },
-      { path: 'jadwal', element: <HalamanSegera judul="Jadwal Mengajar Mingguan" fase={10} /> },
+      { index: true, element: <DashboardGuru /> },
+      { path: 'jadwal', element: <JadwalMengajar /> },
       { path: 'absensi', element: <HalamanSegera judul="Absensi Pelajaran" fase={11} /> },
       { path: 'absensi/:idJadwal', element: <HalamanSegera judul="Absensi Pelajaran" fase={11} /> },
       { path: 'riwayat', element: <HalamanSegera judul="Riwayat Absensi Pelajaran" fase={11} /> },

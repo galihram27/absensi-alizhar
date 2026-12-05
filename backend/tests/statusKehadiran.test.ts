@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { persenHadir, statusHarianDariSesi, statusPembinaan, statusPersenHadir } from "../src/lib/statusKehadiran.js";
+import { persenHadir, statusHarianDariSesi, statusPembinaan, statusPersenHadir, statusSesiGuru } from "../src/lib/statusKehadiran.js";
 
 describe("lib/statusKehadiran", () => {
   it("prioritas status harian: Alfa > Sakit > Izin > Hadir", () => {
@@ -39,5 +39,18 @@ describe("statusPembinaan", () => {
 
   it("diselesaikan piket sebelum 20 menit → SELESAI_MANUAL", () => {
     expect(statusPembinaan(mulai, new Date("2026-11-16T00:22:00Z"), 20, new Date("2026-11-16T01:00:00Z"))).toBe("SELESAI_MANUAL");
+  });
+});
+
+describe("statusSesiGuru", () => {
+  const mulaiSesi = new Date("2026-11-16T01:15:00Z"); // Senin 08:15 WIB
+
+  it("sudah ada record → SELESAI, apa pun jamnya", () => {
+    expect(statusSesiGuru(true, mulaiSesi, new Date("2026-11-16T00:00:00Z"))).toBe("SELESAI");
+  });
+
+  it("belum ada record: sebelum jam mulai → MENUNGGU, sejak jam mulai → BELUM_DIABSEN", () => {
+    expect(statusSesiGuru(false, mulaiSesi, new Date("2026-11-16T01:14:59Z"))).toBe("MENUNGGU");
+    expect(statusSesiGuru(false, mulaiSesi, new Date("2026-11-16T01:15:00Z"))).toBe("BELUM_DIABSEN");
   });
 });

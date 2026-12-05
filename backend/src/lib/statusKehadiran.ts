@@ -63,3 +63,19 @@ export function statusPembinaan(
   if (sekarang.getTime() >= batasSelesai) return "SELESAI_OTOMATIS";
   return diselesaikanPada ? "SELESAI_MANUAL" : "SEDANG";
 }
+
+// ── Status sesi untuk guru (PLAN.md §4 no. 3) ──
+
+export type StatusSesiGuru = "SELESAI" | "BELUM_DIABSEN" | "MENUNGGU";
+
+/**
+ * SELESAI       : sudah ada record absensi untuk jadwal + tanggal itu ("Presensi Selesai").
+ * BELUM_DIABSEN : sesi sudah dimulai tetapi belum ada record.
+ * MENUNGGU      : sesi belum dimulai ("Menunggu Jam Pelajaran").
+ * `mulaiSesi` = titik waktu jam mulai sesi pada tanggalnya (lihat keWaktuJakarta).
+ */
+export function statusSesiGuru(sudahDiabsen: boolean, mulaiSesi: Date, sekarang: Date = new Date()): StatusSesiGuru {
+  if (sudahDiabsen) return "SELESAI";
+  if (sekarang.getTime() >= mulaiSesi.getTime()) return "BELUM_DIABSEN";
+  return "MENUNGGU";
+}

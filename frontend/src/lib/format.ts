@@ -75,3 +75,10 @@ export function inisial(nama: string): string {
     .filter((k) => k && !SAPAAN.test(k))
   return ((kata[0]?.[0] ?? '') + (kata[1]?.[0] ?? '')).toUpperCase() || '?'
 }
+
+export const LABEL_HARI = { SENIN: 'Senin', SELASA: 'Selasa', RABU: 'Rabu', KAMIS: 'Kamis', JUMAT: "Jum'at", SABTU: 'Sabtu' } as const
+
+/** "07:15", "07:55" → "07:15 – 07:55 WIB" */
+export function formatRentangJam(mulai: string, selesai: string): string {
+  return `${mulai} – ${selesai} WIB`
+}

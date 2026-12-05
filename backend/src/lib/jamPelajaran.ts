@@ -1,6 +1,9 @@
 // Aturan waktu sekolah. TODO(desain): konfirmasi jadwal bel resmi sekolah (Pertanyaan Terbuka di PLAN.md).
 // Mockup Orang Tua: Jam ke-1 07:15–07:55 (40 menit per jam pelajaran).
 
+/** Hari sekolah (PLAN.md Keputusan default #8). TODO(desain): 5 atau 6 hari sekolah (Pertanyaan Terbuka #12). */
+export const HARI_SEKOLAH = ["SENIN", "SELASA", "RABU", "KAMIS", "JUMAT"] as const;
+
 /** Batas masuk gerbang; datang setelah jam ini dicatat terlambat oleh Guru Piket. */
 export const BATAS_MASUK = "07:00";
 
