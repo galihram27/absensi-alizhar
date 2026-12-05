@@ -1,3 +1,5 @@
+import { tanggalHariIni } from "./waktu.js";
+
 // Aturan status turunan kehadiran (PLAN.md §4). SATU-SATUNYA tempat aturan ini ditulis.
 //
 // Status harian murid pada satu tanggal diturunkan dari absensi_pelajaran hari itu dengan prioritas:
@@ -78,4 +80,21 @@ export function statusSesiGuru(sudahDiabsen: boolean, mulaiSesi: Date, sekarang:
   if (sudahDiabsen) return "SELESAI";
   if (sekarang.getTime() >= mulaiSesi.getTime()) return "BELUM_DIABSEN";
   return "MENUNGGU";
+}
+
+// ── Akses pengisian absensi pelajaran (PLAN.md Fase 11) ──
+
+export type AksesAbsensi = "BELUM_DIBUKA" | "TERBUKA" | "TERKUNCI";
+
+/**
+ * BELUM_DIBUKA : lebih awal dari `menitBukaSebelum` menit sebelum sesi dimulai.
+ * TERBUKA      : boleh diisi/diubah sampai pukul 23.59 di tanggal sesi.
+ * TERKUNCI     : tanggal sesi sudah lewat → hanya bisa dilihat.
+ * TODO(desain): batas ubah absensi belum final (Pertanyaan Terbuka #17).
+ */
+export function aksesAbsensi(tanggalSesi: string, mulaiSesi: Date, menitBukaSebelum: number, sekarang: Date = new Date()): AksesAbsensi {
+  if (tanggalHariIni(sekarang) > tanggalSesi) return "TERKUNCI";
+  const waktuBuka = mulaiSesi.getTime() - menitBukaSebelum * 60_000;
+  if (sekarang.getTime() < waktuBuka) return "BELUM_DIBUKA";
+  return "TERBUKA";
 }

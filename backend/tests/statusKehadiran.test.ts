@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { persenHadir, statusHarianDariSesi, statusPembinaan, statusPersenHadir, statusSesiGuru } from "../src/lib/statusKehadiran.js";
+import { persenHadir, statusHarianDariSesi, statusPembinaan, statusPersenHadir, statusSesiGuru, aksesAbsensi } from "../src/lib/statusKehadiran.js";
 
 describe("lib/statusKehadiran", () => {
   it("prioritas status harian: Alfa > Sakit > Izin > Hadir", () => {
@@ -52,5 +52,23 @@ describe("statusSesiGuru", () => {
   it("belum ada record: sebelum jam mulai → MENUNGGU, sejak jam mulai → BELUM_DIABSEN", () => {
     expect(statusSesiGuru(false, mulaiSesi, new Date("2026-11-16T01:14:59Z"))).toBe("MENUNGGU");
     expect(statusSesiGuru(false, mulaiSesi, new Date("2026-11-16T01:15:00Z"))).toBe("BELUM_DIABSEN");
+  });
+});
+
+describe("aksesAbsensi", () => {
+  const mulaiSesi = new Date("2026-11-16T01:15:00Z"); // Senin 08:15 WIB
+
+  it("dibuka 10 menit sebelum sesi", () => {
+    expect(aksesAbsensi("2026-11-16", mulaiSesi, 10, new Date("2026-11-16T01:04:59Z"))).toBe("BELUM_DIBUKA");
+    expect(aksesAbsensi("2026-11-16", mulaiSesi, 10, new Date("2026-11-16T01:05:00Z"))).toBe("TERBUKA");
+  });
+
+  it("masih bisa diubah sampai 23.59 WIB, lalu terkunci", () => {
+    expect(aksesAbsensi("2026-11-16", mulaiSesi, 10, new Date("2026-11-16T16:59:00Z"))).toBe("TERBUKA"); // 23:59 WIB
+    expect(aksesAbsensi("2026-11-16", mulaiSesi, 10, new Date("2026-11-16T17:00:00Z"))).toBe("TERKUNCI"); // 00:00 WIB besok
+  });
+
+  it("tanggal di masa depan belum dibuka", () => {
+    expect(aksesAbsensi("2026-11-17", new Date("2026-11-17T01:15:00Z"), 10, new Date("2026-11-16T03:00:00Z"))).toBe("BELUM_DIBUKA");
   });
 });

@@ -1,14 +1,6 @@
-import type { Response } from "express";
 import { formatTanggalIndonesia } from "../../lib/waktu.js";
 import { cariNamaKelas } from "./laporan.repository.js";
 import type { FilterData } from "./laporan.schema.js";
-
-/** Kirim berkas PDF/Excel hasil ekspor sebagai unduhan. */
-export function kirimBerkas(res: Response, berkas: { isi: Buffer; namaFile: string; tipeKonten: string }) {
-  res.setHeader("Content-Type", berkas.tipeKonten);
-  res.setHeader("Content-Disposition", `attachment; filename="${berkas.namaFile}"`);
-  res.status(200).send(berkas.isi);
-}
 
 /** Paginasi sederhana untuk hasil agregasi yang jumlahnya kecil (mis. maks. 27 rombel). */
 export function potongHalaman<T>(semua: T[], page: number, limit: number) {

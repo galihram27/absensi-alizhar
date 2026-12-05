@@ -1,5 +1,5 @@
 import type { Request, Response } from "express";
-import { kirimBerkas } from "../laporan.bersama.js";
+import { kirimBerkas } from "../../../lib/ekspor.js";
 import type { EksporLaporan, FilterLaporan, IdKelasParams } from "../laporan.schema.js";
 import * as service from "./kehadiran.service.js";
 

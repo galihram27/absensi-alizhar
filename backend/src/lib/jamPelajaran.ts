@@ -10,6 +10,9 @@ export const BATAS_MASUK = "07:00";
 /** Durasi pembinaan baca buku perpustakaan untuk siswa terlambat (menit). */
 export const DURASI_PEMBINAAN_MENIT = 20;
 
+/** Absensi pelajaran bisa dibuka guru mulai sekian menit sebelum sesi dimulai. */
+export const MENIT_BUKA_ABSENSI_SEBELUM_SESI = 10;
+
 /** Ambang akumulasi keterlambatan per bulan untuk tindak lanjut. */
 export const AMBANG_ARAHAN_BK = 3;
 export const AMBANG_PANGGILAN_ORTU = 4;

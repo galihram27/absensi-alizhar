@@ -17,6 +17,9 @@ import KelolaAkun from '@/pages/admin/KelolaAkun'
 import Laporan from '@/pages/admin/Laporan'
 import DashboardGuru from '@/pages/guru-ampu/Dashboard'
 import JadwalMengajar from '@/pages/guru-ampu/JadwalMengajar'
+import AbsensiPelajaran from '@/pages/guru-ampu/AbsensiPelajaran'
+import PilihSesiAbsensi from '@/pages/guru-ampu/PilihSesiAbsensi'
+import RiwayatAbsensi from '@/pages/guru-ampu/RiwayatAbsensi'
 import { berandaRole, type Profil, type Role } from '@/services/authService'
 
 function LayarMemuat() {
@@ -79,7 +82,7 @@ export const router = createBrowserRouter([
       { path: 'orang-tua', element: <DataOrangTua /> },
       { path: 'akun', element: <KelolaAkun /> },
       { path: 'laporan', element: <Laporan /> },
-      { path: 'izin', element: <HalamanSegera judul="Pengajuan Izin" fase={14} /> },
+      { path: 'izin', element: <HalamanSegera judul="Pengajuan Izin" /> },
     ],
   },
   {
@@ -88,14 +91,14 @@ export const router = createBrowserRouter([
     children: [
       { index: true, element: <DashboardGuru /> },
       { path: 'jadwal', element: <JadwalMengajar /> },
-      { path: 'absensi', element: <HalamanSegera judul="Absensi Pelajaran" fase={11} /> },
-      { path: 'absensi/:idJadwal', element: <HalamanSegera judul="Absensi Pelajaran" fase={11} /> },
-      { path: 'riwayat', element: <HalamanSegera judul="Riwayat Absensi Pelajaran" fase={11} /> },
+      { path: 'absensi', element: <PilihSesiAbsensi /> },
+      { path: 'absensi/:idJadwal', element: <AbsensiPelajaran /> },
+      { path: 'riwayat', element: <RiwayatAbsensi /> },
       {
         path: 'verifikasi-izin',
         element: (
           <ProtectedRoute roles={['GURU']} syarat={(u) => u.isWaliKelas}>
-            <HalamanSegera judul="Verifikasi Izin" fase={14} />
+            <HalamanSegera judul="Verifikasi Izin" />
           </ProtectedRoute>
         ),
       },
@@ -105,19 +108,19 @@ export const router = createBrowserRouter([
     path: '/piket',
     element: <ProtectedRoute roles={['GURU']} syarat={(u) => u.isGuruPiket}><PiketLayout /></ProtectedRoute>,
     children: [
-      { index: true, element: <HalamanSegera judul="Dashboard Guru Piket" fase={12} /> },
-      { path: 'catat', element: <HalamanSegera judul="Catat Keterlambatan Siswa" fase={12} /> },
-      { path: 'riwayat', element: <HalamanSegera judul="Riwayat & Pembinaan Siswa" fase={12} /> },
+      { index: true, element: <HalamanSegera judul="Dashboard Guru Piket" /> },
+      { path: 'catat', element: <HalamanSegera judul="Catat Keterlambatan Siswa" /> },
+      { path: 'riwayat', element: <HalamanSegera judul="Riwayat & Pembinaan Siswa" /> },
     ],
   },
   {
     path: '/orang-tua',
     element: <ProtectedRoute roles={['ORANG_TUA']}><OrangTuaLayout /></ProtectedRoute>,
     children: [
-      { index: true, element: <HalamanSegera judul="Dashboard Orang Tua" fase={13} /> },
-      { path: 'kehadiran', element: <HalamanSegera judul="Kehadiran & Presensi Siswa" fase={13} /> },
-      { path: 'riwayat', element: <HalamanSegera judul="Riwayat Presensi" fase={13} /> },
-      { path: 'izin', element: <HalamanSegera judul="Pengajuan Izin & Sakit Siswa" fase={14} /> },
+      { index: true, element: <HalamanSegera judul="Dashboard Orang Tua" /> },
+      { path: 'kehadiran', element: <HalamanSegera judul="Kehadiran & Presensi Siswa" /> },
+      { path: 'riwayat', element: <HalamanSegera judul="Riwayat Presensi" /> },
+      { path: 'izin', element: <HalamanSegera judul="Pengajuan Izin & Sakit Siswa" /> },
     ],
   },
 

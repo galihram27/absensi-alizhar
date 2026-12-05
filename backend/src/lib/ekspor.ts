@@ -1,3 +1,4 @@
+import type { Response } from "express";
 import ExcelJS from "exceljs";
 import PDFDocument from "pdfkit";
 
@@ -174,4 +175,11 @@ export async function buatBerkasLaporan(opsi: {
     namaFile: `${opsi.namaFileDasar}.xlsx`,
     tipeKonten: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
   };
+}
+
+/** Kirim berkas PDF/Excel hasil ekspor sebagai unduhan (dipakai controller). */
+export function kirimBerkas(res: Response, berkas: { isi: Buffer; namaFile: string; tipeKonten: string }) {
+  res.setHeader("Content-Type", berkas.tipeKonten);
+  res.setHeader("Content-Disposition", `attachment; filename="${berkas.namaFile}"`);
+  res.status(200).send(berkas.isi);
 }
