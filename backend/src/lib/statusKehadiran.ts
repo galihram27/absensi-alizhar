@@ -1,3 +1,4 @@
+import { AMBANG_ARAHAN_BK, AMBANG_PANGGILAN_ORTU } from "./jamPelajaran.js";
 import { tanggalHariIni } from "./waktu.js";
 
 // Aturan status turunan kehadiran (PLAN.md §4). SATU-SATUNYA tempat aturan ini ditulis.
@@ -97,4 +98,15 @@ export function aksesAbsensi(tanggalSesi: string, mulaiSesi: Date, menitBukaSebe
   const waktuBuka = mulaiSesi.getTime() - menitBukaSebelum * 60_000;
   if (sekarang.getTime() < waktuBuka) return "BELUM_DIBUKA";
   return "TERBUKA";
+}
+
+// ── Tindak lanjut akumulasi keterlambatan (PLAN.md §4 no. 5) ──
+
+export type TindakLanjut = "ARAHAN_BK" | "PANGGILAN_ORTU";
+
+/** Akumulasi keterlambatan murid di bulan berjalan: ≥ 4 → panggilan orang tua, ≥ 3 → arahan BK. */
+export function tindakLanjutKeterlambatan(akumulasiBulanIni: number): TindakLanjut | null {
+  if (akumulasiBulanIni >= AMBANG_PANGGILAN_ORTU) return "PANGGILAN_ORTU";
+  if (akumulasiBulanIni >= AMBANG_ARAHAN_BK) return "ARAHAN_BK";
+  return null;
 }

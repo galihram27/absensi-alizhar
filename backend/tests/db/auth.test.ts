@@ -146,7 +146,7 @@ describe("Fase 3 — autentikasi", () => {
 
     it("guru piket lolos proteksi /api/piket", async () => {
       const cookie = await loginSebagai(app, GURU);
-      expect((await request(app).get("/api/piket/dashboard").set("Cookie", cookie)).status).toBe(404);
+      expect((await request(app).get("/api/piket/dashboard").set("Cookie", cookie)).status).toBe(200);
     });
 
     it("token akun yang kemudian dinonaktifkan langsung ditolak (403)", async () => {

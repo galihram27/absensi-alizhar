@@ -20,3 +20,8 @@ export async function tahunAjaranAktif() {
   const { data } = await api.get<TahunAjaranAktif | null>('/tahun-ajaran/aktif')
   return data
 }
+
+export async function ambilWaktuServer() {
+  const { data } = await api.get<{ sekarang: string }>('/waktu')
+  return data
+}

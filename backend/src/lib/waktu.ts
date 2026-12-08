@@ -78,3 +78,10 @@ export function tanggalPadaPekan(senin: string, hari: Hari): string {
   const urutan = HARI_DARI_INDEKS.indexOf(hari); // SENIN = 1
   return tambahHari(senin, urutan - 1);
 }
+
+/** "2026-11" → { dari: "2026-11-01", sampai: "2026-11-30" }. */
+export function rentangBulan(bulan: string): { dari: string; sampai: string } {
+  const [tahun, nomorBulan] = bulan.split("-").map(Number);
+  const hariTerakhir = new Date(Date.UTC(tahun!, nomorBulan!, 0)).getUTCDate(); // hari ke-0 bulan berikutnya
+  return { dari: `${bulan}-01`, sampai: `${bulan}-${String(hariTerakhir).padStart(2, "0")}` };
+}

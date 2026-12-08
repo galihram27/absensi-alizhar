@@ -24,3 +24,8 @@ export async function tandaiDibaca(req: Request, res: Response) {
 export async function tandaiSemuaDibaca(req: Request, res: Response) {
   res.status(200).json(await umumService.tandaiSemuaDibaca(req.user!.id));
 }
+
+/** Jam server untuk timer pembinaan di browser (jam laptop bisa meleset). */
+export async function waktuServer(_req: Request, res: Response) {
+  res.status(200).json({ sekarang: new Date().toISOString() });
+}

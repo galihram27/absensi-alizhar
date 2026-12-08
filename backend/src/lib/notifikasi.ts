@@ -29,3 +29,12 @@ export async function kirimNotifikasi(daftar: DataNotifikasi[]) {
     })),
   });
 }
+
+/** Akun login orang tua dari murid-murid tertentu (orang tua tanpa akun dilewati). */
+export async function akunOrangTuaDariMurid(daftarIdMurid: number[]) {
+  const relasi = await prisma.orangTuaMurid.findMany({
+    where: { idMurid: { in: daftarIdMurid }, orangTua: { idAkun: { not: null } } },
+    select: { idMurid: true, orangTua: { select: { idAkun: true } } },
+  });
+  return relasi.map((r) => ({ idMurid: r.idMurid, idAkun: r.orangTua.idAkun! }));
+}

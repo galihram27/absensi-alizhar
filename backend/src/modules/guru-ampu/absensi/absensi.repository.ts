@@ -55,15 +55,6 @@ export async function simpanAbsensi(data: {
   );
 }
 
-/** Akun login orang tua dari murid-murid tertentu (orang tua tanpa akun dilewati). */
-export async function akunOrangTuaMurid(daftarIdMurid: number[]) {
-  const relasi = await prisma.orangTuaMurid.findMany({
-    where: { idMurid: { in: daftarIdMurid }, orangTua: { idAkun: { not: null } } },
-    select: { idMurid: true, orangTua: { select: { idAkun: true } } },
-  });
-  return relasi.map((r) => ({ idMurid: r.idMurid, idAkun: r.orangTua.idAkun! }));
-}
-
 /** Murid yang sudah pernah dikirimi notifikasi Alfa dalam rentang waktu itu. */
 export async function muridSudahDinotifAlfa(daftarIdMurid: number[], dari: Date, sebelum: Date) {
   const notifikasi = await prisma.notifikasi.findMany({

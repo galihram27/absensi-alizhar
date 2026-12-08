@@ -20,6 +20,9 @@ import JadwalMengajar from '@/pages/guru-ampu/JadwalMengajar'
 import AbsensiPelajaran from '@/pages/guru-ampu/AbsensiPelajaran'
 import PilihSesiAbsensi from '@/pages/guru-ampu/PilihSesiAbsensi'
 import RiwayatAbsensi from '@/pages/guru-ampu/RiwayatAbsensi'
+import DashboardPiket from '@/pages/guru-piket/Dashboard'
+import CatatKeterlambatan from '@/pages/guru-piket/CatatKeterlambatan'
+import RiwayatPembinaan from '@/pages/guru-piket/RiwayatPembinaan'
 import { berandaRole, type Profil, type Role } from '@/services/authService'
 
 function LayarMemuat() {
@@ -108,9 +111,9 @@ export const router = createBrowserRouter([
     path: '/piket',
     element: <ProtectedRoute roles={['GURU']} syarat={(u) => u.isGuruPiket}><PiketLayout /></ProtectedRoute>,
     children: [
-      { index: true, element: <HalamanSegera judul="Dashboard Guru Piket" /> },
-      { path: 'catat', element: <HalamanSegera judul="Catat Keterlambatan Siswa" /> },
-      { path: 'riwayat', element: <HalamanSegera judul="Riwayat & Pembinaan Siswa" /> },
+      { index: true, element: <DashboardPiket /> },
+      { path: 'catat', element: <CatatKeterlambatan /> },
+      { path: 'riwayat', element: <RiwayatPembinaan /> },
     ],
   },
   {

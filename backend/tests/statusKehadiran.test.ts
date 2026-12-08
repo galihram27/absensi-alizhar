@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { persenHadir, statusHarianDariSesi, statusPembinaan, statusPersenHadir, statusSesiGuru, aksesAbsensi } from "../src/lib/statusKehadiran.js";
+import { persenHadir, statusHarianDariSesi, statusPembinaan, statusPersenHadir, statusSesiGuru, aksesAbsensi, tindakLanjutKeterlambatan } from "../src/lib/statusKehadiran.js";
 
 describe("lib/statusKehadiran", () => {
   it("prioritas status harian: Alfa > Sakit > Izin > Hadir", () => {
@@ -70,5 +70,14 @@ describe("aksesAbsensi", () => {
 
   it("tanggal di masa depan belum dibuka", () => {
     expect(aksesAbsensi("2026-11-17", new Date("2026-11-17T01:15:00Z"), 10, new Date("2026-11-16T03:00:00Z"))).toBe("BELUM_DIBUKA");
+  });
+});
+
+describe("tindakLanjutKeterlambatan", () => {
+  it("≥ 3 arahan BK, ≥ 4 panggilan orang tua", () => {
+    expect(tindakLanjutKeterlambatan(2)).toBeNull();
+    expect(tindakLanjutKeterlambatan(3)).toBe("ARAHAN_BK");
+    expect(tindakLanjutKeterlambatan(4)).toBe("PANGGILAN_ORTU");
+    expect(tindakLanjutKeterlambatan(7)).toBe("PANGGILAN_ORTU");
   });
 });

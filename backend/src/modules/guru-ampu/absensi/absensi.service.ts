@@ -2,7 +2,7 @@ import type { Hari, JenisIzin, StatusPelajaran } from "@prisma/client";
 import { AppError } from "../../../lib/AppError.js";
 import { MENIT_BUKA_ABSENSI_SEBELUM_SESI } from "../../../lib/jamPelajaran.js";
 import { ambilJadwalMilikGuru } from "../../../lib/kepemilikan.js";
-import { kirimNotifikasi } from "../../../lib/notifikasi.js";
+import { akunOrangTuaDariMurid, kirimNotifikasi } from "../../../lib/notifikasi.js";
 import { aksesAbsensi } from "../../../lib/statusKehadiran.js";
 import {
   formatTanggalIndonesia,
@@ -178,7 +178,7 @@ async function kirimNotifikasiAlfa(
   const perluDinotif = idMurid.filter((id) => !sudahDinotif.has(id));
   if (perluDinotif.length === 0) return;
 
-  const penerima = await repo.akunOrangTuaMurid(perluDinotif);
+  const penerima = await akunOrangTuaDariMurid(perluDinotif);
   await kirimNotifikasi(
     penerima.map(({ idMurid: id, idAkun }) => ({
       idAkun,
