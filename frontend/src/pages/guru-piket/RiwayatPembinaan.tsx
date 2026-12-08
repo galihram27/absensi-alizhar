@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { useWaktuServer } from '@/hooks/useWaktuServer'
 import { getErrorMessage } from '@/lib/api'
-import { tanggalHariIni } from '@/lib/tanggal'
+import { daftarBulanTerakhir, namaBulan } from '@/lib/tanggal'
 import { cn } from '@/lib/utils'
 import {
   daftarRiwayat,
@@ -16,7 +16,7 @@ import {
   type RiwayatPiket,
   type StatusFilterRiwayat,
 } from '@/services/guruPiketService'
-import { KotakError } from './bersama/KotakError'
+import { KotakError } from '@/components/bersama/KotakError'
 import { DialogDetailKeterlambatan } from './riwayat/DialogDetailKeterlambatan'
 import { KpiRiwayat } from './riwayat/KpiRiwayat'
 import { TabelRiwayatPiket } from './riwayat/TabelRiwayatPiket'
@@ -25,20 +25,6 @@ const JUMLAH_PER_HALAMAN = 10
 const JUMLAH_BULAN_PILIHAN = 12
 const JEDA_KETIK_MS = 300
 const SEMUA = 'semua'
-
-/** "2026-11" → "November 2026" / "Nov 2026" */
-function namaBulan(bulan: string, gaya: 'long' | 'short'): string {
-  return new Intl.DateTimeFormat('id-ID', { month: gaya, year: 'numeric', timeZone: 'UTC' }).format(new Date(`${bulan}-01T00:00:00Z`))
-}
-
-/** Bulan berjalan dan 11 bulan sebelumnya, terbaru dulu. */
-function daftarBulan(): string[] {
-  const [tahun, bulan] = tanggalHariIni().split('-').map(Number)
-  return Array.from({ length: JUMLAH_BULAN_PILIHAN }, (_, i) => {
-    const d = new Date(Date.UTC(tahun!, bulan! - 1 - i, 1))
-    return d.toISOString().slice(0, 7)
-  })
-}
 
 function keFilterApi(bulan: string, idKelas: string, status: StatusFilterRiwayat | typeof SEMUA, cari: string): FilterRiwayatPiket {
   return {
@@ -51,7 +37,7 @@ function keFilterApi(bulan: string, idKelas: string, status: StatusFilterRiwayat
 
 export default function RiwayatPembinaan() {
   const sekarang = useWaktuServer()
-  const pilihanBulan = daftarBulan()
+  const pilihanBulan = daftarBulanTerakhir(JUMLAH_BULAN_PILIHAN)
   const [bulan, setBulan] = useState(pilihanBulan[0]!)
   const [idKelas, setIdKelas] = useState(SEMUA)
   const [status, setStatus] = useState<StatusFilterRiwayat | typeof SEMUA>(SEMUA)

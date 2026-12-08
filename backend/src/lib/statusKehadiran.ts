@@ -100,6 +100,52 @@ export function aksesAbsensi(tanggalSesi: string, mulaiSesi: Date, menitBukaSebe
   return "TERBUKA";
 }
 
+// ── Status untuk tampilan orang tua (PLAN.md §4 no. 1 & 2) ──
+
+export type StatusKehadiranOrangTua = StatusHarian | "HADIR_TERLAMBAT" | "MENUNGGU";
+
+/**
+ * Status satu sesi pelajaran untuk orang tua.
+ * MENUNGGU        : guru belum menyimpan presensi sesi ini.
+ * HADIR_TERLAMBAT : tercatat Hadir, tetapi sesi sudah dimulai sebelum murid tiba di gerbang.
+ * `mulaiSesi` & `jamTiba` berformat "HH:mm"; `jamTiba` null bila murid tidak tercatat terlambat.
+ */
+export function statusSesiOrangTua(
+  statusTercatat: StatusHarian | null,
+  mulaiSesi: string,
+  jamTiba: string | null,
+): StatusKehadiranOrangTua {
+  if (statusTercatat === null) return "MENUNGGU";
+  if (statusTercatat === "HADIR" && jamTiba !== null && mulaiSesi < jamTiba) return "HADIR_TERLAMBAT";
+  return statusTercatat;
+}
+
+/**
+ * Status harian untuk orang tua: aturan prioritas statusHarianDariSesi(),
+ * lalu Hadir + tercatat terlambat di gerbang → Hadir Terlambat. null bila belum ada record.
+ */
+export function statusHarianOrangTua(statusSesi: StatusHarian[], tercatatTerlambat: boolean): StatusKehadiranOrangTua | null {
+  const status = statusHarianDariSesi(statusSesi);
+  if (status === "HADIR" && tercatatTerlambat) return "HADIR_TERLAMBAT";
+  return status;
+}
+
+/** Sesi yang dihitung "hadir di kelas" pada kartu "Hadir di 3 dari 4 jam pelajaran". */
+export function hadirDiKelas(status: StatusKehadiranOrangTua): boolean {
+  return status === "HADIR" || status === "HADIR_TERLAMBAT";
+}
+
+/**
+ * Kartu "Verifikasi Dua Jalur Absensi": jalur guru ampu (per jam pelajaran) dan jalur guru piket (gerbang)
+ * dianggap tidak sinkron bila ada jam Alfa padahal murid terbukti ada di sekolah hari itu
+ * (hadir di jam lain atau tercatat tiba di gerbang) — penanda kemungkinan bolos.
+ */
+export function duaJalurSinkron(statusSesi: StatusKehadiranOrangTua[], tercatatDiGerbang: boolean): boolean {
+  const adaAlfa = statusSesi.includes("ALFA");
+  const adaDiSekolah = tercatatDiGerbang || statusSesi.some(hadirDiKelas);
+  return !(adaAlfa && adaDiSekolah);
+}
+
 // ── Tindak lanjut akumulasi keterlambatan (PLAN.md §4 no. 5) ──
 
 export type TindakLanjut = "ARAHAN_BK" | "PANGGILAN_ORTU";

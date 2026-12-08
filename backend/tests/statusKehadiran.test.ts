@@ -1,5 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { persenHadir, statusHarianDariSesi, statusPembinaan, statusPersenHadir, statusSesiGuru, aksesAbsensi, tindakLanjutKeterlambatan } from "../src/lib/statusKehadiran.js";
+import {
+  aksesAbsensi,
+  duaJalurSinkron,
+  persenHadir,
+  statusHarianDariSesi,
+  statusHarianOrangTua,
+  statusPembinaan,
+  statusPersenHadir,
+  statusSesiGuru,
+  statusSesiOrangTua,
+  tindakLanjutKeterlambatan,
+} from "../src/lib/statusKehadiran.js";
 
 describe("lib/statusKehadiran", () => {
   it("prioritas status harian: Alfa > Sakit > Izin > Hadir", () => {
@@ -79,5 +90,29 @@ describe("tindakLanjutKeterlambatan", () => {
     expect(tindakLanjutKeterlambatan(3)).toBe("ARAHAN_BK");
     expect(tindakLanjutKeterlambatan(4)).toBe("PANGGILAN_ORTU");
     expect(tindakLanjutKeterlambatan(7)).toBe("PANGGILAN_ORTU");
+  });
+});
+
+describe("status untuk orang tua", () => {
+  it("status sesi: Menunggu bila belum dicatat; Hadir Terlambat bila sesi mulai sebelum jam tiba", () => {
+    expect(statusSesiOrangTua(null, "07:15", null)).toBe("MENUNGGU");
+    expect(statusSesiOrangTua("HADIR", "07:15", null)).toBe("HADIR");
+    expect(statusSesiOrangTua("HADIR", "07:15", "07:18")).toBe("HADIR_TERLAMBAT");
+    expect(statusSesiOrangTua("HADIR", "08:35", "07:18")).toBe("HADIR");
+    expect(statusSesiOrangTua("ALFA", "07:15", "07:18")).toBe("ALFA");
+  });
+
+  it("status harian: prioritas biasa, Hadir + tercatat terlambat → Hadir Terlambat", () => {
+    expect(statusHarianOrangTua(["HADIR", "HADIR"], true)).toBe("HADIR_TERLAMBAT");
+    expect(statusHarianOrangTua(["HADIR", "HADIR"], false)).toBe("HADIR");
+    expect(statusHarianOrangTua(["HADIR", "ALFA"], true)).toBe("ALFA");
+    expect(statusHarianOrangTua([], true)).toBeNull();
+  });
+
+  it("dua jalur tidak sinkron bila ada Alfa padahal murid ada di sekolah", () => {
+    expect(duaJalurSinkron(["HADIR", "HADIR"], true)).toBe(true);
+    expect(duaJalurSinkron(["ALFA", "ALFA"], false)).toBe(true);
+    expect(duaJalurSinkron(["HADIR", "ALFA"], false)).toBe(false);
+    expect(duaJalurSinkron(["ALFA", "MENUNGGU"], true)).toBe(false);
   });
 });

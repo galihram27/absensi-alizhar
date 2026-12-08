@@ -4,8 +4,10 @@ import { ChipTahunAjaran } from '@/components/bersama/ChipTahunAjaran'
 import { LogoAlizhar } from '@/components/bersama/LogoAlizhar'
 import { MenuAkun } from '@/components/bersama/MenuAkun'
 import { NotifikasiBell } from '@/components/bersama/NotifikasiBell'
+import { AnakTerpilihProvider, useAnakTerpilih } from '@/lib/AnakTerpilihContext'
 import { useAuth } from '@/lib/AuthContext'
 import { inisial } from '@/lib/format'
+import { PemilihAnak } from './PemilihAnak'
 import { PortalShell, type ItemMenu } from './PortalShell'
 
 const MENU: ItemMenu[] = [
@@ -37,10 +39,17 @@ function AvatarInisial({ nama, besar = false }: { nama: string; besar?: boolean 
 }
 
 export function OrangTuaLayout() {
+  return (
+    <AnakTerpilihProvider>
+      <IsiOrangTuaLayout />
+    </AnakTerpilihProvider>
+  )
+}
+
+function IsiOrangTuaLayout() {
   const { user, logout } = useAuth()
   const navigate = useNavigate()
-  // TODO(desain): pemilih anak untuk orang tua dengan > 1 anak dikerjakan di Fase 13.
-  const anakUtama = user?.anak?.[0]
+  const { anak: anakTerpilih } = useAnakTerpilih()
 
   async function keluar() {
     await logout()
@@ -58,9 +67,9 @@ export function OrangTuaLayout() {
           <AvatarInisial nama={user?.nama ?? ''} besar />
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-semibold">{user?.nama}</p>
-            {anakUtama && (
+            {anakTerpilih && (
               <p className="truncate text-xs text-white/80">
-                Wali {anakUtama.nama} {anakUtama.kelas}
+                Wali {anakTerpilih.nama} {anakTerpilih.kelas}
               </p>
             )}
           </div>
@@ -81,6 +90,7 @@ export function OrangTuaLayout() {
             <p className="truncate text-xs text-muted-foreground">Sistem Pemantauan Presensi Real-Time Peserta Didik</p>
           </div>
           <div className="flex shrink-0 items-center gap-3 md:gap-4">
+            <PemilihAnak />
             <ChipTahunAjaran varian="abu" ikon="kalender" className="hidden xl:inline-flex" />
             <NotifikasiBell />
             <span className="hidden h-8 w-px bg-border md:block" aria-hidden="true" />
@@ -101,27 +111,30 @@ export function OrangTuaLayout() {
       mobile={{
         bottomNav: BOTTOM_NAV,
         header: (
-          <div className="flex items-center justify-between gap-3 rounded-b-3xl bg-primary-strong px-4 py-4 text-white">
-            <div className="flex min-w-0 items-center gap-3">
-              <LogoAlizhar ukuran="sm" className="border-white/40 bg-white/10" />
-              <div className="min-w-0">
-                <p className="flex items-center gap-2 font-bold leading-tight">
-                  Al-Izhar
-                  <span className="rounded bg-accent-yellow px-1.5 py-0.5 text-[10px] leading-none font-bold text-foreground">SMP</span>
-                </p>
-                <p className="text-xs text-white/80">Portal Orang Tua</p>
+          <div className="rounded-b-3xl bg-primary-strong px-4 py-4 text-white">
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex min-w-0 items-center gap-3">
+                <LogoAlizhar ukuran="sm" className="border-white/40 bg-white/10" />
+                <div className="min-w-0">
+                  <p className="flex items-center gap-2 font-bold leading-tight">
+                    Al-Izhar
+                    <span className="rounded bg-accent-yellow px-1.5 py-0.5 text-[10px] leading-none font-bold text-foreground">SMP</span>
+                  </p>
+                  <p className="text-xs text-white/80">Portal Orang Tua</p>
+                </div>
+              </div>
+              <div className="flex items-center gap-2">
+                <NotifikasiBell terang />
+                <MenuAkun
+                  pemicu={
+                    <span className="inline-flex size-10 items-center justify-center rounded-full bg-white/15 text-white">
+                      <User className="size-5" />
+                    </span>
+                  }
+                />
               </div>
             </div>
-            <div className="flex items-center gap-2">
-              <NotifikasiBell terang />
-              <MenuAkun
-                pemicu={
-                  <span className="inline-flex size-10 items-center justify-center rounded-full bg-white/15 text-white">
-                    <User className="size-5" />
-                  </span>
-                }
-              />
-            </div>
+            <PemilihAnak terang className="mt-3 w-full" />
           </div>
         ),
       }}

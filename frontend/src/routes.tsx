@@ -13,6 +13,9 @@ import Login from '@/pages/publik/Login'
 import DashboardAdmin from '@/pages/admin/Dashboard'
 import PengelolaanData from '@/pages/admin/PengelolaanData'
 import DataOrangTua from '@/pages/admin/DataOrangTua'
+import DashboardOrangTua from '@/pages/orang-tua/Dashboard'
+import KehadiranPresensi from '@/pages/orang-tua/KehadiranPresensi'
+import RiwayatPresensi from '@/pages/orang-tua/RiwayatPresensi'
 import KelolaAkun from '@/pages/admin/KelolaAkun'
 import Laporan from '@/pages/admin/Laporan'
 import DashboardGuru from '@/pages/guru-ampu/Dashboard'
@@ -120,9 +123,9 @@ export const router = createBrowserRouter([
     path: '/orang-tua',
     element: <ProtectedRoute roles={['ORANG_TUA']}><OrangTuaLayout /></ProtectedRoute>,
     children: [
-      { index: true, element: <HalamanSegera judul="Dashboard Orang Tua" /> },
-      { path: 'kehadiran', element: <HalamanSegera judul="Kehadiran & Presensi Siswa" /> },
-      { path: 'riwayat', element: <HalamanSegera judul="Riwayat Presensi" /> },
+      { index: true, element: <DashboardOrangTua /> },
+      { path: 'kehadiran', element: <KehadiranPresensi /> },
+      { path: 'riwayat', element: <RiwayatPresensi /> },
       { path: 'izin', element: <HalamanSegera judul="Pengajuan Izin & Sakit Siswa" /> },
     ],
   },
