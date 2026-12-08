@@ -9,6 +9,9 @@ export const env = {
   // Jumlah proxy di depan server (lokal: 0; Render di belakang rewrite Vercel: 2).
   // Dipakai Express untuk membaca IP asli pengguna dari header X-Forwarded-For (rate limit login).
   TRUST_PROXY: Number(process.env.TRUST_PROXY ?? 0),
+  // Kontak pos piket di kartu "Regulasi & Bantuan Piket" halaman Pengajuan Izin (opsional).
+  // TODO(desain): kontak resmi sekolah belum dikonfirmasi (PLAN.md Pertanyaan Terbuka #23).
+  KONTAK_POS_PIKET: process.env.KONTAK_POS_PIKET ?? "",
 };
 
 export const adalahProduksi = env.NODE_ENV === "production";

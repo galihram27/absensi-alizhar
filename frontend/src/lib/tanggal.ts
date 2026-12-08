@@ -33,3 +33,15 @@ export function formatTanggalBerhari(tanggal: string): string {
   const hari = new Intl.DateTimeFormat('id-ID', { weekday: 'long', timeZone: 'UTC' }).format(new Date(`${tanggal}T00:00:00Z`))
   return `${hari}, ${formatTanggalSingkat(tanggal)}`
 }
+
+/** "2026-11-16" + n hari → "YYYY-MM-DD" (n boleh negatif). */
+export function tambahHari(tanggal: string, jumlah: number): string {
+  const waktu = new Date(`${tanggal}T00:00:00Z`)
+  waktu.setUTCDate(waktu.getUTCDate() + jumlah)
+  return waktu.toISOString().slice(0, 10)
+}
+
+/** Jumlah hari kalender dari mulai s.d. selesai (keduanya ikut dihitung). */
+export function jumlahHariInklusif(mulai: string, selesai: string): number {
+  return (Date.parse(`${selesai}T00:00:00Z`) - Date.parse(`${mulai}T00:00:00Z`)) / 86_400_000 + 1
+}

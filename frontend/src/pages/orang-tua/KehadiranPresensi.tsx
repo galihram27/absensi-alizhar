@@ -65,6 +65,7 @@ export default function KehadiranPresensi() {
       <PageHeader
         judul="Kehadiran & Presensi Siswa"
         subjudul="Pantau presensi real-time per jam pelajaran, waktu kedatangan gerbang, dan kesesuaian data kelas"
+        aksiDiBawah
         aksi={
           <>
             <PemilihTanggal tanggal={tanggal} onUbah={gantiTanggal} />

@@ -7,7 +7,7 @@
 > Sumber: Proposal v1.1 (16 Nov 2026) dan **23 gambar desain di `high-fidelity-mockup/`** (bagian 2).
 > Skema database: `backend/prisma/schema.prisma` adalah sumber kebenaran. Perubahan dari ERD proposal dicatat di bagian 10 (salin ke `REVISI_ERD.md`).
 
-**Status:** Fase 1 selesai (`d6b6af1`). Fase 2 selesai (`51f29e3`). Fase 3 selesai (`195344f`). Fase 4 selesai (`0fa8a88`). Fase 5 selesai (`8201ebc`). Fase 6 selesai (`ab561e9`). Fase 7 selesai (`928a5e3`). Fase 8 selesai (`001c4c9`). Fase 9 selesai (`be3920a`). Fase 10 selesai (`ece3edb`). Fase 11 selesai (`8647bea`). Fase 12 selesai (`130e2ed`). Fase 13 selesai. Berikutnya: Fase 14.
+**Status:** Fase 1 selesai (`d6b6af1`). Fase 2 selesai (`51f29e3`). Fase 3 selesai (`195344f`). Fase 4 selesai (`0fa8a88`). Fase 5 selesai (`8201ebc`). Fase 6 selesai (`ab561e9`). Fase 7 selesai (`928a5e3`). Fase 8 selesai (`001c4c9`). Fase 9 selesai (`be3920a`). Fase 10 selesai (`ece3edb`). Fase 11 selesai (`8647bea`). Fase 12 selesai (`130e2ed`). Fase 13 selesai (`8d9a42f`). Fase 14 selesai. Berikutnya: Fase 15.
 
 ---
 

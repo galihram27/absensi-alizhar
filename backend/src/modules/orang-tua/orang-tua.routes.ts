@@ -2,6 +2,7 @@ import { Router } from "express";
 import { aktivitasRouter } from "./aktivitas/aktivitas.routes.js";
 import { anakRouter } from "./anak/anak.routes.js";
 import { dashboardRouter } from "./dashboard/dashboard.routes.js";
+import { pengajuanIzinRouter } from "./pengajuan-izin/pengajuan-izin.routes.js";
 import { kehadiranRouter } from "./kehadiran/kehadiran.routes.js";
 import { riwayatRouter } from "./riwayat/riwayat.routes.js";
 
@@ -14,3 +15,4 @@ orangTuaRouter.use("/anak/:idMurid/kehadiran", kehadiranRouter);
 orangTuaRouter.use("/anak/:idMurid/riwayat", riwayatRouter);
 orangTuaRouter.use("/anak", anakRouter);
 orangTuaRouter.use("/aktivitas", aktivitasRouter);
+orangTuaRouter.use("/izin", pengajuanIzinRouter);

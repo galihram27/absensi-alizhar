@@ -23,6 +23,8 @@ Cakupan: **aplikasi lengkap** — Login, Panel Admin, Portal Guru Ampu, Portal G
 
 ## Perintah
 
+**User selalu memakai Command Prompt (cmd) di Windows.** Setiap perintah yang diberikan ke user untuk dijalankan sendiri harus berupa sintaks cmd, bukan PowerShell atau bash: mis. `cd /d D:\Projects\absensi-alizhar\backend`, `set NAMA=nilai`, `del`, `rmdir /s /q`, `taskkill /PID <pid> /T /F`, `netstat -ano | findstr :5173`, dan `&&` untuk merangkai perintah. Perintah di blok bawah ini sudah berlaku di cmd.
+
 ```bash
 # dari root proyek
 docker compose up -d             # PostgreSQL 15 lokal
@@ -131,3 +133,7 @@ Kode harus bisa dibaca dan dirawat oleh mahasiswa/pengembang pemula. Utamakan ke
 
 - **Jangan pernah memakai data nyata murid/orang tua.** Seed hanya data sintetis (`@faker-js/faker` locale `id_ID`, seed tetap, idempoten).
 - Akun demo seed: `admin` / `Admin123!`, `guru.budi` / `Guru123!` (Matematika, wali kelas 7A, piket Sen/Rab/Jum), orang tua NIK `3171000000000001` / `OrangTua123!` (2 anak), `guru.nonaktif` / `Guru123!` (nonaktif).
+- **Server dev yang dijalankan Claude Code wajib dimatikan tuntas setelah dipakai.** Menghentikan task background hanya mematikan pembungkus `npm`; proses `vite` / `tsx watch` di bawahnya tetap hidup, sehingga `npm run dev` milik user gagal ("Found another Vite dev process…") atau port 4000/5173 terpakai.
+  - Sebelum menjalankan server: cek dulu apakah user sudah menjalankannya (`curl http://localhost:5173/`, `curl http://localhost:4000/api/health`). Jika sudah jalan, pakai server itu dan jangan menjalankan salinan kedua.
+  - Setelah selesai: pastikan port 4000/5173 tidak lagi dipegang proses yang dijalankan Claude Code (cek PID lewat `Get-NetTCPConnection -LocalPort 4000,5173`) dan hentikan seluruh pohon prosesnya, bukan hanya `npm`. Jangan mematikan proses milik user.
+  - Jika tidak bisa mematikannya sendiri, laporkan PID-nya ke user beserta perintah cmd `taskkill /PID <pid> /T /F` (cari PID dengan `netstat -ano | findstr :5173`).

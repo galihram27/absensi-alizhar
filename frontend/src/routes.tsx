@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react'
 import { createBrowserRouter, Navigate, Outlet, useLocation } from 'react-router'
 import { Loader2 } from 'lucide-react'
-import { HalamanSegera } from '@/components/bersama/HalamanSegera'
 import { AdminLayout } from '@/components/layout/AdminLayout'
 import { GuruLayout } from '@/components/layout/GuruLayout'
 import { OrangTuaLayout } from '@/components/layout/OrangTuaLayout'
@@ -16,6 +15,9 @@ import DataOrangTua from '@/pages/admin/DataOrangTua'
 import DashboardOrangTua from '@/pages/orang-tua/Dashboard'
 import KehadiranPresensi from '@/pages/orang-tua/KehadiranPresensi'
 import RiwayatPresensi from '@/pages/orang-tua/RiwayatPresensi'
+import PengajuanIzinAdmin from '@/pages/admin/PengajuanIzin'
+import VerifikasiIzin from '@/pages/guru-ampu/VerifikasiIzin'
+import PengajuanIzinOrangTua from '@/pages/orang-tua/PengajuanIzin'
 import KelolaAkun from '@/pages/admin/KelolaAkun'
 import Laporan from '@/pages/admin/Laporan'
 import DashboardGuru from '@/pages/guru-ampu/Dashboard'
@@ -88,7 +90,7 @@ export const router = createBrowserRouter([
       { path: 'orang-tua', element: <DataOrangTua /> },
       { path: 'akun', element: <KelolaAkun /> },
       { path: 'laporan', element: <Laporan /> },
-      { path: 'izin', element: <HalamanSegera judul="Pengajuan Izin" /> },
+      { path: 'izin', element: <PengajuanIzinAdmin /> },
     ],
   },
   {
@@ -104,7 +106,7 @@ export const router = createBrowserRouter([
         path: 'verifikasi-izin',
         element: (
           <ProtectedRoute roles={['GURU']} syarat={(u) => u.isWaliKelas}>
-            <HalamanSegera judul="Verifikasi Izin" />
+            <VerifikasiIzin />
           </ProtectedRoute>
         ),
       },
@@ -126,7 +128,7 @@ export const router = createBrowserRouter([
       { index: true, element: <DashboardOrangTua /> },
       { path: 'kehadiran', element: <KehadiranPresensi /> },
       { path: 'riwayat', element: <RiwayatPresensi /> },
-      { path: 'izin', element: <HalamanSegera judul="Pengajuan Izin & Sakit Siswa" /> },
+      { path: 'izin', element: <PengajuanIzinOrangTua /> },
     ],
   },
 

@@ -12,12 +12,23 @@ type Props = {
   subjudul?: ReactNode
   tampilkanTanggal?: boolean
   aksi?: ReactNode
+  /**
+   * Letakkan aksi selalu di bawah sub-judul. Tanpa ini aksi ada di kanan bila muat, dan bisa
+   * berpindah ke bawah saat lebar area berubah sedikit (mis. scrollbar muncul/hilang).
+   */
+  aksiDiBawah?: boolean
   className?: string
 }
 
-export function PageHeader({ eyebrow, konteks, eyebrowChip, judul, subjudul, tampilkanTanggal, aksi, className }: Props) {
+export function PageHeader({ eyebrow, konteks, eyebrowChip, judul, subjudul, tampilkanTanggal, aksi, aksiDiBawah = false, className }: Props) {
   return (
-    <div className={cn('mb-6 flex flex-wrap items-end justify-between gap-4', className)}>
+    <div
+      className={cn(
+        'mb-6 flex gap-4',
+        aksiDiBawah ? 'flex-col items-start' : 'flex-wrap items-end justify-between',
+        className,
+      )}
+    >
       <div className="min-w-0">
         {eyebrow && (
           <p className="mb-1.5 flex flex-wrap items-center gap-2 text-xs">

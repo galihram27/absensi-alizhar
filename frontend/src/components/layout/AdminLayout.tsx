@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router'
-import { ChartColumn, Database, LayoutGrid, LogOut, User, UserCog, Users } from 'lucide-react'
+import { ChartColumn, Database, FileCheck, LayoutGrid, LogOut, User, UserCog, Users } from 'lucide-react'
 import { ChipTahunAjaran } from '@/components/bersama/ChipTahunAjaran'
 import { MenuAkun } from '@/components/bersama/MenuAkun'
 import { NotifikasiBell } from '@/components/bersama/NotifikasiBell'
@@ -12,6 +12,8 @@ const MENU: ItemMenu[] = [
   { ke: '/admin/orang-tua', label: 'Data Orang Tua', ikon: Users },
   { ke: '/admin/akun', label: 'Kelola Akun', ikon: UserCog },
   { ke: '/admin/laporan', label: 'Laporan', ikon: ChartColumn },
+  // TODO(desain): menu Pengajuan Izin tidak ada di mockup sidebar admin.
+  { ke: '/admin/izin', label: 'Pengajuan Izin', ikon: FileCheck },
 ]
 
 export function AdminLayout() {

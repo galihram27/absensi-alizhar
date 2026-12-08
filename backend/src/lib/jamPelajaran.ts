@@ -40,3 +40,14 @@ export function rentangJam(jamKeMulai: number, jamKeSelesai: number): { mulai: s
   }
   return { mulai: awal.mulai, selesai: akhir.selesai };
 }
+
+// ── Pengajuan izin (PLAN.md Fase 14) ──
+
+/** Tanggal mulai izin paling jauh sekian hari ke belakang dari hari ini. */
+export const MAKS_HARI_MUNDUR_IZIN = 7;
+
+/** Izin sakit lebih dari sekian hari wajib melampirkan surat keterangan. */
+export const MAKS_HARI_SAKIT_TANPA_LAMPIRAN = 2;
+
+/** Panjang periode satu pengajuan. TODO(desain): batas resmi belum ditentukan sekolah. */
+export const MAKS_HARI_PERIODE_IZIN = 30;

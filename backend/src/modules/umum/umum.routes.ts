@@ -14,5 +14,6 @@ export function buatUmumRouter() {
   router.get("/notifikasi", requireAuth, validate(daftarNotifikasiQuery, "query"), asyncHandler(c.daftarNotifikasi));
   router.patch("/notifikasi/baca-semua", requireAuth, asyncHandler(c.tandaiSemuaDibaca));
   router.patch("/notifikasi/:id/baca", requireAuth, validate(idParams, "params"), asyncHandler(c.tandaiDibaca));
+  router.get("/izin/:id/lampiran", requireAuth, validate(idParams, "params"), asyncHandler(c.lampiranIzin));
   return router;
 }
