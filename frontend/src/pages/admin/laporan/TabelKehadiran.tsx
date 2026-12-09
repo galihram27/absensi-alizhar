@@ -2,7 +2,7 @@ import { Download, Loader2 } from 'lucide-react'
 import { formatPersen } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import type { Halaman, RekapRombel } from '@/services/laporanService'
-import { kelasBaris, KerangkaTabelLaporan } from './KerangkaTabelLaporan'
+import { KartuLaporanHP, kelasBaris, KerangkaTabelLaporan } from './KerangkaTabelLaporan'
 
 const KOLOM = [
   { judul: 'No' },
@@ -50,6 +50,28 @@ export function TabelKehadiran(props: Props) {
       satuan="rombel"
       onGantiHalaman={props.onGantiHalaman}
       onCobaLagi={props.onCobaLagi}
+      kartuHP={hasil?.data.map((r) => (
+        <KartuLaporanHP key={r.idKelas}>
+          <div className="flex items-center justify-between gap-3">
+            <p className="font-semibold">{namaRombel(r)}</p>
+            <span className="text-xs text-muted-foreground">{r.jumlahSiswa} Siswa</span>
+          </div>
+          <PersenHadir persen={r.persenHadir} />
+          <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+            <span>
+              Izin/Sakit: <ChipKasus jumlah={r.izin + r.sakit} warna="peringatan" />
+            </span>
+            <span>
+              Terlambat:{' '}
+              {r.terlambatTinggi ? <ChipKasus jumlah={r.terlambat} warna="bahaya" /> : <span className="text-foreground">{r.terlambat} Kasus</span>}
+            </span>
+            <span>
+              Alfa: <span className="text-foreground">{r.alfa}</span>
+            </span>
+          </p>
+          <TombolUnduhRincian rombel={r} mengunduhRincian={props.mengunduhRincian} onUnduhRincian={props.onUnduhRincian} lebarPenuh />
+        </KartuLaporanHP>
+      ))}
     >
       {/* Isi sel tidak dipatah ke baris baru (mis. "Kelas 7–A"); di HP tabel cukup digeser ke samping. */}
       {hasil?.data.map((r, i) => (
@@ -68,19 +90,36 @@ export function TabelKehadiran(props: Props) {
           </td>
           <td className="px-4 py-3.5">{r.alfa}</td>
           <td className="px-4 py-3.5 text-right">
-            <button
-              type="button"
-              onClick={() => props.onUnduhRincian(r)}
-              disabled={props.mengunduhRincian !== null}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-badge-aktif px-3 py-1.5 text-xs font-semibold text-badge-aktif-foreground hover:bg-badge-aktif/70 disabled:opacity-60"
-            >
-              {props.mengunduhRincian === r.idKelas ? <Loader2 className="size-3.5 animate-spin" /> : <Download className="size-3.5" />}
-              Unduh Rincian
-            </button>
+            <TombolUnduhRincian rombel={r} mengunduhRincian={props.mengunduhRincian} onUnduhRincian={props.onUnduhRincian} />
           </td>
         </tr>
       ))}
     </KerangkaTabelLaporan>
+  )
+}
+
+type PropsUnduh = {
+  rombel: RekapRombel
+  mengunduhRincian: number | null
+  onUnduhRincian: (rombel: RekapRombel) => void
+  /** Di kartu HP tombol selebar kartu agar mudah ditekan. */
+  lebarPenuh?: boolean
+}
+
+function TombolUnduhRincian({ rombel, mengunduhRincian, onUnduhRincian, lebarPenuh = false }: PropsUnduh) {
+  return (
+    <button
+      type="button"
+      onClick={() => onUnduhRincian(rombel)}
+      disabled={mengunduhRincian !== null}
+      className={cn(
+        'inline-flex items-center gap-1.5 rounded-lg bg-badge-aktif px-3 py-1.5 text-xs font-semibold text-badge-aktif-foreground hover:bg-badge-aktif/70 disabled:opacity-60',
+        lebarPenuh && 'w-full justify-center py-2',
+      )}
+    >
+      {mengunduhRincian === rombel.idKelas ? <Loader2 className="size-3.5 animate-spin" /> : <Download className="size-3.5" />}
+      Unduh Rincian
+    </button>
   )
 }
 

@@ -51,23 +51,7 @@ export function TabelSiswa(props: Props) {
         </div>
       </div>
 
-      <div className="overflow-x-auto rounded-xl bg-card shadow-sm">
-        <table className="w-full min-w-[720px] text-sm">
-          <thead className="bg-surface text-left text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-            <tr>
-              <th className="px-5 py-4">No</th>
-              <th className="px-5 py-4">Nama Siswa</th>
-              <th className="px-5 py-4">Jenis Kelamin</th>
-              <th className="px-5 py-4">Wali Kelas</th>
-              <th className="px-5 py-4">Status</th>
-              <th className="px-5 py-4 text-right">Aksi</th>
-            </tr>
-          </thead>
-          <tbody>
-            <IsiTabel {...props} />
-          </tbody>
-        </table>
-      </div>
+      <IsiDaftar {...props} />
 
       {props.hasil && props.hasil.total > 0 && (
         <Pagination
@@ -82,72 +66,122 @@ export function TabelSiswa(props: Props) {
   )
 }
 
-function IsiTabel({ hasil, memuat, error, pencarian, onLihat, onCobaLagi }: Props) {
+function IsiDaftar(props: Props) {
+  const { hasil, memuat, error, pencarian, onCobaLagi } = props
   if (error) {
     return (
-      <BarisPesan>
+      <KotakPesan>
         <p className="text-destructive">{error}</p>
         <Button variant="outline" size="sm" className="mt-3" onClick={onCobaLagi}>
           Coba lagi
         </Button>
-      </BarisPesan>
+      </KotakPesan>
     )
   }
 
   if (memuat || !hasil) {
-    return [1, 2, 3, 4, 5].map((i) => (
-      <tr key={i} className="border-t border-border">
-        <td colSpan={6} className="px-5 py-3">
-          <Skeleton className="h-10 w-full" />
-        </td>
-      </tr>
-    ))
+    return (
+      <div className="space-y-2">
+        {[1, 2, 3, 4, 5].map((i) => (
+          <Skeleton key={i} className="h-14 w-full rounded-xl" />
+        ))}
+      </div>
+    )
   }
 
   if (hasil.data.length === 0) {
     return (
-      <BarisPesan>
+      <KotakPesan>
         <Users className="mx-auto mb-2 size-8 text-muted-foreground" />
         <p className="font-medium">Belum ada data siswa</p>
         {pencarian && <p className="text-muted-foreground">Coba ubah kata kunci pencarian atau filter status.</p>}
-      </BarisPesan>
+      </KotakPesan>
     )
   }
 
-  const nomorAwal = (hasil.page - 1) * hasil.limit
-  return hasil.data.map((murid, i) => (
-    <tr key={murid.id} className="border-t border-border">
-      <td className="px-5 py-4 text-muted-foreground">{nomorAwal + i + 1}</td>
-      <td className="px-5 py-4">
-        <p className="font-semibold">{murid.nama}</p>
-        <p className="text-xs text-muted-foreground">NIS: {murid.nis}</p>
-      </td>
-      <td className="px-5 py-4">{murid.jenisKelamin ? LABEL_JENIS_KELAMIN[murid.jenisKelamin] : '-'}</td>
-      <td className="px-5 py-4 text-muted-foreground">{hasil.kelas.waliKelas ?? '-'}</td>
-      <td className="px-5 py-4">
-        <StatusBadge aktif={murid.aktif} />
-      </td>
-      <td className="px-5 py-4 text-right">
-        {/* Mockup: ikon pensil (ubah). Diganti "Lihat" karena data siswa hanya dari sinkronisasi. TODO(desain) */}
-        <button
-          type="button"
-          onClick={() => onLihat(murid.id)}
-          aria-label={`Lihat detail ${murid.nama}`}
-          className="inline-flex size-9 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground"
-        >
-          <Eye className="size-4" />
-        </button>
-      </td>
-    </tr>
-  ))
+  // Di HP tabel harus digeser dan kolom Status/Aksi tersembunyi, jadi tiap siswa ditampilkan sebagai kartu.
+  return (
+    <>
+      <ul className="space-y-3 md:hidden">
+        {hasil.data.map((murid) => (
+          <KartuSiswaHP key={murid.id} murid={murid} waliKelas={hasil.kelas.waliKelas} onLihat={props.onLihat} />
+        ))}
+      </ul>
+      <div className="hidden overflow-x-auto rounded-xl bg-card shadow-sm md:block">
+        <TabelLayarLebar hasil={hasil} onLihat={props.onLihat} />
+      </div>
+    </>
+  )
 }
 
-function BarisPesan({ children }: { children: React.ReactNode }) {
+type Murid = DaftarMurid['data'][number]
+
+function TabelLayarLebar({ hasil, onLihat }: { hasil: DaftarMurid; onLihat: (idMurid: number) => void }) {
+  const nomorAwal = (hasil.page - 1) * hasil.limit
   return (
-    <tr className="border-t border-border">
-      <td colSpan={6} className="px-5 py-12 text-center">
-        {children}
-      </td>
-    </tr>
+    <table className="w-full min-w-[720px] text-sm">
+      <thead className="bg-surface text-left text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+        <tr>
+          <th className="px-5 py-4">No</th>
+          <th className="px-5 py-4">Nama Siswa</th>
+          <th className="px-5 py-4">Jenis Kelamin</th>
+          <th className="px-5 py-4">Wali Kelas</th>
+          <th className="px-5 py-4">Status</th>
+          <th className="px-5 py-4 text-right">Aksi</th>
+        </tr>
+      </thead>
+      <tbody>
+        {hasil.data.map((murid, i) => (
+          <tr key={murid.id} className="border-t border-border">
+            <td className="px-5 py-4 text-muted-foreground">{nomorAwal + i + 1}</td>
+            <td className="px-5 py-4">
+              <p className="font-semibold">{murid.nama}</p>
+              <p className="text-xs text-muted-foreground">NIS: {murid.nis}</p>
+            </td>
+            <td className="px-5 py-4">{murid.jenisKelamin ? LABEL_JENIS_KELAMIN[murid.jenisKelamin] : '-'}</td>
+            <td className="px-5 py-4 text-muted-foreground">{hasil.kelas.waliKelas ?? '-'}</td>
+            <td className="px-5 py-4">
+              <StatusBadge aktif={murid.aktif} />
+            </td>
+            <td className="px-5 py-4 text-right">
+              {/* Mockup: ikon pensil (ubah). Diganti "Lihat" karena data siswa hanya dari sinkronisasi. TODO(desain) */}
+              <button
+                type="button"
+                onClick={() => onLihat(murid.id)}
+                aria-label={`Lihat detail ${murid.nama}`}
+                className="inline-flex size-9 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground"
+              >
+                <Eye className="size-4" />
+              </button>
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
   )
+}
+
+function KartuSiswaHP({ murid, waliKelas, onLihat }: { murid: Murid; waliKelas: string | null; onLihat: (idMurid: number) => void }) {
+  return (
+    <li className="space-y-3 rounded-xl bg-card p-4 text-sm shadow-sm">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <p className="font-semibold">{murid.nama}</p>
+          <p className="text-xs text-muted-foreground">NIS: {murid.nis}</p>
+        </div>
+        <StatusBadge aktif={murid.aktif} />
+      </div>
+      <p className="text-xs text-muted-foreground">
+        {murid.jenisKelamin ? LABEL_JENIS_KELAMIN[murid.jenisKelamin] : '-'} • Wali kelas: {waliKelas ?? '-'}
+      </p>
+      <Button variant="outline" className="w-full" onClick={() => onLihat(murid.id)}>
+        <Eye className="size-4" />
+        Lihat Detail
+      </Button>
+    </li>
+  )
+}
+
+function KotakPesan({ children }: { children: React.ReactNode }) {
+  return <div className="rounded-xl bg-card px-5 py-12 text-center text-sm shadow-sm">{children}</div>
 }
