@@ -106,26 +106,26 @@ export default function Login() {
       {/* ── Kolom kanan ── */}
       <main className="flex min-h-screen flex-col">
         {/* Header hijau (mobile) */}
-        <div className="relative overflow-hidden rounded-b-3xl bg-primary-strong px-5 pt-6 pb-14 text-white lg:hidden">
+        <div className="relative overflow-hidden bg-primary-strong px-5 pt-6 pb-14 text-white lg:hidden">
           <PolaHeksagon />
-          <div className="relative flex flex-wrap items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-3 py-1 text-xs">
+          <div className="relative flex items-center justify-between gap-2">
+            <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-2.5 py-1 text-[11px] max-[379px]:hidden">
               <span className="size-1.5 rounded-full bg-accent-yellow" aria-hidden="true" />
               SMP • Pondok Labu
             </span>
             {labelTa && (
-              <span className="rounded-full bg-badge-peringatan px-3 py-1 text-[11px] font-semibold text-badge-peringatan-foreground">
+              <span className="truncate rounded-full bg-badge-peringatan px-2.5 py-1 text-[10px] font-semibold text-badge-peringatan-foreground">
                 {labelTa}
               </span>
             )}
           </div>
-          <div className="relative mt-5 flex items-center gap-3">
+          <div className="relative mt-5 flex min-w-0 items-center gap-3">
             <span className="inline-flex size-12 shrink-0 items-center justify-center rounded-xl border border-white/25 bg-white/10">
               <GraduationCap className="size-5 text-accent-yellow" />
             </span>
-            <div>
-              <p className="text-lg leading-tight font-bold">SMP Islam Al-Izhar Pondok Labu</p>
-              <p className="text-xs text-white/80">Sistem Monitoring Orang Tua &amp; Absensi Real-Time</p>
+            <div className="min-w-0">
+              <p className="text-base leading-snug font-bold">SMP Islam Al-Izhar Pondok Labu</p>
+              <p className="text-[11px] text-white/80">Sistem Monitoring Orang Tua &amp; Absensi Real-Time</p>
             </div>
           </div>
         </div>
@@ -138,8 +138,8 @@ export default function Login() {
         </div>
 
         <div className="flex flex-1 items-start justify-center px-4 lg:items-center lg:px-10">
-          <div className="-mt-8 w-full max-w-md rounded-2xl bg-card p-6 shadow-sm ring-1 ring-border/60 sm:p-8 lg:mt-0">
-            <h2 className="text-2xl font-bold">Masuk ke Portal</h2>
+          <div className="relative z-10 -mt-8 w-full max-w-md rounded-2xl bg-card p-5 shadow-sm ring-1 ring-border/60 sm:p-8 lg:mt-0">
+            <h2 className="text-xl font-bold sm:text-2xl">Masuk ke Portal</h2>
             <p className="mt-1 text-sm text-muted-foreground">
               Satu pintu akses untuk seluruh layanan presensi dan informasi sekolah.
             </p>
@@ -164,7 +164,7 @@ export default function Login() {
                   value={identifier}
                   onChange={(e) => setIdentifier(e.target.value)}
                   autoComplete="username"
-                  placeholder="Username (guru/admin) atau NIK (orang tua)"
+                  placeholder="Username atau NIK (16 digit)"
                   aria-invalid={!!errorField.identifier}
                   aria-describedby={errorField.identifier ? `${idForm}-identifier-error` : undefined}
                   className="h-11 rounded-lg bg-muted/60"
@@ -215,12 +215,12 @@ export default function Login() {
                 )}
               </div>
 
-              <div className="flex items-center justify-between gap-3">
-                <label htmlFor={`${idForm}-ingat`} className="flex cursor-pointer items-center gap-2 text-sm">
+              <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+                <label htmlFor={`${idForm}-ingat`} className="flex cursor-pointer items-center gap-2 text-sm whitespace-nowrap">
                   <Checkbox id={`${idForm}-ingat`} checked={ingatPerangkat} onCheckedChange={(v) => setIngatPerangkat(v === true)} />
                   Ingat perangkat ini
                 </label>
-                <button type="button" onClick={() => setBantuanTerbuka(true)} className="text-sm font-semibold text-primary hover:underline">
+                <button type="button" onClick={() => setBantuanTerbuka(true)} className="text-sm font-semibold whitespace-nowrap text-primary hover:underline">
                   Lupa kata sandi?
                 </button>
               </div>
