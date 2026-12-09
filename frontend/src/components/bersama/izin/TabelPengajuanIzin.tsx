@@ -21,7 +21,8 @@ type Props<T extends PengajuanIzin> = {
 }
 
 /** Tabel daftar pengajuan izin (gaya tabel Guru Ampu), dipakai wali kelas & admin. */
-export function TabelPengajuanIzin<T extends PengajuanIzin>({ data, offset, onTinjau, labelAksi, perluTindakan = (p) => p.status === 'MENUNGGU', tampilkanWali = false }: Props<T>) {
+export function TabelPengajuanIzin<T extends PengajuanIzin>(props: Props<T>) {
+  const { data } = props
   if (data === null) {
     return (
       <div className="space-y-2">
@@ -41,6 +42,29 @@ export function TabelPengajuanIzin<T extends PengajuanIzin>({ data, offset, onTi
     )
   }
 
+  // Di HP tabel 8 kolom harus digeser dan kolom Status/Aksi tersembunyi, jadi tiap pengajuan ditampilkan sebagai kartu.
+  return (
+    <>
+      <ul className="space-y-3 md:hidden">
+        {data.map((p) => (
+          <KartuPengajuanHP key={p.id} pengajuan={p} {...props} />
+        ))}
+      </ul>
+      <div className="hidden md:block">
+        <TabelLayarLebar {...props} data={data} />
+      </div>
+    </>
+  )
+}
+
+function TabelLayarLebar<T extends PengajuanIzin>({
+  data,
+  offset,
+  onTinjau,
+  labelAksi,
+  perluTindakan = (p) => p.status === 'MENUNGGU',
+  tampilkanWali = false,
+}: Props<T> & { data: T[] }) {
   return (
     <div className="overflow-x-auto">
       <table className="w-full min-w-[58rem] border-separate border-spacing-y-2 text-sm">
@@ -98,5 +122,47 @@ export function TabelPengajuanIzin<T extends PengajuanIzin>({ data, offset, onTi
         </tbody>
       </table>
     </div>
+  )
+}
+
+function KartuPengajuanHP<T extends PengajuanIzin>({
+  pengajuan: p,
+  onTinjau,
+  labelAksi,
+  perluTindakan = (p) => p.status === 'MENUNGGU',
+  tampilkanWali = false,
+}: Props<T> & { pengajuan: T }) {
+  return (
+    <li className="space-y-3 rounded-xl bg-muted p-4 text-sm">
+      <div className="space-y-1">
+        <BadgeStatusIzin status={p.status} />
+        <p className="font-semibold">{p.murid.nama}</p>
+        <p className="text-xs text-muted-foreground">
+          NIS {p.murid.nis} • Kelas {p.murid.kelas}
+        </p>
+      </div>
+
+      <div>
+        <p className="font-medium">{LABEL_JENIS_IZIN[p.jenis]}</p>
+        <p className="text-xs text-muted-foreground">
+          {periodeIzin(p)} • {p.jumlahHari} hari
+        </p>
+      </div>
+
+      <div>
+        <p className="font-semibold">Alasan:</p>
+        <p className="line-clamp-2">{p.alasan}</p>
+        <TautanLampiran pengajuan={p} />
+      </div>
+
+      <p className="text-xs text-muted-foreground">
+        Diajukan {formatTanggalPendek(p.diajukanPada)}
+        {tampilkanWali && <> • Wali kelas: {p.waliKelas ?? '–'}</>}
+      </p>
+
+      <Button variant={perluTindakan(p) ? 'default' : 'outline'} className="w-full rounded-lg" onClick={() => onTinjau(p)}>
+        {labelAksi(p)}
+      </Button>
+    </li>
   )
 }

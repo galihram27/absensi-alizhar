@@ -84,7 +84,7 @@ function BarisAktivitas({ aktivitas }: { aktivitas: Aktivitas }) {
   const Ikon = tampilan.ikon
 
   return (
-    <li className="flex items-center gap-4 rounded-xl bg-muted px-4 py-3">
+    <li className="flex items-center gap-3 rounded-xl bg-muted px-3 py-3 sm:gap-4 sm:px-4">
       <span className={cn('inline-flex size-10 shrink-0 items-center justify-center rounded-lg', tampilan.warna)}>
         <Ikon className="size-5" />
       </span>
@@ -93,8 +93,12 @@ function BarisAktivitas({ aktivitas }: { aktivitas: Aktivitas }) {
         <p className="truncate text-xs text-muted-foreground">
           Oleh {aktivitas.pelaku ?? 'Sistem'} • {aktivitas.deskripsi}
         </p>
+        {/* Di HP jam pindah ke bawah teks agar judul aktivitas tidak terpotong habis. */}
+        <time dateTime={aktivitas.waktu} className="mt-0.5 block text-xs text-muted-foreground sm:hidden">
+          {formatJamAtauRelatif(aktivitas.waktu)}
+        </time>
       </div>
-      <time dateTime={aktivitas.waktu} className="shrink-0 text-xs text-muted-foreground">
+      <time dateTime={aktivitas.waktu} className="hidden shrink-0 text-xs text-muted-foreground sm:block">
         {formatJamAtauRelatif(aktivitas.waktu)}
       </time>
     </li>

@@ -32,7 +32,7 @@ export default function CatatKeterlambatan() {
 
       {error && <KotakError pesan={error} onCobaLagi={() => void muat()} />}
 
-      <div className="grid gap-6 xl:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
         <FormCatat
           sekarang={sekarang}
           durasiMenit={antrean?.durasiPembinaanMenit ?? 20}

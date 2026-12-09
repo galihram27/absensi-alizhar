@@ -177,17 +177,7 @@ export default function Login() {
               </div>
 
               <div className="space-y-1.5">
-                <div className="flex items-center justify-between">
-                  <Label htmlFor={`${idForm}-password`}>Kata Sandi</Label>
-                  <button
-                    type="button"
-                    onClick={() => setTampilkanPassword((v) => !v)}
-                    className="text-xs font-semibold text-primary hover:underline"
-                    aria-controls={`${idForm}-password`}
-                  >
-                    {tampilkanPassword ? 'Sembunyikan' : 'Lihat'}
-                  </button>
-                </div>
+                <Label htmlFor={`${idForm}-password`}>Kata Sandi</Label>
                 <div className="relative">
                   <Input
                     id={`${idForm}-password`}

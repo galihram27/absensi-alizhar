@@ -9,8 +9,9 @@ export function Kartu({ children, className }: { children: ReactNode; className?
 /** Judul + sub-judul kartu, dengan elemen opsional di kanan (chip/tautan). */
 export function JudulKartu({ judul, subjudul, kanan }: { judul: string; subjudul?: string; kanan?: ReactNode }) {
   return (
-    <div className="mb-4 flex items-start justify-between gap-3">
-      <div>
+    // flex-wrap + min-w-48: di HP chip kanan turun ke bawah judul daripada membuat judul terjepit.
+    <div className="mb-4 flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
+      <div className="min-w-48 flex-1">
         <h2 className="text-lg font-semibold">{judul}</h2>
         {subjudul && <p className="text-xs text-muted-foreground">{subjudul}</p>}
       </div>

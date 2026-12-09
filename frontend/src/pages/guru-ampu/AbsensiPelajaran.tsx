@@ -139,13 +139,14 @@ export default function AbsensiPelajaran() {
         </div>
       </section>
 
-      <div className="flex flex-wrap justify-between gap-3">
-        <Button variant="outline" className="h-12 bg-card px-5" onClick={() => navigate('/guru/jadwal')}>
+      {/* Kedua tombol selalu satu baris (Simpan di kanan). Di HP tombol Kembali mengisi sisa lebar dan teksnya boleh dua baris. */}
+      <div className="flex justify-between gap-3">
+        <Button variant="outline" className="h-auto min-h-12 min-w-0 flex-1 bg-card px-3 leading-tight whitespace-normal sm:flex-none sm:px-5" onClick={() => navigate('/guru/jadwal')}>
           <ArrowLeft className="size-4" />
-          Batal / Kembali ke Jadwal
+          Kembali ke Jadwal
         </Button>
         {!terkunci && (
-          <Button className="h-12 px-8 text-base" disabled={menyimpan} onClick={() => void simpan()}>
+          <Button className="h-12 shrink-0 px-4 sm:px-8 sm:text-base" disabled={menyimpan} onClick={() => void simpan()}>
             {menyimpan && <Loader2 className="size-4 animate-spin" />}
             Simpan Absensi
           </Button>

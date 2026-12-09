@@ -12,7 +12,8 @@ type Props = {
   onDetail: (item: ItemKeterlambatan) => void
 }
 
-export function TabelRiwayatPiket({ data, sekarang, durasiMenit, onDetail }: Props) {
+export function TabelRiwayatPiket(props: Props) {
+  const { data } = props
   if (data === null) {
     return (
       <div className="space-y-2">
@@ -31,6 +32,22 @@ export function TabelRiwayatPiket({ data, sekarang, durasiMenit, onDetail }: Pro
     )
   }
 
+  // Di HP tabel 6 kolom harus digeser dan kolom pembinaan/status tersembunyi, jadi tiap catatan ditampilkan sebagai kartu.
+  return (
+    <>
+      <ul className="divide-y md:hidden">
+        {data.map((item) => (
+          <KartuRiwayatHP key={item.id} item={item} sekarang={props.sekarang} onDetail={props.onDetail} />
+        ))}
+      </ul>
+      <div className="hidden md:block">
+        <TabelLayarLebar {...props} data={data} />
+      </div>
+    </>
+  )
+}
+
+function TabelLayarLebar({ data, sekarang, durasiMenit, onDetail }: Props & { data: ItemKeterlambatan[] }) {
   return (
     <div className="overflow-x-auto">
       <table className="w-full min-w-[60rem] text-sm">
@@ -70,11 +87,7 @@ export function TabelRiwayatPiket({ data, sekarang, durasiMenit, onDetail }: Pro
                 <td className="px-3 py-3">{sedang ? <ProgresBerjalan item={item} sekarang={sekarang} /> : <ChipTuntas item={item} />}</td>
                 <td className="px-3 py-3">
                   <div className="flex flex-col items-start gap-1">
-                    {sedang ? (
-                      <span className="rounded bg-badge-peringatan px-2 py-0.5 text-xs font-medium text-badge-peringatan-foreground">• Sedang Pembinaan</span>
-                    ) : (
-                      <span className="rounded bg-badge-aktif px-2 py-0.5 text-xs font-medium text-badge-aktif-foreground">Pembinaan Selesai</span>
-                    )}
+                    <BadgeStatusPembinaan sedang={sedang} />
                     <ChipTindakLanjut tindakLanjut={item.tindakLanjut} />
                   </div>
                 </td>
@@ -90,6 +103,57 @@ export function TabelRiwayatPiket({ data, sekarang, durasiMenit, onDetail }: Pro
       </table>
     </div>
   )
+}
+
+type PropsKartu = { item: ItemKeterlambatan; sekarang: Date; onDetail: (item: ItemKeterlambatan) => void }
+
+function KartuRiwayatHP({ item, sekarang, onDetail }: PropsKartu) {
+  const sedang = statusDiLayar(item, sekarang) === 'SEDANG'
+  return (
+    <li className="space-y-3 py-4">
+      <div className="flex items-center gap-3">
+        <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-semibold">{inisial(item.nama)}</span>
+        <div className="min-w-0 flex-1">
+          <p className="flex items-center gap-2 font-semibold">
+            <span className="truncate">{item.nama}</span>
+            <ChipKelas kelas={item.kelas} />
+          </p>
+          <p className="text-xs text-muted-foreground">NIS: {item.nis}</p>
+        </div>
+      </div>
+
+      <dl className="grid grid-cols-[auto_1fr] items-center gap-x-3 gap-y-2 text-sm">
+        <dt className="text-xs text-muted-foreground">Tiba</dt>
+        <dd>
+          {formatTanggalPendek(`${item.tanggal}T00:00:00+07:00`)} • {item.jamDatang} WIB
+        </dd>
+        <dt className="text-xs text-muted-foreground">Akumulasi</dt>
+        <dd>
+          <ChipTelat jumlah={item.akumulasiBulanIni} tindakLanjut={item.tindakLanjut} />
+        </dd>
+        <dt className="text-xs text-muted-foreground">Pembinaan</dt>
+        <dd>
+          {sedang ? <ProgresBerjalan item={item} sekarang={sekarang} /> : <ChipTuntas item={item} />}
+        </dd>
+        <dt className="text-xs text-muted-foreground">Status</dt>
+        <dd className="flex flex-wrap gap-1">
+          <BadgeStatusPembinaan sedang={sedang} />
+          <ChipTindakLanjut tindakLanjut={item.tindakLanjut} />
+        </dd>
+      </dl>
+
+      <button type="button" onClick={() => onDetail(item)} className="w-full rounded-lg border bg-card px-3 py-2 text-sm font-medium hover:bg-muted">
+        Detail
+      </button>
+    </li>
+  )
+}
+
+function BadgeStatusPembinaan({ sedang }: { sedang: boolean }) {
+  if (sedang) {
+    return <span className="rounded bg-badge-peringatan px-2 py-0.5 text-xs font-medium text-badge-peringatan-foreground">• Sedang Pembinaan</span>
+  }
+  return <span className="rounded bg-badge-aktif px-2 py-0.5 text-xs font-medium text-badge-aktif-foreground">Pembinaan Selesai</span>
 }
 
 function ProgresBerjalan({ item, sekarang }: { item: ItemKeterlambatan; sekarang: Date }) {

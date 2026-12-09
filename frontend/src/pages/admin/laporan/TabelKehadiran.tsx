@@ -51,8 +51,9 @@ export function TabelKehadiran(props: Props) {
       onGantiHalaman={props.onGantiHalaman}
       onCobaLagi={props.onCobaLagi}
     >
+      {/* Isi sel tidak dipatah ke baris baru (mis. "Kelas 7–A"); di HP tabel cukup digeser ke samping. */}
       {hasil?.data.map((r, i) => (
-        <tr key={r.idKelas} className={kelasBaris(i)}>
+        <tr key={r.idKelas} className={cn(kelasBaris(i), 'whitespace-nowrap')}>
           <td className="px-4 py-3.5 text-muted-foreground">{String(nomorAwal + i + 1).padStart(2, '0')}</td>
           <td className="px-4 py-3.5 font-semibold">{namaRombel(r)}</td>
           <td className="px-4 py-3.5 text-muted-foreground">{r.jumlahSiswa} Siswa</td>

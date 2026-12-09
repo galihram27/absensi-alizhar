@@ -58,7 +58,8 @@ export default function DashboardAdmin() {
         </div>
       )}
 
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_20rem]">
+      {/* grid-cols-1 (= minmax(0,1fr)) agar kolom tidak melebar mengikuti teks panjang di layar HP. */}
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="space-y-6">
           <KartuKehadiran daftar={data?.kehadiranPerJenjang ?? null} />
           <KartuAktivitas daftar={data?.aktivitasTerbaru ?? null} />

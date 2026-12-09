@@ -20,7 +20,43 @@ type Props = {
   terkunci: boolean
 }
 
-export function TabelPresensi({ murid, status, onUbahStatus, terkunci }: Props) {
+/**
+ * Layar lebar: tabel. HP: daftar kartu per siswa, karena tabel yang digeser ke samping menyembunyikan
+ * kolom Opsi Presensi dan terlihat seperti hanya punya 3 kolom.
+ */
+export function TabelPresensi(props: Props) {
+  return (
+    <>
+      <div className="hidden md:block">
+        <TabelLayarLebar {...props} />
+      </div>
+      <DaftarKartuHP {...props} />
+    </>
+  )
+}
+
+function DaftarKartuHP({ murid, status, onUbahStatus, terkunci }: Props) {
+  return (
+    <ul className="md:hidden">
+      {murid.map((m, i) => {
+        const statusSiswa = status.get(m.idMurid) ?? null
+        return (
+          <li key={m.idMurid} className={cn('space-y-3 border-b px-4 py-3 last:border-0', statusSiswa && LATAR_BARIS[statusSiswa])}>
+            <div className="flex items-center gap-3">
+              <span className="w-6 shrink-0 font-mono text-xs text-muted-foreground">{String(i + 1).padStart(2, '0')}</span>
+              <div className="min-w-0 flex-1">
+                <SelNama murid={m} tampilkanNis />
+              </div>
+            </div>
+            <PilihanStatus nilai={statusSiswa} onPilih={(s) => onUbahStatus(m.idMurid, s)} namaSiswa={m.nama} nonaktif={terkunci} />
+          </li>
+        )
+      })}
+    </ul>
+  )
+}
+
+function TabelLayarLebar({ murid, status, onUbahStatus, terkunci }: Props) {
   return (
     <div className="overflow-x-auto">
       <table className="w-full min-w-[46rem] text-sm">
@@ -59,7 +95,8 @@ export function TabelPresensi({ murid, status, onUbahStatus, terkunci }: Props) 
   )
 }
 
-function SelNama({ murid }: { murid: MuridPresensi }) {
+/** tampilkanNis: di HP tidak ada kolom NIS, jadi NIS ditulis di bawah nama. */
+function SelNama({ murid, tampilkanNis = false }: { murid: MuridPresensi; tampilkanNis?: boolean }) {
   const jenisKelamin = murid.jenisKelamin ? LABEL_JENIS_KELAMIN[murid.jenisKelamin] : null
   return (
     <div className="flex items-center gap-3">
@@ -68,6 +105,7 @@ function SelNama({ murid }: { murid: MuridPresensi }) {
       </span>
       <div className="min-w-0">
         <p className="truncate font-medium">{murid.nama}</p>
+        {tampilkanNis && <p className="font-mono text-xs text-muted-foreground">NIS {murid.nis}</p>}
         <p className="text-xs text-muted-foreground">
           {jenisKelamin}
           {murid.izinDisetujui && (

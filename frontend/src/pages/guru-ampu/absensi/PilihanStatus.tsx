@@ -15,10 +15,10 @@ type Props = {
   nonaktif: boolean
 }
 
-/** Empat tombol Hadir / Izin / Sakit / Alfa untuk satu siswa (radiogroup). */
+/** Empat tombol Hadir / Izin / Sakit / Alfa untuk satu siswa (radiogroup). Di HP keempatnya dibagi rata selebar kartu. */
 export function PilihanStatus({ nilai, onPilih, namaSiswa, nonaktif }: Props) {
   return (
-    <div role="radiogroup" aria-label={`Status presensi ${namaSiswa}`} className="flex gap-2">
+    <div role="radiogroup" aria-label={`Status presensi ${namaSiswa}`} className="grid grid-cols-4 gap-1.5 md:flex md:gap-2">
       {PILIHAN.map((p) => {
         const terpilih = nilai === p.status
         return (
@@ -30,7 +30,7 @@ export function PilihanStatus({ nilai, onPilih, namaSiswa, nonaktif }: Props) {
             disabled={nonaktif}
             onClick={() => onPilih(p.status)}
             className={cn(
-              'h-9 w-20 rounded-md border bg-card text-sm font-medium transition-colors disabled:cursor-not-allowed',
+              'h-9 w-full rounded-md md:w-20 border bg-card text-sm font-medium transition-colors disabled:cursor-not-allowed',
               terpilih ? p.kelasTerpilih : 'hover:bg-muted disabled:opacity-60',
             )}
           >

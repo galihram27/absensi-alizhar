@@ -45,7 +45,7 @@ export default function DashboardPiket() {
 
       <KpiPiket terlambatHariIni={antrean?.daftar.length ?? null} sedangPembinaan={sedangPembinaan} batasMasuk={batasMasuk} durasiMenit={durasiMenit} />
 
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
         <KartuKeterlambatanTerbaru daftar={antrean?.daftar ?? null} sekarang={sekarang} batasMasuk={batasMasuk} />
         <KartuPembinaanPerpus
           daftar={antrean?.daftar ?? null}
