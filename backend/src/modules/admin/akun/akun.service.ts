@@ -1,5 +1,6 @@
 import type { Role } from "@prisma/client";
 import { AppError } from "../../../lib/AppError.js";
+import { pastikanBukanAkunPenguji } from "../../../lib/akunPenguji.js";
 import { samarkanNik } from "../../../lib/nik.js";
 import { keSkipTake } from "../../../lib/paginasi.js";
 import { buatPasswordSementara, hashPassword } from "../../../lib/password.js";
@@ -65,6 +66,10 @@ async function ambilAtau404(id: number) {
   const akun = await repo.cariById(id);
   if (!akun) throw new AppError(404, "Akun tidak ditemukan.");
   return akun;
+}
+
+function pastikanBukanPenguji(akun: BarisAkun) {
+  pastikanBukanAkunPenguji({ username: akun.username, nik: akun.orangTua?.nik });
 }
 
 async function pastikanUsernameBelumDipakai(username: string, kecualiId?: number) {
@@ -161,11 +166,13 @@ export async function ubah(id: number, input: UbahAkunBody, idAdmin: number) {
 
   if (input.username !== undefined && input.username !== akun.username) {
     if (akun.role === "ORANG_TUA") throw new AppError(422, "Akun orang tua login memakai NIK dan tidak memiliki username.");
+    pastikanBukanPenguji(akun);
     await pastikanUsernameBelumDipakai(input.username, id);
     perubahan.push(`username menjadi ${input.username}`);
   }
 
   if (input.status !== undefined && input.status !== akun.status) {
+    pastikanBukanPenguji(akun);
     if (input.status === "NONAKTIF") await pastikanBolehDinonaktifkanAtauDihapus(akun, idAdmin, "menonaktifkan");
     perubahan.push(input.status === "NONAKTIF" ? "dinonaktifkan" : "diaktifkan");
   }
@@ -185,6 +192,7 @@ export async function ubah(id: number, input: UbahAkunBody, idAdmin: number) {
 
 export async function resetPassword(id: number, idAdmin: number) {
   const akun = await ambilAtau404(id);
+  pastikanBukanPenguji(akun);
   const passwordSementara = buatPasswordSementara();
   await repo.setelPasswordSementara(id, await hashPassword(passwordSementara));
   await catatAktivitas({
@@ -199,6 +207,7 @@ export async function resetPassword(id: number, idAdmin: number) {
 
 export async function hapus(id: number, idAdmin: number) {
   const akun = await ambilAtau404(id);
+  pastikanBukanPenguji(akun);
   await pastikanBolehDinonaktifkanAtauDihapus(akun, idAdmin, "menghapus");
   await repo.hapus(id);
   await catatAktivitas({

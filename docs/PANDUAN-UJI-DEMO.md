@@ -14,6 +14,7 @@ Server demo berjalan dengan `MODE_DEMO=true` (sudah diatur di `render.yaml`). Be
 | Absensi tanggal yang sudah lewat terkunci (hanya dilihat) | Bisa dibuka & diubah; tanggal mendatang tetap belum bisa |
 | Sabtu & Minggu tidak ada jadwal | Sabtu & Minggu memakai jadwal hari **Jumat** |
 | Pengguna bisa ganti password | Ganti password dimatikan (akun dipakai bersama) |
+| Admin bisa mengubah semua akun | Tiga akun penguji tidak bisa di-reset password, dinonaktifkan, diganti username/NIK, atau dihapus |
 
 Semua halaman menampilkan pita kuning **"Mode Demo"**. Di laptop (tanpa `MODE_DEMO`) aturan asli tetap berlaku.
 
@@ -21,12 +22,18 @@ Semua halaman menampilkan pita kuning **"Mode Demo"**. Di laptop (tanpa `MODE_DE
 
 | Peran | Login | Password |
 |---|---|---|
+| Admin | `demo.admin` | isi `SEED_PASSWORD_DEMO` |
 | Guru (mengajar 4 sesi setiap hari, wali kelas, guru piket Senin–Jumat) | `demo.piket` | isi `SEED_PASSWORD_DEMO` |
 | Orang tua (2 anak di kelas perwalian `demo.piket`) | `3171000000000999` | isi `SEED_PASSWORD_DEMO` |
 
 Akun dipakai bersama, jadi penguji saling melihat dan mengubah data. Contoh: murid yang sudah dicatat
 terlambat oleh penguji lain akan ditolak ("sudah tercatat terlambat hari ini"); pengajuan izin yang sudah
 disetujui penguji lain tidak bisa diverifikasi lagi. Sampaikan ini di petunjuk kuesioner.
+
+Ketiga akun penguji dilindungi agar penguji tidak saling mengunci: menu Kelola Akun dan Data Orang Tua
+menolak reset password, nonaktifkan, ganti username/NIK, dan hapus untuk akun-akun ini ("Akun penguji
+tidak bisa diubah di server demo."). Fitur tersebut tetap bisa dicoba pada akun lain, misalnya akun guru
+lain, orang tua contoh, atau akun baru yang dibuat penguji sendiri.
 
 Alur yang bisa dicoba berpasangan: orang tua mengajukan izin → guru `demo.piket` (wali kelas) memverifikasi →
 orang tua melihat notifikasi; guru piket mencatat murid terlambat → orang tua melihat log gerbang.
@@ -49,7 +56,8 @@ SEED_PASSWORD_DEMO=password-yang-dibagikan-ke-penguji
 - `DATABASE_URL`: connection string Neon (Neon → Dashboard → Connect).
 - `SEED_PASSWORD_AKUN`: password `admin`, `guru.budi`, dan akun biasa lainnya. Wajib diisi karena password
   bawaan tertulis di repo. Jangan dibagikan ke penguji.
-- `SEED_PASSWORD_DEMO`: password kedua akun penguji di atas.
+- `SEED_PASSWORD_DEMO`: password ketiga akun penguji di atas (`demo.admin`, `demo.piket`, orang tua `3171000000000999`).
+  Hanya password ini yang dibagikan ke penguji.
 
 ### Setiap sebelum sesi uji (Command Prompt)
 

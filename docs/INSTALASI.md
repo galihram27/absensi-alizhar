@@ -55,6 +55,7 @@ Buka <http://localhost:5173>. Vite meneruskan `/api` ke backend.
 | Guru (Matematika, wali kelas 7A, piket Sen/Rab/Jum) | `guru.budi` | `Guru123!` |
 | Orang tua (2 anak) | `3171000000000001` | `OrangTua123!` |
 | Guru nonaktif (uji login ditolak) | `guru.nonaktif` | `Guru123!` |
+| Penguji mode demo (admin) | `demo.admin` | `Demo123!` |
 | Penguji mode demo (guru) | `demo.piket` | `Demo123!` |
 | Penguji mode demo (orang tua) | `3171000000000999` | `Demo123!` |
 

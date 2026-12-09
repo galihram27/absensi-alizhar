@@ -33,6 +33,7 @@ import {
   type StatusPelajaran,
 } from "@prisma/client";
 import bcrypt from "bcrypt";
+import { NIK_ORANG_TUA_DEMO, USERNAME_ADMIN_DEMO, USERNAME_GURU_DEMO } from "../src/lib/akunPenguji.js";
 import { DURASI_PEMBINAAN_MENIT, rentangJam } from "../src/lib/jamPelajaran.js";
 import {
   hariDariTanggal,
@@ -63,8 +64,6 @@ const PASSWORD = {
   orangTua: PASSWORD_AKUN || "OrangTua123!",
   demo: process.env.SEED_PASSWORD_DEMO || "Demo123!",
 };
-const USERNAME_GURU_DEMO = "demo.piket";
-const NIK_ORANG_TUA_DEMO = "3171000000000999";
 
 const data = JSON.parse(
   readFileSync(new URL("./data-sinkronisasi.json", import.meta.url), "utf8"),
@@ -138,6 +137,10 @@ async function main() {
       terakhirLogin: keWaktuJakarta(hariIni, "07:15"),
       admin: { create: { nama: "Admin" } },
     },
+  });
+  // Admin untuk penguji (password SEED_PASSWORD_DEMO); akun "admin" di atas tetap untuk tim pengembang.
+  await prisma.akun.create({
+    data: { username: USERNAME_ADMIN_DEMO, passwordHash: hashDemo, role: "ADMIN", admin: { create: { nama: "Admin Penguji" } } },
   });
 
   // ── Mapel & ruang ──

@@ -126,3 +126,49 @@ describe("Fase 15 — mode demo menyala", () => {
     expect(ganti.status).toBe(403);
   });
 });
+
+describe("Akun penguji terlindungi di server demo", () => {
+  let cookieAdminDemo: string;
+  let idOrtuDemo: number;
+
+  beforeAll(async () => {
+    const adminDemo = await prisma.akun.findFirstOrThrow({ where: { username: "demo.admin" } });
+    cookieAdminDemo = `token=${buatToken({ sub: adminDemo.id, role: "ADMIN" }, false)}`;
+    const ortu = await prisma.orangTua.findFirstOrThrow({ where: { nik: "3171000000000999" } });
+    idOrtuDemo = ortu.id;
+  });
+
+  it("demo.admin bisa login dengan password demo", async () => {
+    const res = await request(app).post("/api/auth/login").send({ identifier: "demo.admin", password: "Demo123!" });
+    expect(res.status).toBe(200);
+  });
+
+  it("reset password, nonaktifkan, ganti username, dan hapus akun penguji ditolak", async () => {
+    nyalakanModeDemo();
+    const reset = await request(app).post(`/api/admin/akun/${idAkunGuruDemo}/reset-password`).set("Cookie", cookieAdminDemo);
+    expect(reset.status).toBe(403);
+    expect(reset.body.message).toBe("Akun penguji tidak bisa diubah di server demo.");
+
+    const nonaktif = await request(app).patch(`/api/admin/akun/${idAkunOrtuDemo}`).set("Cookie", cookieAdminDemo).send({ status: "NONAKTIF" });
+    expect(nonaktif.status).toBe(403);
+
+    const ganti = await request(app).patch(`/api/admin/akun/${idAkunGuruDemo}`).set("Cookie", cookieAdminDemo).send({ username: "demo.lain" });
+    expect(ganti.status).toBe(403);
+
+    const hapus = await request(app).delete(`/api/admin/akun/${idAkunGuruDemo}`).set("Cookie", cookieAdminDemo);
+    expect(hapus.status).toBe(403);
+
+    const akunTetap = await prisma.akun.findUniqueOrThrow({ where: { id: idAkunGuruDemo } });
+    expect(akunTetap).toMatchObject({ username: "demo.piket", status: "AKTIF", harusGantiPassword: false });
+    expect((await prisma.akun.findUniqueOrThrow({ where: { id: idAkunOrtuDemo } })).status).toBe("AKTIF");
+  });
+
+  it("NIK orang tua penguji tidak bisa diganti dan datanya tidak bisa dihapus", async () => {
+    nyalakanModeDemo();
+    const ubahNik = await request(app).patch(`/api/admin/orang-tua/${idOrtuDemo}`).set("Cookie", cookieAdminDemo).send({ nik: "3171000000000998" });
+    expect(ubahNik.status).toBe(403);
+    const hapus = await request(app).delete(`/api/admin/orang-tua/${idOrtuDemo}`).set("Cookie", cookieAdminDemo);
+    expect(hapus.status).toBe(403);
+    expect((await prisma.orangTua.findUniqueOrThrow({ where: { id: idOrtuDemo } })).nik).toBe("3171000000000999");
+  });
+});

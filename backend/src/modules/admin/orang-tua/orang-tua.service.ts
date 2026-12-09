@@ -1,4 +1,5 @@
 import { AppError } from "../../../lib/AppError.js";
+import { pastikanBukanAkunPenguji } from "../../../lib/akunPenguji.js";
 import { samarkanNik } from "../../../lib/nik.js";
 import { keSkipTake } from "../../../lib/paginasi.js";
 import { buatPasswordSementara, hashPassword } from "../../../lib/password.js";
@@ -110,6 +111,9 @@ export async function buat(input: BuatOrangTuaBody, idAdmin: number) {
 
 export async function ubah(id: number, input: UbahOrangTuaBody, idAdmin: number) {
   const ortu = await ambilAtau404(id);
+  // NIK adalah username login orang tua, jadi NIK akun penguji tidak boleh diganti di server demo.
+  const nikBerubah = input.nik !== undefined && input.nik !== ortu.nik;
+  if (nikBerubah) pastikanBukanAkunPenguji({ nik: ortu.nik });
   if (input.nik) await pastikanNikBelumDipakai(input.nik, id);
   await pastikanEmailBelumDipakai(input.email, id);
 
@@ -146,6 +150,7 @@ export async function lepasMurid(id: number, idMurid: number, idAdmin: number) {
 
 export async function hapus(id: number, idAdmin: number) {
   const ortu = await ambilAtau404(id);
+  pastikanBukanAkunPenguji({ nik: ortu.nik });
   // Akun ikut dihapus: orang tua login memakai NIK, jadi tanpa data orang tua akunnya tidak bisa dipakai lagi.
   await repo.hapus(id, ortu.akun?.id ?? null);
   await catatAktivitas({ idAkun: idAdmin, jenis: "KELOLA_ORANG_TUA", deskripsi: `Penghapusan data orang tua ${ortu.nama}`, entitas: "orang_tua", idEntitas: id });
