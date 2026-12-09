@@ -3,7 +3,7 @@
 Sistem Monitoring Orang Tua & Absensi Real-Time — SMP Islam Al-Izhar Pondok Labu.
 Cakupan: **aplikasi lengkap** — Login, Panel Admin, Portal Guru Ampu, Portal Guru Piket, Portal Orang Tua (desktop & mobile), Pengajuan Izin, Notifikasi, sampai rilis (Fase 1–16).
 
-`PLAN.md` adalah spesifikasi lengkap (endpoint, aturan bisnis, kriteria penerimaan per fase). **Baca bagian fase yang sedang dikerjakan di `PLAN.md` sebelum menulis kode.** File ini hanya merangkum aturan yang berlaku di semua fase.
+`PLAN.md` adalah spesifikasi lengkap (endpoint, aturan bisnis, kriteria penerimaan per fase) — **hanya ada di laptop** (di-`.gitignore`, tidak di GitHub); jangan di-commit. **Baca bagian fase yang sedang dikerjakan di `PLAN.md` sebelum menulis kode.** File ini hanya merangkum aturan yang berlaku di semua fase.
 
 ## Status & sumber kebenaran
 
@@ -36,6 +36,7 @@ npm run test:db                  # test yang butuh DB berisi seed (tests/db/)
 npm run seed
 npm run db:reset                 # prisma migrate reset --force (+ seed) — dijalankan USER; Prisma menolak bila dipanggil Claude Code
 npm run db:data-sinkronisasi     # buat ulang prisma/data-sinkronisasi.json (dummy)
+npm run seed:produksi            # produksi: tahun ajaran aktif + admin pertama (tidak menghapus data)
 npx tsc --noEmit
 
 # frontend (port 5173, proxy /api -> :4000)

@@ -2,3 +2,11 @@ node_modules/
 .env
 *.local
 .DS_Store
+
+# Spesifikasi kerja (hanya di laptop, tidak dipublikasikan)
+PLAN.md
+
+# Produksi: rahasia, data sekolah asli, dan hasil backup tidak boleh masuk git
+.env.produksi
+data-sekolah/
+backup/

@@ -87,6 +87,6 @@ Setiap `git push` ke `main`:
 | Hal | Dampak |
 |---|---|
 | Render free "tidur" setelah ±15 menit tanpa akses | Akses pertama lambat (±30–60 detik) atau gagal sekali; muat ulang halaman. Bisa "dibangunkan" dulu lewat `/api/health`. |
-| Disk Render free tidak permanen | File di `backend/uploads/` hilang setiap redeploy/restart. Berpengaruh pada **lampiran izin** — untuk demo diterima apa adanya; untuk rilis sekolah diputuskan di Fase 16 (disk berbayar/penyimpanan lain). |
+| Disk Render free tidak permanen | File di `backend/uploads/` hilang setiap redeploy/restart. Berpengaruh pada **lampiran izin** — untuk demo diterima apa adanya; versi sekolah memakai instalasi Docker dengan volume permanen + backup harian ([INSTALASI.md](INSTALASI.md)). |
 | Neon free: kuota komputasi & 0,5 GB | Lebih dari cukup untuk data dummy satu sekolah. |
 | `TRUST_PROXY=2` | Perkiraan jumlah proxy (Vercel + Render) agar rate limit login membaca IP asli. Bila meleset, dampaknya kecil karena kunci rate limit juga memakai username/NIK. |

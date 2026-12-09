@@ -1,0 +1,81 @@
+# Rilis produksi (server sekolah / VPS). Panduan: docs/INSTALASI.md bagian "Produksi".
+# Jalankan dari akar proyek:
+#   docker compose -f docker-compose.prod.yml --env-file .env.produksi up -d --build
+#
+# Susunan:  browser ─► web (nginx: frontend + /api) ─► backend (Express) ─► db (PostgreSQL 15)
+#           backup: pg_dump + arsip lampiran setiap hari ke folder ./backup
+services:
+  db:
+    image: postgres:15-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?isi POSTGRES_PASSWORD di .env.produksi}
+      POSTGRES_DB: ${POSTGRES_DB}
+      TZ: Asia/Jakarta
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    # Tidak ada "ports": database hanya bisa diakses dari container lain, tidak dari luar server.
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}?schema=public
+      JWT_SECRET: ${JWT_SECRET:?isi JWT_SECRET di .env.produksi}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-8h}
+      FRONTEND_URL: ${ALAMAT_APLIKASI:?isi ALAMAT_APLIKASI di .env.produksi}
+      PORT: "4000"
+      TRUST_PROXY: ${TRUST_PROXY:-1}
+      KONTAK_POS_PIKET: ${KONTAK_POS_PIKET:-}
+      FILE_DATA_SINKRONISASI: /app/data-sekolah/data-sinkronisasi.json
+      # Hanya dipakai sekali oleh "npm run seed:produksi" (lihat docs/INSTALASI.md).
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      ADMIN_NAMA: ${ADMIN_NAMA:-}
+      TAHUN_AJARAN: ${TAHUN_AJARAN:-}
+      SEMESTER: ${SEMESTER:-}
+      TANGGAL_MULAI_SEMESTER: ${TANGGAL_MULAI_SEMESTER:-}
+      TANGGAL_SELESAI_SEMESTER: ${TANGGAL_SELESAI_SEMESTER:-}
+    volumes:
+      - lampiran:/app/uploads
+      - ./data-sekolah:/app/data-sekolah:ro
+
+  web:
+    build: ./frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "${PORT_WEB:-80}:80"
+
+  backup:
+    image: postgres:15-alpine
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_DB: ${POSTGRES_DB}
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      BACKUP_JAM: ${BACKUP_JAM:-1}
+      BACKUP_SIMPAN_HARI: ${BACKUP_SIMPAN_HARI:-14}
+      TZ: Asia/Jakarta
+    volumes:
+      - lampiran:/data/uploads:ro
+      - ./backup:/backup
+      - ./deploy/backup.sh:/backup.sh:ro
+    entrypoint: ["sh", "/backup.sh"]
+
+volumes:
+  db-data:
+  lampiran:

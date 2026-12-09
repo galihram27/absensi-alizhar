@@ -12,6 +12,9 @@ export const env = {
   // Kontak pos piket di kartu "Regulasi & Bantuan Piket" halaman Pengajuan Izin (opsional).
   // TODO(desain): kontak resmi sekolah belum dikonfirmasi (PLAN.md Pertanyaan Terbuka #23).
   KONTAK_POS_PIKET: process.env.KONTAK_POS_PIKET ?? "",
+  // File JSON data sekolah untuk Sinkronisasi. Kosong = file dummy prisma/data-sinkronisasi.json (hanya
+  // di luar produksi; di produksi wajib diisi agar data contoh tidak pernah masuk ke server sekolah).
+  FILE_DATA_SINKRONISASI: process.env.FILE_DATA_SINKRONISASI ?? "",
 };
 
 export const adalahProduksi = env.NODE_ENV === "production";

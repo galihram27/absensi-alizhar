@@ -1,22 +1,42 @@
 import { readFile } from "node:fs/promises";
 import { AppError } from "../../../lib/AppError.js";
+import { adalahProduksi, env } from "../../../lib/env.js";
 import { catatAktivitas } from "../../umum/log-aktivitas.repository.js";
 import * as repo from "./sinkronisasi.repository.js";
 import type { RencanaMurid } from "./sinkronisasi.repository.js";
 import { dataSumberSchema, type DataSumber, type MuridSumber } from "./sinkronisasi.schema.js";
 
 const SUMBER = "mock";
-const LOKASI_DATA_SUMBER = new URL("../../../../prisma/data-sinkronisasi.json", import.meta.url);
+const LOKASI_DATA_DUMMY = new URL("../../../../prisma/data-sinkronisasi.json", import.meta.url);
 // Log BERJALAN yang lebih tua dari ini dianggap macet (mis. server mati di tengah proses).
 const BATAS_SINKRON_BERJALAN_MS = 5 * 60 * 1000;
 
+/** File data sekolah dari FILE_DATA_SINKRONISASI; file dummy hanya boleh dipakai di luar produksi. */
+function lokasiDataSumber(): string | URL {
+  if (env.FILE_DATA_SINKRONISASI) return env.FILE_DATA_SINKRONISASI;
+  if (adalahProduksi) {
+    throw new AppError(503, "Sumber data sekolah belum diatur di server (FILE_DATA_SINKRONISASI). Hubungi pengelola server.");
+  }
+  return LOKASI_DATA_DUMMY;
+}
+
 /**
  * Ambil data mentah dari "website sekolah".
- * Untuk tahap ini dibaca dari file dummy. Saat API website sekolah sudah jelas, cukup ganti fungsi ini.
+ * Untuk tahap ini dibaca dari file JSON. Saat API website sekolah sudah jelas, cukup ganti fungsi ini.
  */
 export async function ambilDataSumber(): Promise<unknown> {
-  const isi = await readFile(LOKASI_DATA_SUMBER, "utf8");
-  return JSON.parse(isi);
+  const lokasi = lokasiDataSumber();
+  let isi: string;
+  try {
+    isi = await readFile(lokasi, "utf8");
+  } catch {
+    throw new AppError(503, "File data sekolah tidak ditemukan di server. Hubungi pengelola server.");
+  }
+  try {
+    return JSON.parse(isi);
+  } catch {
+    throw new AppError(422, "File data sekolah bukan JSON yang valid.");
+  }
 }
 
 /** Pastikan bentuk & isi data sumber benar. Melempar AppError 422 dengan pesan yang bisa dibaca admin. */
