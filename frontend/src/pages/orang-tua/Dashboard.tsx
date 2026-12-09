@@ -64,7 +64,7 @@ export default function DashboardOrangTua() {
       <RingkasanMobile data={data} />
       <KpiDashboard data={data} />
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <KartuPresensiHariIni hari={data?.hariIni ?? null} kelas={anak.kelas} />
         <div className="space-y-6">
           <AksesCepat />

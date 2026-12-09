@@ -121,7 +121,7 @@ export default function RiwayatPresensi() {
 
       <KpiRiwayat ringkasan={data?.ringkasan ?? null} />
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_24rem]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_24rem]">
         <DaftarRiwayat
           bulan={bulan}
           hari={hariTersaring}

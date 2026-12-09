@@ -18,7 +18,8 @@ function isianKosong(): IsianIzin {
   return { jenis: 'SAKIT', tanggalMulai: hariIni, tanggalSelesai: hariIni, alasan: '', lampiran: null }
 }
 
-const KELAS_INPUT = 'h-11 rounded-xl bg-muted/60 px-4'
+// min-w-0: input tanggal punya lebar minimum bawaan browser yang bisa mendorong form keluar layar 390px.
+const KELAS_INPUT = 'h-11 min-w-0 rounded-xl bg-muted/60 px-3 md:px-4'
 
 type Props = { anak: Anak; regulasi: Regulasi; onTerkirim: () => void }
 
@@ -79,7 +80,7 @@ export function FormPengajuan({ anak, regulasi, onTerkirim }: Props) {
 
       <div>
         <div className="grid grid-cols-2 gap-3 md:gap-4">
-          <div className="space-y-1.5">
+          <div className="min-w-0 space-y-1.5">
             <label htmlFor="tanggal-mulai" className="text-sm font-semibold">Tanggal Mulai</label>
             <Input
               id="tanggal-mulai"
@@ -91,7 +92,7 @@ export function FormPengajuan({ anak, regulasi, onTerkirim }: Props) {
               required
             />
           </div>
-          <div className="space-y-1.5">
+          <div className="min-w-0 space-y-1.5">
             <label htmlFor="tanggal-selesai" className="text-sm font-semibold">Tanggal Selesai</label>
             <Input
               id="tanggal-selesai"

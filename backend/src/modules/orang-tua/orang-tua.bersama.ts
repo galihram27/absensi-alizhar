@@ -1,4 +1,4 @@
-import { DURASI_PEMBINAAN_MENIT, HARI_SEKOLAH } from "../../lib/jamPelajaran.js";
+import { DURASI_PEMBINAAN_MENIT, HARI_SEKOLAH, hariJadwal } from "../../lib/jamPelajaran.js";
 import type { ambilAnakMilikOrangTua } from "../../lib/kepemilikan.js";
 import {
   duaJalurSinkron,
@@ -68,7 +68,7 @@ function gabungSesi(jadwal: JadwalSesi[], record: RecordPresensi[]): JadwalSesi[
 
 /** Presensi satu hari: per jam pelajaran + log gerbang (dipakai Dashboard, Kehadiran, dan rincian Riwayat). */
 export async function presensiHarian(anak: Anak, tanggal: string, sekarang: Date) {
-  const hari = hariDariTanggal(tanggal);
+  const hari = hariJadwal(hariDariTanggal(tanggal));
   const hariSekolah = hari !== null && (HARI_SEKOLAH as readonly string[]).includes(hari);
   const tanggalDb = keTanggalDb(tanggal);
 

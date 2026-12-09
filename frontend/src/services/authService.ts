@@ -11,6 +11,8 @@ export type Profil = {
   isGuruPiket: boolean
   isGuruPiketHariIni: boolean
   isWaliKelas: boolean
+  /** Server uji coba: aturan jam sekolah dilonggarkan, ditandai banner. */
+  modeDemo: boolean
   guru?: { nip: string | null; mapel: string[]; kelasWali: string[] }
   anak?: { id: number; nama: string; kelas: string; aktif: boolean }[]
 }

@@ -54,24 +54,24 @@ Cookie login (`httpOnly`, `sameSite: lax`) dan CORS bekerja tanpa perubahan kode
 3. **Deploy**. Catat alamatnya (mis. `https://absensi-alizhar.vercel.app`).
 4. Bila alamatnya berbeda dari yang diisi di Render: Render → service → **Environment** → ubah `FRONTEND_URL` → simpan (otomatis redeploy).
 
-## 4. Isi data dummy (seed) — sekali saja, dari laptop
+## 4. Isi data dummy (seed) — dari laptop
 
-Jalankan di PowerShell dari folder `backend/`:
+Buat file `backend\.env.demo` (berisi `DATABASE_URL` Neon dan password seed; isi lengkapnya di
+`PANDUAN-UJI-DEMO.md`), lalu jalankan di Command Prompt:
 
-```powershell
-$env:DATABASE_URL = "postgresql://USER:PASSWORD@ep-xxxx.ap-southeast-1.aws.neon.tech/neondb?sslmode=require"
-npx prisma migrate deploy   # aman diulang; memastikan tabel sudah ada
-npx tsx prisma/seed.ts      # isi data sintetis + akun demo
-Remove-Item Env:DATABASE_URL  # kembalikan ke database lokal
+```
+cd /d D:\Projects\absensi-alizhar\backend
+npm run seed:demo
 ```
 
-Lalu buka alamat Vercel dan login dengan akun demo.
+Tabel sudah dibuat Render saat deploy (`prisma migrate deploy`). Lalu buka alamat Vercel dan login.
+Seed ulang sebelum setiap sesi uji memakai perintah yang sama.
 
 ## 5. Setelah online — wajib
 
-- **Ganti password akun demo** (`admin`, `guru.budi`, orang tua `3171000000000001`) lewat menu Ganti Password.
-  Password bawaannya tertulis di `CLAUDE.md` yang ada di GitHub, jadi siapa pun yang membaca repo bisa login.
-  Alternatif: jadikan repo GitHub **private**.
+- **Jangan pakai password bawaan.** Password bawaan akun seed tertulis di `CLAUDE.md` di GitHub. Isi
+  `SEED_PASSWORD_AKUN` dan `SEED_PASSWORD_DEMO` di `backend\.env.demo` sebelum `npm run seed:demo`
+  (menu Ganti Password dimatikan saat `MODE_DEMO=true`). Alternatif tambahan: jadikan repo GitHub **private**.
 - Bagikan alamat Vercel hanya ke tim.
 
 ## Pembaruan berikutnya
@@ -80,13 +80,13 @@ Setiap `git push` ke `main`:
 - Vercel otomatis build ulang frontend.
 - Render otomatis build ulang backend dan menjalankan migrasi baru (`prisma migrate deploy`).
 - Data di Neon **tidak** di-reset. Untuk mengulang data dari awal, jalankan langkah 4 lagi
-  setelah mengosongkan database di Neon (Neon → Branches → Reset/buat branch baru).
+  (seed mengosongkan semua tabel sendiri).
 
 ## Batasan paket gratis
 
 | Hal | Dampak |
 |---|---|
 | Render free "tidur" setelah ±15 menit tanpa akses | Akses pertama lambat (±30–60 detik) atau gagal sekali; muat ulang halaman. Bisa "dibangunkan" dulu lewat `/api/health`. |
-| Disk Render free tidak permanen | File di `backend/uploads/` hilang setiap redeploy/restart. Berpengaruh pada **lampiran izin (Fase 14)** — perlu disk berbayar Render atau penyimpanan lain; diputuskan saat Fase 14. |
+| Disk Render free tidak permanen | File di `backend/uploads/` hilang setiap redeploy/restart. Berpengaruh pada **lampiran izin** — untuk demo diterima apa adanya; untuk rilis sekolah diputuskan di Fase 16 (disk berbayar/penyimpanan lain). |
 | Neon free: kuota komputasi & 0,5 GB | Lebih dari cukup untuk data dummy satu sekolah. |
 | `TRUST_PROXY=2` | Perkiraan jumlah proxy (Vercel + Render) agar rate limit login membaca IP asli. Bila meleset, dampaknya kecil karena kunci rate limit juga memakai username/NIK. |

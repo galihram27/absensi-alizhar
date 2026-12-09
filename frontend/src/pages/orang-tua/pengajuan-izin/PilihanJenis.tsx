@@ -29,7 +29,7 @@ export function PilihanJenis({ nilai, onUbah }: { nilai: JenisIzin; onUbah: (jen
               aria-checked={terpilih}
               onClick={() => onUbah(jenis)}
               className={cn(
-                'relative rounded-xl border px-3 py-2.5 text-left transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
+                'relative min-w-0 rounded-xl border px-2.5 py-2.5 text-left md:px-3 transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
                 terpilih ? 'border-2 border-primary bg-badge-aktif/40' : 'bg-muted/50 hover:bg-muted',
               )}
             >

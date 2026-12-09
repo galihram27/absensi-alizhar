@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { NavLink, Outlet } from 'react-router'
 import { Menu, type LucideIcon } from 'lucide-react'
+import { BannerModeDemo } from '@/components/bersama/BannerModeDemo'
 import { LogoAlizhar } from '@/components/bersama/LogoAlizhar'
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet'
 import { cn } from '@/lib/utils'
@@ -93,6 +94,8 @@ export function PortalShell({ labelPortal, badgeSmp, warna = 'standar', menu, me
           )}
           <div className="flex min-w-0 flex-1 items-center justify-between gap-4">{header}</div>
         </header>
+
+        <BannerModeDemo />
 
         <main className={cn('flex-1 p-4 md:p-6 lg:p-8', mobile && 'pb-24 lg:pb-8')}>
           <Outlet />

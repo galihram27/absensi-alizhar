@@ -2,6 +2,7 @@ import type { Role } from "@prisma/client";
 import bcrypt from "bcrypt";
 import { AppError } from "../../lib/AppError.js";
 import { adalahFormatNik } from "../../lib/nik.js";
+import { modeDemoAktif } from "../../lib/jamPelajaran.js";
 import { buatToken } from "../../lib/token.js";
 import { hariDariTanggal, tanggalHariIni } from "../../lib/waktu.js";
 import { catatAktivitas } from "../umum/log-aktivitas.repository.js";
@@ -24,6 +25,8 @@ export type Profil = {
   isGuruPiket: boolean;
   isGuruPiketHariIni: boolean;
   isWaliKelas: boolean;
+  /** Server uji coba: frontend menampilkan banner "Mode Demo". */
+  modeDemo: boolean;
   guru?: { nip: string | null; mapel: string[]; kelasWali: string[] };
   anak?: { id: number; nama: string; kelas: string; aktif: boolean }[];
 };
@@ -77,10 +80,12 @@ export async function ambilProfil(idAkun: number, sekarang: Date = new Date()): 
     username: data.username,
     nama: data.admin?.nama ?? data.guru?.nama ?? data.orangTua?.nama ?? data.username ?? "Pengguna",
     role: data.role,
-    harusGantiPassword: data.harusGantiPassword,
+    // Di server demo ganti password dimatikan, jadi jangan paksa pengguna ke halaman itu.
+    harusGantiPassword: data.harusGantiPassword && !modeDemoAktif(),
     isGuruPiket: hariPiket.length > 0,
-    isGuruPiketHariIni: hariIni !== null && hariPiket.includes(hariIni),
+    isGuruPiketHariIni: modeDemoAktif() ? hariPiket.length > 0 : hariIni !== null && hariPiket.includes(hariIni),
     isWaliKelas: kelasWali.length > 0,
+    modeDemo: modeDemoAktif(),
   };
   if (data.guru) {
     const mapel = [...new Set(data.guru.jadwal.map((j) => j.mapel.namaMapel))].sort((a, b) => a.localeCompare(b, "id"));
@@ -98,6 +103,8 @@ export async function ambilProfil(idAkun: number, sekarang: Date = new Date()): 
 }
 
 export async function gantiPassword(idAkun: number, input: GantiPasswordInput) {
+  // Akun demo dipakai bersama banyak penguji; satu orang mengganti password akan mengunci yang lain.
+  if (modeDemoAktif()) throw new AppError(403, "Ganti password dinonaktifkan pada server demo.");
   const akun = await repo.cariAkunDenganId(idAkun);
   if (!akun) throw new AppError(401, "Sesi tidak valid. Silakan login kembali.");
   const cocok = await bcrypt.compare(input.passwordLama, akun.passwordHash);

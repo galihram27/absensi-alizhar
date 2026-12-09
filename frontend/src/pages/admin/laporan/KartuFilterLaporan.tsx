@@ -54,7 +54,8 @@ export function KartuFilterLaporan({ draf, onUbahDraf, semuaKelas, mengunduh, on
         <p className="text-xs text-muted-foreground">Pilih periode dan kelas untuk pratinjau data</p>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-3">
+      {/* 768px: dua kolom (rentang tanggal selebar dua kolom) agar dua input tanggal tidak keluar kartu. */}
+      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         <div className="space-y-1.5">
           <Label htmlFor={`${id}-tipe`}>Tipe Laporan</Label>
           <Select value={draf.tipe} onValueChange={(v) => ubah({ tipe: v as TipeLaporan })}>
@@ -100,7 +101,7 @@ export function KartuFilterLaporan({ draf, onUbahDraf, semuaKelas, mengunduh, on
           </Select>
         </div>
 
-        <fieldset className="space-y-1.5">
+        <fieldset className="min-w-0 space-y-1.5 md:col-span-2 xl:col-span-1">
           <legend className="mb-1.5 text-sm leading-none font-medium">Rentang Tanggal</legend>
           {/* TODO(desain): mockup memakai satu kolom "01 Nov 2026 – 16 Nov 2026"; di sini dua input tanggal bawaan browser. */}
           <div className="flex h-11 items-center gap-2 rounded-xl bg-muted px-3">

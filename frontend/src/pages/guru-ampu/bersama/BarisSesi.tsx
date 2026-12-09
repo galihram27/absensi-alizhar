@@ -1,6 +1,7 @@
 import { Link } from 'react-router'
 import { ChevronRight, Clock, UserCheck, Users } from 'lucide-react'
 import { formatRentangJam, LABEL_HARI } from '@/lib/format'
+import { useAuth } from '@/lib/AuthContext'
 import { cn } from '@/lib/utils'
 import type { SesiGuru, StatusSesiGuru } from '@/services/guruAmpuService'
 
@@ -12,7 +13,7 @@ const TAMPILAN_STATUS: Record<StatusSesiGuru, { label: string; kelas: string }> 
 
 type Props = {
   sesi: SesiGuru
-  /** Tanggal hari ini (YYYY-MM-DD): tombol "Buka Absensi" hanya untuk sesi hari ini. */
+  /** Tanggal hari ini (YYYY-MM-DD): tombol "Buka Absensi" hanya untuk sesi hari ini (mode demo: juga hari yang sudah lewat). */
   hariIni: string
   /** Dashboard menampilkan kotak "SESI 01"; halaman Jadwal tidak. */
   tampilkanNomorSesi?: boolean
@@ -25,6 +26,9 @@ export function BarisSesi({ sesi, hariIni, tampilkanNomorSesi = false, tampilkan
   const status = TAMPILAN_STATUS[sesi.status]
   const sudahSelesai = sesi.status === 'SELESAI'
   const tautanAbsensi = `/guru/absensi/${sesi.idJadwal}?tanggal=${sesi.tanggal}`
+  const { user } = useAuth()
+  // Server demo membuka absensi tanggal yang sudah lewat (PLAN.md Fase 15 butir 8), jadi tombolnya ikut tampil.
+  const bolehDibuka = sesi.tanggal === hariIni || (user?.modeDemo === true && sesi.tanggal < hariIni)
 
   return (
     <div className="flex flex-wrap items-center gap-4 rounded-xl bg-muted p-4">
@@ -68,7 +72,7 @@ export function BarisSesi({ sesi, hariIni, tampilkanNomorSesi = false, tampilkan
       )}
 
       {/* TODO(desain): sesi hari lain yang belum diabsen tidak punya aksi; aturan buka/kunci absensi di Fase 11. */}
-      {!sudahSelesai && sesi.tanggal === hariIni && (
+      {!sudahSelesai && bolehDibuka && (
         <div className="flex items-center gap-4">
           {sesi.status === 'MENUNGGU' && <span className="text-xs font-medium text-destructive">Belum Diabsen</span>}
           <Link

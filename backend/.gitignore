@@ -1,6 +1,8 @@
 node_modules/
 dist/
 .env
+# Koneksi & password database server demo (Neon) untuk npm run seed:demo
+.env.demo
 coverage/
 
 # Lampiran izin yang diunggah orang tua (data pribadi, jangan di-commit)

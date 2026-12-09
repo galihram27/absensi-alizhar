@@ -7,7 +7,7 @@
 > Sumber: Proposal v1.1 (16 Nov 2026) dan **23 gambar desain di `high-fidelity-mockup/`** (bagian 2).
 > Skema database: `backend/prisma/schema.prisma` adalah sumber kebenaran. Perubahan dari ERD proposal dicatat di bagian 10 (salin ke `REVISI_ERD.md`).
 
-**Status:** Fase 1 selesai (`d6b6af1`). Fase 2 selesai (`51f29e3`). Fase 3 selesai (`195344f`). Fase 4 selesai (`0fa8a88`). Fase 5 selesai (`8201ebc`). Fase 6 selesai (`ab561e9`). Fase 7 selesai (`928a5e3`). Fase 8 selesai (`001c4c9`). Fase 9 selesai (`be3920a`). Fase 10 selesai (`ece3edb`). Fase 11 selesai (`8647bea`). Fase 12 selesai (`130e2ed`). Fase 13 selesai (`8d9a42f`). Fase 14 selesai. Berikutnya: Fase 15.
+**Status:** Fase 1 selesai (`d6b6af1`). Fase 2 selesai (`51f29e3`). Fase 3 selesai (`195344f`). Fase 4 selesai (`0fa8a88`). Fase 5 selesai (`8201ebc`). Fase 6 selesai (`ab561e9`). Fase 7 selesai (`928a5e3`). Fase 8 selesai (`001c4c9`). Fase 9 selesai (`be3920a`). Fase 10 selesai (`ece3edb`). Fase 11 selesai (`8647bea`). Fase 12 selesai (`130e2ed`). Fase 13 selesai (`8d9a42f`). Fase 14 selesai (`e631c9a`). Fase 15 selesai. Berikutnya: Fase 16.
 
 ---
 
@@ -384,13 +384,15 @@ Backend Express + frontend Vite/React/Tailwind/shadcn, `docker-compose.yml` Post
 5. Performa: cek query lambat (indeks), paginasi semua daftar, batasi polling saat tab tidak aktif (`document.visibilityState`).
 6. Keamanan: header keamanan dasar, batas ukuran body, sanitasi nama file, cek ulang semua endpoint memakai `requireRole` + kepemilikan, CORS produksi.
 7. Test otomatis: auth, kelola akun, simpan absensi, keterlambatan/pembinaan, kepemilikan orang tua, pengajuan izin (service + endpoint).
-8. **Mode demo untuk uji coba/kuesioner** (diusulkan user, ditunda — kerjakan setelah dikonfirmasi):
+8. **Mode demo untuk uji coba/kuesioner** (diusulkan user; keputusan (a) & (b) sudah dijawab — dikerjakan di Fase 15):
    - Saklar `MODE_DEMO=true` di `.env` **hanya untuk server uji coba** (bawaan mati; lokal & versi sekolah tetap memakai aturan asli). Pengecekan di satu tempat (`lib/jamPelajaran.ts`), aturan bisnis tidak diubah.
    - Saat aktif: guru piket boleh mencatat keterlambatan di hari & jam apa pun (timer 20 menit tetap berjalan); guru ampu boleh mengisi absensi sesi kapan saja; banner "Mode Demo — aturan jam sekolah dinonaktifkan".
    - Akun demo khusus penguji (mis. `demo.piket` = guru piket + guru ampu, dan satu orang tua demo) agar `guru.budi` tetap untuk menguji aturan asli. Password demo server uji coba diganti (yang di CLAUDE.md publik).
-   - Data uji tetap segar: seed ulang database demo (Neon) sebelum sesi uji atau otomatis tiap malam — sekaligus membersihkan isian penguji sebelumnya.
+   - Data uji tetap segar: seed ulang database demo (Neon) secara manual sebelum setiap sesi uji — sekaligus membersihkan isian penguji sebelumnya.
    - Penguji memakai akun bersama → saling melihat/mengubah data (mis. murid yang sudah dicatat terlambat penguji lain ditolak 409); jelaskan di petunjuk pengujian.
-   - **Perlu keputusan user:** (a) akhir pekan tidak punya jadwal pelajaran — apakah mode demo menampilkan jadwal hari Jumat di Sabtu/Minggu? (b) seed ulang manual sebelum sesi uji atau otomatis tiap malam?
+   - **Keputusan user (a):** ya — demo tetap bisa dipakai Sabtu & Minggu (mode demo menampilkan jadwal hari Jumat pada akhir pekan).
+   - **Keputusan user (b):** seed ulang **manual** sebelum sesi uji (tanpa jadwal otomatis). Sediakan satu perintah yang mudah dijalankan user dari cmd + langkahnya di panduan pengujian.
+   - **Keputusan user (c):** di mode demo, absensi sesi tanggal yang sudah lewat juga bisa dibuka & diubah (tombol "Buka Absensi" tampil untuk sesi lewat yang belum diabsen); tanggal mendatang tetap belum dibuka. `demo.piket` mengajar 4 sesi setiap hari Senin–Jumat di sebanyak mungkin kelas berbeda — seed hanya menukar guru pada sesi mapel yang sama di slot yang sama (14 kelas, karena mapelnya hanya ada di 21 kelas dan satu guru tidak bisa mengajar dua kelas di jam yang sama).
 
 ### Fase 16 — Dokumentasi & rilis
 1. `README.md` + `docs/` (arsitektur, api, instalasi, pengujian, **panduan pengguna** per peran dengan screenshot).

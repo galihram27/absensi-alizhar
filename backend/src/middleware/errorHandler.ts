@@ -12,6 +12,12 @@ export const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
     return;
   }
 
+  // Body melebihi batas express.json() (100 KB): bukan kesalahan server, jadi jangan dijawab 500.
+  if (err instanceof Error && "type" in err && err.type === "entity.too.large") {
+    res.status(413).json({ message: "Data yang dikirim terlalu besar." });
+    return;
+  }
+
   // Body JSON tidak valid dari express.json()
   if (err instanceof SyntaxError && "body" in err) {
     res.status(400).json({ message: "Format data tidak valid." });

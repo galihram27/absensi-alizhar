@@ -35,7 +35,8 @@ export function KartuFilterRiwayat({ draf, onUbahDraf, opsiKelas, keteranganPeri
         {keteranganPeriode && <p className="text-xs text-muted-foreground">Periode Aktif: {keteranganPeriode}</p>}
       </div>
 
-      <div className="grid items-end gap-4 md:grid-cols-[1fr_1fr_1fr_auto]">
+      {/* 768px: tombol turun ke baris sendiri; satu baris penuh baru di layar lebar. */}
+      <div className="grid items-end gap-4 md:grid-cols-3 xl:grid-cols-[1fr_1fr_1fr_auto]">
         <div className="space-y-1.5">
           <Label htmlFor={`${id}-dari`}>Dari Tanggal</Label>
           <input id={`${id}-dari`} type="date" value={draf.dari} max={draf.sampai} onChange={(e) => ubah({ dari: e.target.value })} className={KELAS_ISIAN} />
@@ -60,7 +61,7 @@ export function KartuFilterRiwayat({ draf, onUbahDraf, opsiKelas, keteranganPeri
             </SelectContent>
           </Select>
         </div>
-        <div className="flex gap-2">
+        <div className="flex gap-2 md:col-span-3 md:justify-end xl:col-span-1">
           <Button variant="secondary" className="h-11 px-4" onClick={onReset}>
             Reset
           </Button>

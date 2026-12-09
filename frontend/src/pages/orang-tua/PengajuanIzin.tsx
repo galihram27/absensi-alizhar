@@ -55,7 +55,7 @@ export default function PengajuanIzin() {
 
       <KartuMurid murid={anak} className="mb-4 md:hidden" />
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_25rem]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_25rem]">
         {data ? <FormPengajuan anak={anak} regulasi={data.regulasi} onTerkirim={() => void muat()} /> : <Skeleton className="h-[36rem] rounded-xl" />}
         <div className="space-y-6">
           <StatusPermohonan daftar={data?.pengajuan ?? null} onPilih={setDipilih} />

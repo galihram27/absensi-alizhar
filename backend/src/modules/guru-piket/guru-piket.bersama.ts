@@ -1,5 +1,5 @@
 import { AppError } from "../../lib/AppError.js";
-import { BATAS_MASUK, DURASI_PEMBINAAN_MENIT } from "../../lib/jamPelajaran.js";
+import { BATAS_MASUK, DURASI_PEMBINAAN_MENIT, modeDemoAktif } from "../../lib/jamPelajaran.js";
 import { statusPembinaan, tindakLanjutKeterlambatan } from "../../lib/statusKehadiran.js";
 import { hariDariTanggal, jamDariKolomTime, jamSekarang, keTanggalDb, rentangBulan, tanggalHariIni } from "../../lib/waktu.js";
 import * as repo from "./guru-piket.repository.js";
@@ -78,9 +78,10 @@ export function ringkasanAntrean(daftar: ItemKeterlambatan[]) {
 
 /**
  * Apakah guru boleh mencatat keterlambatan sekarang. Hasil null = boleh; selain itu alasan penolakannya.
- * Aturan: hanya pada hari piketnya dan setelah batas masuk.
+ * Aturan: hanya pada hari piketnya dan setelah batas masuk. Mode demo: boleh kapan saja.
  */
 export async function alasanTidakBolehMencatat(idGuru: number, sekarang: Date): Promise<string | null> {
+  if (modeDemoAktif()) return null;
   const hari = hariDariTanggal(tanggalHariIni(sekarang));
   const piketHariIni = hari !== null && (await repo.piketPadaHari(idGuru, hari));
   if (!piketHariIni) return "Hari ini bukan jadwal piket Anda. Pencatatan hanya dapat dilakukan pada hari piket.";

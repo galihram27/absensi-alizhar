@@ -12,6 +12,14 @@
  *   guru.budi        / Guru123!      GURU, mapel Matematika, wali kelas 7A, piket Senin/Rabu/Jumat
  *   3171000000000001 / OrangTua123!  ORANG_TUA (login pakai NIK), 2 anak (7A & 8B)
  *   guru.nonaktif    / Guru123!      GURU berstatus NONAKTIF (uji login ditolak)
+ *
+ * Akun penguji (mode demo / kuesioner, PLAN.md Fase 15 butir 8):
+ *   demo.piket       / Demo123!      GURU: mengajar 4 sesi tiap hari (Senin–Jumat), wali kelas, dan piket Senin–Jumat
+ *   3171000000000999 / Demo123!      ORANG_TUA dengan 2 anak di kelas perwalian demo.piket
+ *
+ * Password bisa diganti lewat environment (wajib untuk server demo, karena password bawaan tertulis di repo):
+ *   SEED_PASSWORD_AKUN  → semua akun biasa (admin, guru, orang tua)
+ *   SEED_PASSWORD_DEMO  → kedua akun penguji di atas
  */
 import { readFileSync } from "node:fs";
 import { fakerID_ID as faker } from "@faker-js/faker";
@@ -48,7 +56,15 @@ const SESI: [number, number][] = [
   [7, 8],
 ]; // pasangan jam ke-mulai/selesai
 const JUMLAH_HARI_KALENDER = 21; // 3 minggu terakhir, termasuk hari ini
-const PASSWORD = { admin: "Admin123!", guru: "Guru123!", orangTua: "OrangTua123!" };
+const PASSWORD_AKUN = process.env.SEED_PASSWORD_AKUN;
+const PASSWORD = {
+  admin: PASSWORD_AKUN || "Admin123!",
+  guru: PASSWORD_AKUN || "Guru123!",
+  orangTua: PASSWORD_AKUN || "OrangTua123!",
+  demo: process.env.SEED_PASSWORD_DEMO || "Demo123!",
+};
+const USERNAME_GURU_DEMO = "demo.piket";
+const NIK_ORANG_TUA_DEMO = "3171000000000999";
 
 const data = JSON.parse(
   readFileSync(new URL("./data-sinkronisasi.json", import.meta.url), "utf8"),
@@ -91,14 +107,17 @@ async function kosongkanSemuaTabel() {
 async function main() {
   const hariIni = tanggalHariIni();
   const jamKini = jamSekarang();
-  console.log(`Seed dimulai (hari ini ${hariIni} ${jamKini} WIB)…`);
+  // Tampilkan host database (tanpa user/password) agar jelas database mana yang dikosongkan.
+  const hostDatabase = new URL(process.env.DATABASE_URL ?? "postgresql://tidak-diketahui").host;
+  console.log(`Seed dimulai di ${hostDatabase} (hari ini ${hariIni} ${jamKini} WIB)…`);
 
   await kosongkanSemuaTabel();
 
-  const [hashAdmin, hashGuru, hashOrangTua] = await Promise.all([
+  const [hashAdmin, hashGuru, hashOrangTua, hashDemo] = await Promise.all([
     bcrypt.hash(PASSWORD.admin, 10),
     bcrypt.hash(PASSWORD.guru, 10),
     bcrypt.hash(PASSWORD.orangTua, 10),
+    bcrypt.hash(PASSWORD.demo, 10),
   ]);
 
   // ── Tahun ajaran ──
@@ -256,6 +275,33 @@ async function main() {
     orangTua.push(ortu);
     anakDariOrtu.set(ortu.id, anak);
   }
+  // ── Akun penguji (mode demo) ──
+  // Guru tanpa akun yang menjadi wali kelas → diberi akun demo.piket + piket Senin–Jumat, sehingga satu akun
+  // bisa mencoba portal Guru Ampu, Guru Piket, dan Verifikasi Izin. Orang tua demo punya 2 anak di kelas itu
+  // (murid yang belum punya orang tua), agar alur izin orang tua → wali kelas bisa dicoba berpasangan.
+  const kelasDemo = kelas.find((k) => {
+    const indeksWali = guru.findIndex((g) => g.id === k.idWaliKelas);
+    return indeksWali > 11; // indeks 0–11 sudah punya akun
+  })!;
+  const guruDemo = guru.find((g) => g.id === kelasDemo.idWaliKelas)!;
+  await prisma.akun.create({
+    data: { username: USERNAME_GURU_DEMO, passwordHash: hashDemo, role: "GURU", guru: { connect: { id: guruDemo.id } } },
+  });
+  await prisma.jadwalPiket.createMany({ data: HARI_SEKOLAH.map((hari) => ({ idGuru: guruDemo.id, hari })) });
+
+  const sudahPunyaOrtu = new Set([...anakDariOrtu.values()].flat().map((m) => m.id));
+  const anakDemo = muridAktif.filter((m) => m.idKelas === kelasDemo.id && !sudahPunyaOrtu.has(m.id)).slice(0, 2);
+  const ortuDemo = await prisma.orangTua.create({
+    data: {
+      nik: NIK_ORANG_TUA_DEMO,
+      nama: "Orang Tua Penguji",
+      anak: { create: anakDemo.map((m) => ({ idMurid: m.id, hubungan: "WALI" as const })) },
+      akun: { create: { passwordHash: hashDemo, role: "ORANG_TUA" } },
+    },
+  });
+  orangTua.push(ortuDemo);
+  anakDariOrtu.set(ortuDemo.id, anakDemo);
+
   const ortuDariMurid = new Map<number, OrangTua>();
   for (const o of orangTua) for (const m of anakDariOrtu.get(o.id)!) ortuDariMurid.set(m.id, o);
 
@@ -289,6 +335,7 @@ async function main() {
       });
     });
   });
+  berikanSesiKeGuruDemo(jadwalData, guruDemo, kelasDemo.id, guru.slice(0, 12));
   await prisma.jadwal.createMany({ data: jadwalData });
   const jadwal = await prisma.jadwal.findMany({ include: { mapel: true } });
   const jadwalPerHariKelas = new Map<string, typeof jadwal>();
@@ -540,6 +587,59 @@ async function main() {
       `  absensi pelajaran ${ap}, keterlambatan ${ah}, pengajuan izin ${izin}, notifikasi ${notif}`,
     ].join("\n"),
   );
+}
+
+/**
+ * Akun penguji harus punya sesi di setiap slot (4 sesi × Senin–Jumat) dengan kelas sebanyak mungkin berbeda,
+ * agar kapan pun penguji login selalu ada jadwal dan banyak kelas yang bisa dicoba. Caranya hanya menukar
+ * GURU pada sesi mapel yang sama di slot yang sama (kelas, mapel, ruang, dan jam tidak berubah), jadi tidak
+ * ada guru yang bentrok. Sesi guru yang punya akun (guru.budi dkk.) tidak disentuh.
+ */
+function berikanSesiKeGuruDemo(
+  jadwalData: Prisma.JadwalCreateManyInput[],
+  guruDemo: Guru,
+  idKelasPerwalian: number,
+  guruBerakun: Guru[],
+) {
+  const idMapelDemo = jadwalData.find((j) => j.idGuru === guruDemo.id)!.idMapel;
+  const idGuruBerakun = new Set(guruBerakun.map((g) => g.id));
+  const kelasDiajar = new Set<number>();
+
+  for (const hari of HARI_SEKOLAH) {
+    for (const [jamKeMulai] of SESI) {
+      const diSlotIni = jadwalData.filter((j) => j.hari === hari && j.jamKeMulai === jamKeMulai);
+      const sesiLama = diSlotIni.find((j) => j.idGuru === guruDemo.id);
+
+      // Sesi asli yang kelasnya belum diajar dipertahankan apa adanya.
+      if (sesiLama && !kelasDiajar.has(sesiLama.idKelas)) {
+        kelasDiajar.add(sesiLama.idKelas);
+        continue;
+      }
+
+      const kandidat = diSlotIni.filter(
+        (j) => j.idMapel === idMapelDemo && j.idGuru !== guruDemo.id && !idGuruBerakun.has(j.idGuru),
+      );
+      const kelasBaru =
+        kandidat.find((j) => j.idKelas === idKelasPerwalian && !kelasDiajar.has(j.idKelas)) ??
+        kandidat.find((j) => !kelasDiajar.has(j.idKelas));
+
+      if (sesiLama) {
+        // Kelas sesi asli sudah diajar di slot lain: tukar guru dengan sesi di kelas baru bila ada.
+        if (kelasBaru) {
+          sesiLama.idGuru = kelasBaru.idGuru;
+          kelasBaru.idGuru = guruDemo.id;
+          kelasDiajar.add(kelasBaru.idKelas);
+        }
+        continue;
+      }
+
+      // Slot kosong: ambil alih satu sesi mapel yang sama (kelas baru bila ada, bila tidak kelas mana pun).
+      const diambil = kelasBaru ?? kandidat[0];
+      if (!diambil) continue;
+      diambil.idGuru = guruDemo.id;
+      kelasDiajar.add(diambil.idKelas);
+    }
+  }
 }
 
 main()

@@ -79,8 +79,11 @@ export function FormCatat({ sekarang, durasiMenit, alasanTidakBoleh, onTersimpan
   const sudahTercatat = terpilih?.tercatatHariIniPukul != null
   const bisaSimpan = terpilih !== null && !sudahTercatat && alasanTidakBoleh === null && !menyimpan
 
+  // TODO(desain): di mockup tombol simpan menempel di dasar kartu yang setinggi kartu Antrean. Saat antrean panjang,
+  // tombol jadi jauh di bawah dan sulit ditemukan, jadi kartu ini dibuat setinggi isinya (self-start),
+  // tombol diletakkan tepat setelah isian, lalu status tindak lanjut dan info timer pembinaan di bawahnya.
   return (
-    <section className="flex flex-col rounded-xl bg-card p-5 shadow-sm">
+    <section className="flex flex-col self-start rounded-xl bg-card p-5 shadow-sm">
       <div className="mb-4 flex items-start justify-between gap-3 border-b pb-4">
         <div>
           <h2 className="text-lg font-semibold">Form Input Keterlambatan Cepat</h2>
@@ -91,7 +94,7 @@ export function FormCatat({ sekarang, durasiMenit, alasanTidakBoleh, onTersimpan
         </button>
       </div>
 
-      <div className="flex-1 space-y-4">
+      <div className="space-y-4">
         <div className="relative space-y-1.5">
           <Label htmlFor={`${id}-nama`}>
             Nama Siswa SMP <span className="text-destructive">*</span>
@@ -143,21 +146,6 @@ export function FormCatat({ sekarang, durasiMenit, alasanTidakBoleh, onTersimpan
             className="h-11 w-full rounded-xl border bg-card px-4 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
           />
         </div>
-
-        <div className="flex items-center gap-3 rounded-xl border border-accent-purple/40 bg-badge-admin/60 p-4">
-          <span className="size-3 shrink-0 rounded-sm bg-primary" aria-hidden="true" />
-          <div className="flex-1 text-sm">
-            <p className="font-semibold">Pembinaan Baca Buku Perpustakaan ({durasiMenit} Menit)</p>
-            <p className="text-xs text-muted-foreground">
-              Timer langsung berjalan saat disimpan &amp; otomatis menjadi <strong>Pembinaan Selesai</strong> di 00:00.
-            </p>
-          </div>
-          <span className="rounded-lg border bg-card px-3 py-1 font-bold text-badge-admin-foreground tabular-nums">
-            {String(durasiMenit).padStart(2, '0')}:00
-          </span>
-        </div>
-
-        <KartuTindakLanjut murid={terpilih} />
       </div>
 
       {alasanTidakBoleh && <p className="mt-4 text-sm text-destructive">{alasanTidakBoleh}</p>}
@@ -170,6 +158,23 @@ export function FormCatat({ sekarang, durasiMenit, alasanTidakBoleh, onTersimpan
         {menyimpan ? <Loader2 className="size-4 animate-spin" /> : <Clock className="size-4" />}
         Simpan &amp; Mulai Timer ({durasiMenit}m)
       </button>
+
+      <div className="mt-4">
+        <KartuTindakLanjut murid={terpilih} />
+      </div>
+
+      <div className="mt-4 flex items-center gap-3 rounded-xl border border-accent-purple/40 bg-badge-admin/60 p-4">
+        <span className="size-3 shrink-0 rounded-sm bg-primary" aria-hidden="true" />
+        <div className="flex-1 text-sm">
+          <p className="font-semibold">Pembinaan Baca Buku Perpustakaan ({durasiMenit} Menit)</p>
+          <p className="text-xs text-muted-foreground">
+            Timer langsung berjalan saat disimpan &amp; otomatis menjadi <strong>Pembinaan Selesai</strong> di 00:00.
+          </p>
+        </div>
+        <span className="rounded-lg border bg-card px-3 py-1 font-bold text-badge-admin-foreground tabular-nums">
+          {String(durasiMenit).padStart(2, '0')}:00
+        </span>
+      </div>
     </section>
   )
 }

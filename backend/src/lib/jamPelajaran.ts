@@ -1,3 +1,5 @@
+import type { Hari } from "@prisma/client";
+
 // Aturan waktu sekolah. TODO(desain): konfirmasi jadwal bel resmi sekolah (Pertanyaan Terbuka di PLAN.md).
 // Mockup Orang Tua: Jam ke-1 07:15–07:55 (40 menit per jam pelajaran).
 
@@ -51,3 +53,23 @@ export const MAKS_HARI_SAKIT_TANPA_LAMPIRAN = 2;
 
 /** Panjang periode satu pengajuan. TODO(desain): batas resmi belum ditentukan sekolah. */
 export const MAKS_HARI_PERIODE_IZIN = 30;
+
+// ── Mode demo (PLAN.md Fase 15 butir 8) ──
+// Hanya untuk server uji coba/kuesioner: MODE_DEMO=true di .env. Bawaan mati, sehingga lokal & versi
+// sekolah tetap memakai aturan asli. Saat aktif: guru piket boleh mencatat kapan saja, guru ampu boleh
+// mengisi absensi sebelum sesi dimulai, dan Sabtu/Minggu memakai jadwal hari Jumat.
+
+/** Dibaca setiap kali dipanggil (bukan disimpan saat start) agar test bisa menyalakan/mematikannya. */
+export function modeDemoAktif(): boolean {
+  return process.env.MODE_DEMO === "true";
+}
+
+/**
+ * Hari jadwal pelajaran yang berlaku untuk suatu hari kalender (null = Minggu).
+ * Aturan asli: hari itu sendiri. Mode demo: Sabtu & Minggu memakai jadwal Jumat agar demo tetap bisa dicoba.
+ */
+export function hariJadwal(hariKalender: Hari | null): Hari | null {
+  const akhirPekan = hariKalender === null || hariKalender === "SABTU";
+  if (akhirPekan && modeDemoAktif()) return "JUMAT";
+  return hariKalender;
+}

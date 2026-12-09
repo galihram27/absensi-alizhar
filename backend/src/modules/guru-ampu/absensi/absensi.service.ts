@@ -1,6 +1,6 @@
 import type { Hari, JenisIzin, StatusPelajaran } from "@prisma/client";
 import { AppError } from "../../../lib/AppError.js";
-import { MENIT_BUKA_ABSENSI_SEBELUM_SESI } from "../../../lib/jamPelajaran.js";
+import { hariJadwal, MENIT_BUKA_ABSENSI_SEBELUM_SESI, modeDemoAktif } from "../../../lib/jamPelajaran.js";
 import { ambilJadwalMilikGuru } from "../../../lib/kepemilikan.js";
 import { akunOrangTuaDariMurid, kirimNotifikasi } from "../../../lib/notifikasi.js";
 import { aksesAbsensi } from "../../../lib/statusKehadiran.js";
@@ -37,12 +37,16 @@ function statusDariIzin(jenis: JenisIzin): StatusPelajaran {
 async function siapkanSesi(idAkun: number, idJadwal: number, tanggal: string, sekarang: Date) {
   const idGuru = await idGuruDariAkun(idAkun);
   const jadwal = await ambilJadwalMilikGuru(idGuru, idJadwal);
-  if (hariDariTanggal(tanggal) !== jadwal.hari) {
+  if (hariJadwal(hariDariTanggal(tanggal)) !== jadwal.hari) {
     throw new AppError(400, `Tanggal tidak sesuai: jadwal ini berlangsung setiap hari ${namaHari(jadwal.hari)}.`);
   }
 
   const mulaiSesi = keWaktuJakarta(tanggal, jamDariKolomTime(jadwal.jamMulai));
-  const akses = aksesAbsensi(tanggal, mulaiSesi, MENIT_BUKA_ABSENSI_SEBELUM_SESI, sekarang);
+  let akses = aksesAbsensi(tanggal, mulaiSesi, MENIT_BUKA_ABSENSI_SEBELUM_SESI, sekarang);
+  // Mode demo: sesi hari ini (sebelum jamnya) dan tanggal yang sudah lewat boleh diisi, agar penguji bisa
+  // mencoba kapan saja. Tanggal mendatang tetap belum dibuka.
+  const bukanTanggalMendatang = tanggal <= tanggalHariIni(sekarang);
+  if (modeDemoAktif() && bukanTanggalMendatang) akses = "TERBUKA";
   if (akses === "BELUM_DIBUKA") {
     const waktuBuka = new Date(mulaiSesi.getTime() - MENIT_BUKA_ABSENSI_SEBELUM_SESI * 60_000);
     throw new AppError(403, `Absensi sesi ini baru dapat dibuka mulai pukul ${jamSekarang(waktuBuka)} WIB.`);

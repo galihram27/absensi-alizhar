@@ -3,6 +3,7 @@ import cors from "cors";
 import express from "express";
 import { env } from "./lib/env.js";
 import { errorHandler, notFoundHandler } from "./middleware/errorHandler.js";
+import { headerKeamanan } from "./middleware/headerKeamanan.js";
 import { requireAuth } from "./middleware/requireAuth.js";
 import { requireGuruPiket, requireRole } from "./middleware/requireRole.js";
 import { adminRouter } from "./modules/admin/admin.routes.js";
@@ -16,9 +17,13 @@ import { buatUmumRouter } from "./modules/umum/umum.routes.js";
 export function createApp() {
   const app = express();
   app.set("trust proxy", env.TRUST_PROXY);
+  app.disable("x-powered-by"); // jangan beri tahu penyerang bahwa server memakai Express
+
+  app.use(headerKeamanan);
 
   app.use(cors({ origin: env.FRONTEND_URL, credentials: true }));
   app.use(cookieParser());
+  // Batas ukuran body JSON; unggahan lampiran (multipart) dibatasi terpisah di uploadLampiran (5 MB).
   app.use(express.json({ limit: "100kb" }));
 
   app.get("/api/health", (_req, res) => {

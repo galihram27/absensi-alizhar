@@ -12,6 +12,7 @@
     "db:reset": "prisma migrate reset --force",
     "db:data-sinkronisasi": "tsx prisma/buat-data-sinkronisasi.ts",
     "seed": "tsx --env-file=.env prisma/seed.ts",
+    "seed:demo": "tsx --env-file=.env.demo prisma/seed.ts",
     "test": "vitest run",
     "test:db": "vitest run --config vitest.db.config.ts",
     "typecheck": "tsc --noEmit"

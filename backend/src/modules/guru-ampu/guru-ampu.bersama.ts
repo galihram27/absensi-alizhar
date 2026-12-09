@@ -1,8 +1,9 @@
 import type { Hari, StatusPelajaran } from "@prisma/client";
 import { AppError } from "../../lib/AppError.js";
-import { HARI_SEKOLAH } from "../../lib/jamPelajaran.js";
+import { HARI_SEKOLAH, hariJadwal } from "../../lib/jamPelajaran.js";
 import { persenHadir, statusSesiGuru, type StatusSesiGuru } from "../../lib/statusKehadiran.js";
 import {
+  hariDariTanggal,
   jamDariKolomTime,
   keTanggalDb,
   keWaktuJakarta,
@@ -48,7 +49,8 @@ export async function idGuruDariAkun(idAkun: number): Promise<number> {
  * TODO(desain): di hari Sabtu/Minggu yang tampil tetap pekan yang baru lewat, bukan pekan depan.
  */
 export async function sesiPekanBerjalan(idGuru: number, sekarang: Date): Promise<SesiGuru[]> {
-  const senin = seninPekanItu(tanggalHariIni(sekarang));
+  const hariIni = tanggalHariIni(sekarang);
+  const senin = seninPekanItu(hariIni);
   const minggu = tambahHari(senin, 6);
 
   const jadwal = await repo.jadwalGuru(idGuru);
@@ -63,7 +65,7 @@ export async function sesiPekanBerjalan(idGuru: number, sekarang: Date): Promise
 
   const sesi: SesiGuru[] = [];
   for (const hari of HARI_SEKOLAH) {
-    const tanggal = tanggalPadaPekan(senin, hari);
+    const tanggal = tanggalSesiPekan(senin, hari, hariIni);
     const jadwalHariItu = jadwal.filter((j) => j.hari === hari); // sudah urut jam mulai
 
     jadwalHariItu.forEach((j, indeks) => {
@@ -87,6 +89,17 @@ export async function sesiPekanBerjalan(idGuru: number, sekarang: Date): Promise
     });
   }
   return sesi;
+}
+
+/**
+ * Tanggal sesi untuk `hari` pada pekan itu. Bila hari ini memakai jadwal hari lain
+ * (mode demo di akhir pekan memakai jadwal Jumat), sesi hari itu ditempatkan pada hari ini.
+ */
+function tanggalSesiPekan(senin: string, hari: Hari, hariIni: string): string {
+  const hariKalender = hariDariTanggal(hariIni);
+  const dipinjamHariIni = hariJadwal(hariKalender) === hari && hariKalender !== hari;
+  if (dipinjamHariIni) return hariIni;
+  return tanggalPadaPekan(senin, hari);
 }
 
 function kunciSesi(idJadwal: number, tanggal: Date) {

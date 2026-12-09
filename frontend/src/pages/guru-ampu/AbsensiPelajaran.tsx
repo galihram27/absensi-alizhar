@@ -28,6 +28,25 @@ function hitungPerStatus(peta: PetaStatus): Record<StatusPresensi, number> {
   return jumlah
 }
 
+/**
+ * Pesan sukses dibuat menonjol (tengah atas, lebih besar, tampil lebih lama, berisi rekap) karena toast kecil
+ * di pojok kanan mudah terlewat setelah guru menekan Simpan.
+ * TODO(desain): tampilan pesan sukses absensi tidak ada di mockup.
+ */
+function tampilkanPesanTersimpan(sesi: AbsensiSesi['sesi'], rekap: Record<StatusPresensi, number>) {
+  toast.success(`Absensi kelas ${sesi.kelas.nama} berhasil disimpan`, {
+    description: `${sesi.mapel.nama} · Hadir ${rekap.HADIR} · Izin ${rekap.IZIN} · Sakit ${rekap.SAKIT} · Alfa ${rekap.ALFA}`,
+    position: 'top-center',
+    duration: 6000,
+    classNames: {
+      toast: '!gap-3 !border-primary !bg-primary !p-5 !text-primary-foreground !shadow-xl',
+      title: '!text-base !font-semibold',
+      description: '!text-sm !text-primary-foreground/90',
+      icon: '!size-6 [&>svg]:!size-6',
+    },
+  })
+}
+
 export default function AbsensiPelajaran() {
   const { idJadwal } = useParams()
   const [searchParams] = useSearchParams()
@@ -86,7 +105,7 @@ export default function AbsensiPelajaran() {
     try {
       const entri = data!.murid.map((m) => ({ idMurid: m.idMurid, status: status.get(m.idMurid)! }))
       tampilkan(await simpanAbsensi(data!.sesi.idJadwal, data!.sesi.tanggal, entri))
-      toast.success('Absensi berhasil disimpan.')
+      tampilkanPesanTersimpan(data!.sesi, hitungPerStatus(status))
     } catch (err) {
       toast.error(getErrorMessage(err, 'Gagal menyimpan absensi.'))
     } finally {
