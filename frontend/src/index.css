@@ -1,20 +1,20 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
-@import "@fontsource/poppins/400.css";
-@import "@fontsource/poppins/500.css";
-@import "@fontsource/poppins/600.css";
-@import "@fontsource/poppins/700.css";
+@import "@fontsource/plus-jakarta-sans/400.css";
+@import "@fontsource/plus-jakarta-sans/500.css";
+@import "@fontsource/plus-jakarta-sans/600.css";
+@import "@fontsource/plus-jakarta-sans/700.css";
 
 /*
  * Token warna proyek. Semua warna dipakai lewat token ini (bg-primary, bg-surface,
  * border-accent-green, bg-badge-guru, ...). JANGAN hardcode hex di komponen.
- * Sumber: PLAN.md §1 "Identitas visual".
+ * Nilai mengikuti high-fidelity-mockup-2.0 (README.md bagian "Token untuk implementasi").
  */
 
 @theme inline {
     --font-heading: var(--font-sans);
-    --font-sans: 'Poppins', ui-sans-serif, system-ui, sans-serif;
+    --font-sans: 'Plus Jakarta Sans', 'Segoe UI', ui-sans-serif, system-ui, sans-serif;
 
     /* Token khusus proyek */
     --color-surface: var(--surface);
@@ -96,13 +96,12 @@
 }
 
 :root {
-    /* TODO(desain): hex final hijau utama dari Figma (proposal #1E6B3A vs desain ±#277A45). */
-    --primary: #277A45;
+    --primary: #1F6F43;
     --primary-foreground: #FFFFFF;
-    --ring: #277A45;
+    --ring: #1F6F43;
 
     /* Latar area kerja & aksen kartu statistik */
-    --surface: #F4F6F8;
+    --surface: #F3F5F7;
     --accent-green: #7CF05A;
     --accent-purple: #B45CF5;
     --accent-red: #F25C5C;
@@ -127,9 +126,8 @@
     --accent-yellow: #F5B800;
     --accent-blue: #2F9BE8;
 
-    /* Hijau tua: panel kiri Login & sidebar Orang Tua.
-       TODO(desain): hex final dari Figma. */
-    --primary-strong: #1B6B3A;
+    /* Hijau tua: dipakai bila butuh hijau lebih gelap dari primary. */
+    --primary-strong: #185A36;
 
     /* Status kehadiran: warna utama (titik/garis) + teks di atas latar mudanya */
     --status-hadir: #16A34A;
@@ -146,10 +144,10 @@
     --status-menunggu-foreground: #475569;
 
     /* Sidebar admin hijau */
-    --sidebar: #277A45;
+    --sidebar: #1F6F43;
     --sidebar-foreground: #FFFFFF;
     --sidebar-primary: #FFFFFF;
-    --sidebar-primary-foreground: #277A45;
+    --sidebar-primary-foreground: #1F6F43;
     --sidebar-accent: rgb(255 255 255 / 0.16);
     --sidebar-accent-foreground: #FFFFFF;
     --sidebar-border: rgb(255 255 255 / 0.2);
@@ -157,7 +155,7 @@
 
     /* Bawaan shadcn (netral) */
     --background: oklch(1 0 0);
-    --foreground: oklch(0.145 0 0);
+    --foreground: #15191E;
     --card: oklch(1 0 0);
     --card-foreground: oklch(0.145 0 0);
     --popover: oklch(1 0 0);
@@ -165,13 +163,13 @@
     --secondary: oklch(0.97 0 0);
     --secondary-foreground: oklch(0.205 0 0);
     --muted: oklch(0.97 0 0);
-    --muted-foreground: oklch(0.556 0 0);
+    --muted-foreground: #6B7280;
     --accent: oklch(0.97 0 0);
     --accent-foreground: oklch(0.205 0 0);
     --destructive: oklch(0.577 0.245 27.325);
     --destructive-foreground: #FFFFFF; /* teks di atas tombol merah penuh */
-    --border: oklch(0.922 0 0);
-    --input: oklch(0.922 0 0);
+    --border: #E8EBEF;
+    --input: #D5D9DE;
     --chart-1: oklch(0.87 0 0);
     --chart-2: oklch(0.556 0 0);
     --chart-3: oklch(0.439 0 0);
@@ -189,6 +187,15 @@
   }
   html {
     @apply font-sans;
+    /* Spasi bawaan Plus Jakarta Sans terlihat terlalu rapat di Chrome Windows; dilonggarkan sedikit. */
+    word-spacing: 0.12em;
+  }
+  /* Elemen form tidak mewarisi word-spacing secara bawaan. */
+  input,
+  textarea,
+  select,
+  button {
+    word-spacing: inherit;
   }
   h1, h2, h3 {
     @apply font-bold;

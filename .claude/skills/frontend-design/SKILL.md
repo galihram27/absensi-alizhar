@@ -74,7 +74,7 @@ Token yang **belum ada** tapi dibutuhkan mockup — tambahkan di Fase 4 (sekali 
 - `badge-peringatan` (kuning muda: "5 Kasus", "Perlu Perhatian", "Menunggu Verifikasi") dan `badge-bahaya` (merah muda: Terlambat ≥ 5, "Rendah", "Panggilan Ortu").
 - `accent-yellow` & `accent-blue` untuk garis atas KPI Orang Tua/Guru Piket.
 
-Font: **Poppins** (400/500/600/700) sudah global. Judul `font-bold`/`font-semibold`, isi regular.
+Font: **Plus Jakarta Sans** (400/500/600/700) sudah global (mockup 2.0; jarak kata dilonggarkan di `index.css`). Judul `font-bold`/`font-semibold`, isi regular.
 
 ## 4. Resep pola bersama
 

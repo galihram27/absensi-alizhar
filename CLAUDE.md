@@ -98,7 +98,7 @@ Modul kecil (`auth`, `umum`) tetap datar. Tiap fitur berlapis:
 - `routes.tsx` berisi semua route + `ProtectedRoute` per role.
 - `components/ui/` = shadcn/ui; `components/layout/` = shell tiap portal (sidebar, header, bottom nav Orang Tua); `components/bersama/` = komponen lintas halaman.
 - Polling lewat hook `usePolling`; timer pembinaan memakai jam server (`useWaktuServer`), bukan jam laptop.
-- Warna disimpan sebagai token di `src/index.css` (Tailwind v4 `@theme` + variabel CSS shadcn: `primary`, `surface`, `accent-*`, `badge-*`, `status-*`) — **jangan hardcode hex di komponen**. `primary` sementara `#277A45` (hex final menunggu Figma). Font Poppins (sementara); latar `#F4F6F8`; kartu putih `rounded-xl`.
+- Warna disimpan sebagai token di `src/index.css` (Tailwind v4 `@theme` + variabel CSS shadcn: `primary`, `surface`, `accent-*`, `badge-*`, `status-*`) — **jangan hardcode hex di komponen**. Tampilan mengikuti `high-fidelity-mockup-2.0/` (sedang diterapkan bertahap): `primary` `#1F6F43`, font Plus Jakarta Sans, latar `#F3F5F7`, kartu putih bersudut 14px.
 
 ## Gaya kode: sederhana dan mudah dipahami
 
