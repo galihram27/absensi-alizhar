@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useState } from 'react'
-import { ChipTanggal } from '@/components/bersama/ChipTanggal'
 import { DialogVerifikasiIzin } from '@/components/bersama/izin/DialogVerifikasiIzin'
 import { keStatusApi, TabStatusIzin, type FilterStatus } from '@/components/bersama/izin/TabStatusIzin'
 import { TabelPengajuanIzin } from '@/components/bersama/izin/TabelPengajuanIzin'
@@ -12,7 +11,7 @@ import { daftarIzinWali, verifikasiIzinWali, type DaftarIzinWali, type Pengajuan
 
 const JUMLAH_PER_HALAMAN = 10
 
-// TODO(desain): halaman Verifikasi Izin (wali kelas) belum ada di mockup; mengikuti gaya Riwayat Absensi Guru Ampu.
+// TODO(desain): desain baru menampilkan tinjauan di panel kanan; sementara tetap memakai dialog agar sama di HP & desktop.
 export default function VerifikasiIzin() {
   const [status, setStatus] = useState<FilterStatus>('MENUNGGU')
   const [page, setPage] = useState(1)
@@ -44,26 +43,29 @@ export default function VerifikasiIzin() {
   return (
     <>
       <PageHeader
-        eyebrow="Portal Akademik / Verifikasi Izin"
-        judul="Verifikasi Izin Siswa"
-        subjudul={kelas ? `Pengajuan izin & sakit dari orang tua siswa kelas perwalian Anda (${kelas}).` : 'Pengajuan izin & sakit dari orang tua siswa kelas perwalian Anda.'}
-        aksi={<ChipTanggal />}
+        judul="Verifikasi Izin"
+        subjudul={kelas ? `Pengajuan dari orang tua siswa kelas perwalian Anda (${kelas}).` : 'Pengajuan dari orang tua siswa kelas perwalian Anda.'}
       />
 
       {error && <KotakError pesan={error} onCobaLagi={() => void muat()} />}
 
-      <Kartu>
-        <div className="mb-4">
-          <TabStatusIzin nilai={status} perStatus={hasil?.perStatus ?? null} onUbah={gantiStatus} />
-        </div>
+      <Kartu tanpaPadding className="overflow-hidden">
+        <TabStatusIzin nilai={status} perStatus={hasil?.perStatus ?? null} onUbah={gantiStatus} />
         <TabelPengajuanIzin
           data={hasil?.data ?? null}
-          offset={(page - 1) * JUMLAH_PER_HALAMAN}
           onTinjau={setDipilih}
           labelAksi={(p) => (p.status === 'MENUNGGU' ? 'Tinjau' : 'Detail')}
+          tampilkanStatus={status === 'SEMUA'}
         />
         {hasil && hasil.total > 0 && (
-          <Pagination page={page} limit={JUMLAH_PER_HALAMAN} total={hasil.total} satuan="pengajuan" onGantiHalaman={setPage} />
+          <Pagination
+            page={page}
+            limit={JUMLAH_PER_HALAMAN}
+            total={hasil.total}
+            satuan="pengajuan"
+            onGantiHalaman={setPage}
+            className="border-t border-border px-5 py-3"
+          />
         )}
       </Kartu>
 

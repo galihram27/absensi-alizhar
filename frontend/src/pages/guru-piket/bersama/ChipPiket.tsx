@@ -17,17 +17,16 @@ export function ChipTelat({ jumlah, tindakLanjut }: { jumlah: number; tindakLanj
   )
 }
 
-const LABEL_TINDAK_LANJUT: Record<TindakLanjut, string> = { ARAHAN_BK: 'Diarahkan ke BK', PANGGILAN_ORTU: 'Panggilan Orang Tua' }
+const LABEL_TINDAK_LANJUT: Record<TindakLanjut, string> = { ARAHAN_BK: 'Arahan BK', PANGGILAN_ORTU: 'Panggilan orang tua' }
 
+/** Chip bergaris tepi: kuning untuk arahan BK, merah untuk panggilan orang tua. */
 export function ChipTindakLanjut({ tindakLanjut }: { tindakLanjut: TindakLanjut | null }) {
   if (!tindakLanjut) return null
   return (
     <span
       className={cn(
-        'inline-flex rounded border px-1.5 py-0.5 text-xs font-medium',
-        tindakLanjut === 'PANGGILAN_ORTU'
-          ? 'border-status-alfa/30 bg-badge-bahaya text-badge-bahaya-foreground'
-          : 'border-status-sakit/40 bg-badge-peringatan text-badge-peringatan-foreground',
+        'inline-flex rounded-full border px-2 py-0.5 text-xs font-medium whitespace-nowrap',
+        tindakLanjut === 'PANGGILAN_ORTU' ? 'border-status-alfa/40 text-status-alfa' : 'border-status-izin/50 text-status-izin',
       )}
     >
       {LABEL_TINDAK_LANJUT[tindakLanjut]}

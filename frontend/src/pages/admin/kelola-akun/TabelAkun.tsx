@@ -1,50 +1,50 @@
-import { Pencil, RotateCcw, UserX } from 'lucide-react'
+import type { ReactNode } from 'react'
+import { UserX } from 'lucide-react'
+import { Kartu } from '@/components/bersama/Kartu'
 import { Pagination } from '@/components/bersama/Pagination'
 import { StatusBadge } from '@/components/bersama/StatusBadge'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
-import { formatWaktuRelatif, inisial } from '@/lib/format'
+import { formatWaktuRelatif } from '@/lib/format'
 import { LABEL_ROLE, type Akun, type DaftarAkun } from '@/services/akunService'
 
 type Props = {
+  /** Tab peran di kepala kartu. */
+  tab: ReactNode
+  /** Kotak pencarian + filter status. */
+  alat: ReactNode
   hasil: DaftarAkun | null
   memuat: boolean
   error: string
   adaFilter: boolean
   idAkunSaya: number | undefined
-  /** Waktu data terakhir dimuat, untuk teks "Diperbarui 07:15 WIB". */
-  diperbaruiPukul: string
   onEdit: (akun: Akun) => void
   onResetPassword: (akun: Akun) => void
   onGantiHalaman: (page: number) => void
   onCobaLagi: () => void
 }
 
-/** Kartu "Daftar Akun Terdaftar": tabel akun + paginasi. */
+/** Kartu daftar akun: tab peran, alat pencarian, tabel, dan paginasi. */
 export function TabelAkun(props: Props) {
   const { hasil } = props
-
   return (
-    <section className="rounded-xl bg-card p-4 shadow-sm md:p-5">
-      <div className="mb-2 flex flex-wrap items-center justify-between gap-2 px-1">
-        <div className="flex items-center gap-3">
-          <h2 className="text-lg font-semibold">Daftar Akun Terdaftar</h2>
-          {hasil && (
-            <span className="rounded-full bg-muted px-2.5 py-0.5 text-xs">
-              {hasil.data.length} dari {hasil.total} akun
-            </span>
-          )}
-        </div>
-        {/* Mockup: "Diperbarui otomatis • Real-time". Tanpa WebSocket: dimuat ulang tiap 60 detik. TODO(desain) */}
-        {props.diperbaruiPukul && <p className="text-xs text-muted-foreground">Diperbarui otomatis • {props.diperbaruiPukul} WIB</p>}
-      </div>
+    <Kartu tanpaPadding className="overflow-hidden">
+      {props.tab}
+      <div className="border-b border-border px-5 py-3">{props.alat}</div>
 
       <IsiDaftar {...props} />
 
       {hasil && hasil.total > 0 && (
-        <Pagination page={hasil.page} limit={hasil.limit} total={hasil.total} satuan="akun pengguna" onGantiHalaman={props.onGantiHalaman} />
+        <Pagination
+          page={hasil.page}
+          limit={hasil.limit}
+          total={hasil.total}
+          satuan="akun"
+          onGantiHalaman={props.onGantiHalaman}
+          className="border-t border-border px-5 py-3"
+        />
       )}
-    </section>
+    </Kartu>
   )
 }
 
@@ -62,9 +62,9 @@ function IsiDaftar({ hasil, memuat, error, adaFilter, idAkunSaya, onEdit, onRese
 
   if (memuat && !hasil) {
     return (
-      <div className="space-y-2">
+      <div className="space-y-3 p-5">
         {[1, 2, 3, 4].map((i) => (
-          <Skeleton key={i} className="h-16 w-full rounded-xl" />
+          <Skeleton key={i} className="h-10 w-full" />
         ))}
       </div>
     )
@@ -80,13 +80,12 @@ function IsiDaftar({ hasil, memuat, error, adaFilter, idAkunSaya, onEdit, onRese
     )
   }
 
-  const nomorAwal = (hasil.page - 1) * hasil.limit
-  // Di HP tabel harus digeser dan tombol Edit/Reset Password tersembunyi, jadi tiap akun ditampilkan sebagai kartu.
+  // Di HP tabel harus digeser, jadi tiap akun ditampilkan sebagai baris daftar.
   return (
     <>
-      <ul className="space-y-3 md:hidden">
+      <ul className="divide-y divide-border md:hidden">
         {hasil.data.map((akun) => (
-          <KartuAkunHP
+          <BarisAkunHP
             key={akun.id}
             akun={akun}
             milikSaya={akun.id === idAkunSaya}
@@ -96,22 +95,23 @@ function IsiDaftar({ hasil, memuat, error, adaFilter, idAkunSaya, onEdit, onRese
         ))}
       </ul>
       <div className="hidden overflow-x-auto md:block">
-        <table className="w-full min-w-[860px] border-separate border-spacing-y-2 text-sm">
-          <thead className="text-left text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-            <tr>
-              <th className="px-4 py-2">No</th>
-              <th className="px-4 py-2">Nama Pengguna</th>
-              <th className="px-4 py-2">Role</th>
-              <th className="px-4 py-2">Terakhir Login</th>
-              <th className="px-4 py-2">Status</th>
-              <th className="px-4 py-2 text-right">Aksi</th>
+        <table className="w-full min-w-[860px] text-sm">
+          <thead>
+            <tr className="border-b border-border bg-muted/50 text-left text-xs text-muted-foreground">
+              <th className="px-5 py-2.5 font-semibold">Nama</th>
+              <th className="px-4 py-2.5 font-semibold">Username / NIK</th>
+              <th className="px-4 py-2.5 font-semibold">Peran</th>
+              <th className="px-4 py-2.5 font-semibold">Login terakhir</th>
+              <th className="px-4 py-2.5 font-semibold">Status</th>
+              <th className="px-5 py-2.5">
+                <span className="sr-only">Aksi</span>
+              </th>
             </tr>
           </thead>
-          <tbody>
-            {hasil.data.map((akun, i) => (
+          <tbody className="divide-y divide-border">
+            {hasil.data.map((akun) => (
               <BarisAkun
                 key={akun.id}
-                nomor={nomorAwal + i + 1}
                 akun={akun}
                 milikSaya={akun.id === idAkunSaya}
                 onEdit={() => onEdit(akun)}
@@ -127,24 +127,24 @@ function IsiDaftar({ hasil, memuat, error, adaFilter, idAkunSaya, onEdit, onRese
 
 type PropsAkun = { akun: Akun; milikSaya: boolean; onEdit: () => void; onResetPassword: () => void }
 
-function BarisAkun({ nomor, akun, milikSaya, onEdit, onResetPassword }: PropsAkun & { nomor: number }) {
-  const sel = 'bg-muted px-4 py-3.5 align-middle'
+/** Username untuk guru/admin, NIK tersamar untuk orang tua. */
+function teksLogin(akun: Akun) {
+  return akun.username ?? akun.nikTersamar ?? '–'
+}
 
+function BarisAkun({ akun, milikSaya, onEdit, onResetPassword }: PropsAkun) {
   return (
     <tr>
-      <td className={`${sel} rounded-l-xl text-muted-foreground`}>{String(nomor).padStart(2, '0')}</td>
-      <td className={sel}>
-        <div className="flex items-center gap-3">
-          <span className="w-7 shrink-0 font-semibold">{inisial(akun.nama)}</span>
-          <NamaAkun akun={akun} milikSaya={milikSaya} />
-        </div>
+      <td className="px-5 py-3">
+        <NamaAkun akun={akun} milikSaya={milikSaya} />
       </td>
-      <td className={sel}>{LABEL_ROLE[akun.role]}</td>
-      <td className={`${sel} text-xs text-muted-foreground`}>{teksTerakhirLogin(akun)}</td>
-      <td className={sel}>
+      <td className="px-4 py-3 font-mono text-xs">{teksLogin(akun)}</td>
+      <td className="px-4 py-3">{LABEL_ROLE[akun.role]}</td>
+      <td className="px-4 py-3 text-muted-foreground">{teksTerakhirLogin(akun)}</td>
+      <td className="px-4 py-3">
         <StatusBadge aktif={akun.status === 'AKTIF'} />
       </td>
-      <td className={`${sel} rounded-r-xl`}>
+      <td className="px-5 py-3">
         <div className="flex justify-end gap-2">
           <TombolAksi onEdit={onEdit} onResetPassword={onResetPassword} />
         </div>
@@ -153,17 +153,17 @@ function BarisAkun({ nomor, akun, milikSaya, onEdit, onResetPassword }: PropsAku
   )
 }
 
-function KartuAkunHP({ akun, milikSaya, onEdit, onResetPassword }: PropsAkun) {
+function BarisAkunHP({ akun, milikSaya, onEdit, onResetPassword }: PropsAkun) {
   return (
-    <li className="space-y-3 rounded-xl bg-muted p-4 text-sm">
+    <li className="space-y-2.5 px-5 py-3.5 text-sm">
       <div className="flex items-start justify-between gap-3">
         <NamaAkun akun={akun} milikSaya={milikSaya} />
         <StatusBadge aktif={akun.status === 'AKTIF'} />
       </div>
       <p className="text-xs text-muted-foreground">
-        <span className="font-medium text-foreground">{LABEL_ROLE[akun.role]}</span> • Login terakhir: {teksTerakhirLogin(akun)}
+        {LABEL_ROLE[akun.role]} · <span className="font-mono">{teksLogin(akun)}</span> · Login: {teksTerakhirLogin(akun)}
       </p>
-      <div className="grid grid-cols-2 gap-2">
+      <div className="flex gap-2">
         <TombolAksi onEdit={onEdit} onResetPassword={onResetPassword} />
       </div>
     </li>
@@ -171,12 +171,13 @@ function KartuAkunHP({ akun, milikSaya, onEdit, onResetPassword }: PropsAkun) {
 }
 
 function NamaAkun({ akun, milikSaya }: { akun: Akun; milikSaya: boolean }) {
-  const subJudul = [akun.identitas, ...akun.keterangan].join(' • ')
+  // Keterangan mis. "Guru Ampu · Wali Kelas 7A"; bila kosong pakai nama peran.
+  const subJudul = akun.keterangan.length > 0 ? akun.keterangan.join(' · ') : LABEL_ROLE[akun.role]
   return (
     <div className="min-w-0">
       <p className="font-semibold">
         {akun.nama}
-        {milikSaya && <span className="ml-2 rounded bg-badge-aktif px-1.5 py-0.5 text-[10px] font-semibold text-badge-aktif-foreground">Anda</span>}
+        {milikSaya && <span className="ml-2 rounded-full bg-badge-aktif px-1.5 py-px text-[10px] font-semibold text-badge-aktif-foreground">Anda</span>}
       </p>
       <p className="truncate text-xs text-muted-foreground">{subJudul}</p>
     </div>
@@ -186,13 +187,11 @@ function NamaAkun({ akun, milikSaya }: { akun: Akun; milikSaya: boolean }) {
 function TombolAksi({ onEdit, onResetPassword }: { onEdit: () => void; onResetPassword: () => void }) {
   return (
     <>
-      <Button variant="outline" size="sm" className="bg-card" onClick={onEdit}>
-        <Pencil className="size-3.5" />
+      <Button variant="outline" size="sm" className="h-8 rounded-lg bg-card" onClick={onEdit}>
         Edit
       </Button>
-      <Button variant="outline" size="sm" className="bg-card" onClick={onResetPassword}>
-        <RotateCcw className="size-3.5" />
-        Reset Password
+      <Button variant="outline" size="sm" className="h-8 rounded-lg bg-card" onClick={onResetPassword}>
+        Reset sandi
       </Button>
     </>
   )
@@ -202,6 +201,6 @@ function teksTerakhirLogin(akun: Akun): string {
   return akun.terakhirLogin ? formatWaktuRelatif(akun.terakhirLogin) : 'Belum pernah'
 }
 
-function KotakPesan({ children }: { children: React.ReactNode }) {
-  return <div className="rounded-xl bg-muted px-4 py-12 text-center text-sm">{children}</div>
+function KotakPesan({ children }: { children: ReactNode }) {
+  return <div className="px-5 py-12 text-center text-sm">{children}</div>
 }

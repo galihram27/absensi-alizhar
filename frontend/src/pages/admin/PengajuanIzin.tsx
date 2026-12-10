@@ -21,7 +21,6 @@ function alasanTidakBisa(p: PengajuanIzinAdmin | null): string | null {
   return `Pengajuan ini diverifikasi oleh wali kelas ${p.waliKelas ?? p.murid.kelas}. Admin hanya memverifikasi rombel tanpa wali kelas berakun aktif.`
 }
 
-// TODO(desain): halaman Pengajuan Izin admin belum ada di mockup; mengikuti gaya tabel Data Orang Tua.
 export default function PengajuanIzinAdmin() {
   const [status, setStatus] = useState<FilterStatus>('MENUNGGU')
   const [pencarian, setPencarian] = useState('')
@@ -64,53 +63,57 @@ export default function PengajuanIzinAdmin() {
   return (
     <>
       <PageHeader
-        eyebrow="Panel Admin / Pengajuan Izin"
-        judul="Pengajuan Izin & Sakit Siswa"
-        subjudul="Pantau semua pengajuan dari orang tua. Verifikasi dilakukan wali kelas; admin memverifikasi bila rombel tidak memiliki wali kelas berakun."
+        judul="Pengajuan Izin"
+        subjudul="Semua pengajuan izin dan sakit dari orang tua. Admin hanya memverifikasi rombel yang belum punya wali kelas berakun."
       />
 
       {error && <KotakError pesan={error} onCobaLagi={() => void muat()} />}
 
-      <section className="mb-6 flex flex-wrap gap-3 rounded-xl bg-card p-4 shadow-sm">
-        <div className="relative min-w-60 flex-1">
-          <Search className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            value={pencarian}
-            onChange={(e) => setPencarian(e.target.value)}
-            placeholder="Cari nama atau NIS siswa..."
-            aria-label="Cari nama atau NIS siswa"
-            className="h-11 rounded-xl border-0 bg-muted pl-11"
-          />
-        </div>
-        <Select value={idKelas} onValueChange={setIdKelas}>
-          <SelectTrigger aria-label="Filter kelas" className="h-11 w-44 rounded-xl border-0 bg-muted px-4 font-medium">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value={SEMUA_KELAS}>Semua Kelas</SelectItem>
-            {hasil?.opsiKelas.map((k) => (
-              <SelectItem key={k.id} value={String(k.id)}>
-                Kelas {k.nama}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </section>
-
-      <Kartu>
-        <div className="mb-4">
-          <TabStatusIzin nilai={status} perStatus={hasil?.perStatus ?? null} onUbah={setStatus} />
+      <Kartu tanpaPadding className="overflow-hidden">
+        <TabStatusIzin nilai={status} perStatus={hasil?.perStatus ?? null} onUbah={setStatus} />
+        {/* TODO(desain): pencarian & filter kelas tidak ada di desain baru; dipertahankan agar admin tetap bisa mencari. */}
+        <div className="flex flex-wrap gap-2.5 border-b border-border px-5 py-3">
+          <div className="relative min-w-0 flex-1 sm:w-72 sm:flex-none">
+            <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              value={pencarian}
+              onChange={(e) => setPencarian(e.target.value)}
+              placeholder="Cari nama atau NIS siswa"
+              aria-label="Cari nama atau NIS siswa"
+              className="h-10 rounded-[10px] bg-card pl-9"
+            />
+          </div>
+          <Select value={idKelas} onValueChange={setIdKelas}>
+            <SelectTrigger aria-label="Filter kelas" className="h-10! w-40 rounded-[10px] bg-card">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={SEMUA_KELAS}>Semua kelas</SelectItem>
+              {hasil?.opsiKelas.map((k) => (
+                <SelectItem key={k.id} value={String(k.id)}>
+                  Kelas {k.nama}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
         <TabelPengajuanIzin
           data={hasil?.data ?? null}
-          offset={(page - 1) * JUMLAH_PER_HALAMAN}
           onTinjau={setDipilih}
-          labelAksi={(p) => (p.status === 'MENUNGGU' && p.bisaDiverifikasi ? 'Verifikasi' : 'Detail')}
+          labelAksi={(p) => (p.status === 'MENUNGGU' && p.bisaDiverifikasi ? 'Tinjau' : 'Detail')}
           perluTindakan={(p) => p.status === 'MENUNGGU' && p.bisaDiverifikasi}
           tampilkanWali
+          tampilkanStatus={status === 'SEMUA'}
         />
         {hasil && hasil.total > 0 && (
-          <Pagination page={page} limit={JUMLAH_PER_HALAMAN} total={hasil.total} satuan="pengajuan" onGantiHalaman={setPage} />
+          <Pagination
+            page={page}
+            limit={JUMLAH_PER_HALAMAN}
+            total={hasil.total}
+            satuan="pengajuan"
+            onGantiHalaman={setPage}
+            className="border-t border-border px-5 py-3"
+          />
         )}
       </Kartu>
 

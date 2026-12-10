@@ -1,7 +1,6 @@
-import { BookOpen, Users } from 'lucide-react'
-import { SelectFilter, type OpsiFilter } from '@/components/bersama/SelectFilter'
+import { TabGaris } from '@/components/bersama/TabGaris'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { LABEL_HARI } from '@/lib/format'
-import { cn } from '@/lib/utils'
 import type { Hari, JadwalGuru } from '@/services/guruAmpuService'
 
 export const SEMUA = 'semua'
@@ -9,77 +8,56 @@ const DAFTAR_HARI: Hari[] = ['SENIN', 'SELASA', 'RABU', 'KAMIS', 'JUMAT']
 
 export type NilaiFilter = { hari: Hari | typeof SEMUA; idKelas: string; idMapel: string }
 
-type Props = {
+/** Tab hari Senin–Jumat + "Semua hari", diletakkan di kepala kartu jadwal. */
+export function TabHari({ nilai, onChange }: { nilai: NilaiFilter; onChange: (nilai: NilaiFilter) => void }) {
+  const item = [...DAFTAR_HARI.map((hari) => ({ nilai: hari as NilaiFilter['hari'], label: LABEL_HARI[hari] })), { nilai: SEMUA as NilaiFilter['hari'], label: 'Semua hari' }]
+  return <TabGaris item={item} nilai={nilai.hari} onUbah={(hari) => onChange({ ...nilai, hari })} label="Pilih hari" />
+}
+
+type PropsPilihan = {
   nilai: NilaiFilter
   onChange: (nilai: NilaiFilter) => void
-  /** Hari ini (bila hari sekolah) diberi titik penanda di tab-nya. */
-  hariIni: Hari | null
   opsiKelas: JadwalGuru['opsiKelas']
   opsiMapel: JadwalGuru['opsiMapel']
 }
 
-/** Tab hari + dropdown rombel & mapel di halaman Jadwal Mengajar. */
-export function FilterJadwal({ nilai, onChange, hariIni, opsiKelas, opsiMapel }: Props) {
-  const pilihanKelas: OpsiFilter[] = [
-    { value: SEMUA, label: 'Semua Kelas', ikon: Users },
-    ...opsiKelas.map((k) => ({ value: String(k.id), label: `Kelas ${k.nama}`, ikon: Users })),
-  ]
-  const pilihanMapel: OpsiFilter[] = [
-    { value: SEMUA, label: 'Semua Mapel', ikon: BookOpen },
-    ...opsiMapel.map((m) => ({ value: String(m.id), label: m.nama, ikon: BookOpen })),
-  ]
-
+/**
+ * Dropdown rombel & mapel. Hanya tampil bila guru mengajar lebih dari satu rombel/mapel.
+ * TODO(desain): dropdown ini tidak ada di desain baru; dipertahankan agar jadwal tetap bisa disaring.
+ */
+export function PilihanKelasMapel({ nilai, onChange, opsiKelas, opsiMapel }: PropsPilihan) {
   return (
-    <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-card p-4 shadow-sm">
-      <div role="tablist" aria-label="Pilih hari" className="flex flex-wrap gap-1">
-        <TabHari label="Semua Hari" aktif={nilai.hari === SEMUA} onClick={() => onChange({ ...nilai, hari: SEMUA })} />
-        {DAFTAR_HARI.map((hari) => (
-          <TabHari
-            key={hari}
-            label={LABEL_HARI[hari]}
-            aktif={nilai.hari === hari}
-            adalahHariIni={hari === hariIni}
-            onClick={() => onChange({ ...nilai, hari })}
-          />
-        ))}
-      </div>
-
-      <div className="flex flex-wrap gap-3">
-        <SelectFilter
-          judul="Pilih rombel"
-          value={nilai.idKelas}
-          onChange={(idKelas) => onChange({ ...nilai, idKelas })}
-          opsi={pilihanKelas}
-          nilaiSemua={SEMUA}
-        />
-        <SelectFilter
-          judul="Mata pelajaran"
-          value={nilai.idMapel}
-          onChange={(idMapel) => onChange({ ...nilai, idMapel })}
-          opsi={pilihanMapel}
-          nilaiSemua={SEMUA}
-        />
-      </div>
-    </div>
-  )
-}
-
-type PropsTab = { label: string; aktif: boolean; adalahHariIni?: boolean; onClick: () => void }
-
-function TabHari({ label, aktif, adalahHariIni = false, onClick }: PropsTab) {
-  return (
-    <button
-      type="button"
-      role="tab"
-      aria-selected={aktif}
-      onClick={onClick}
-      className={cn(
-        'inline-flex min-h-10 items-center gap-1.5 rounded-lg px-4 text-sm font-medium transition-colors',
-        aktif ? 'bg-primary text-primary-foreground' : 'hover:bg-muted',
+    <div className="flex flex-wrap gap-2.5">
+      {opsiKelas.length > 1 && (
+        <Select value={nilai.idKelas} onValueChange={(idKelas) => onChange({ ...nilai, idKelas })}>
+          <SelectTrigger aria-label="Pilih rombel" className="h-10! w-36 rounded-[10px] bg-card">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value={SEMUA}>Semua kelas</SelectItem>
+            {opsiKelas.map((k) => (
+              <SelectItem key={k.id} value={String(k.id)}>
+                Kelas {k.nama}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       )}
-    >
-      {label}
-      {adalahHariIni && <span className="size-1.5 rounded-full bg-accent-green" aria-label="hari ini" />}
-    </button>
+      {opsiMapel.length > 1 && (
+        <Select value={nilai.idMapel} onValueChange={(idMapel) => onChange({ ...nilai, idMapel })}>
+          <SelectTrigger aria-label="Pilih mata pelajaran" className="h-10! w-44 rounded-[10px] bg-card">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value={SEMUA}>Semua mapel</SelectItem>
+            {opsiMapel.map((m) => (
+              <SelectItem key={m.id} value={String(m.id)}>
+                {m.nama}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      )}
+    </div>
   )
 }

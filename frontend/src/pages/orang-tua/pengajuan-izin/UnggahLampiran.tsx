@@ -1,6 +1,5 @@
 import { useRef } from 'react'
-import { Paperclip, Upload } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { Paperclip, Upload, X } from 'lucide-react'
 import { formatUkuranFile } from '@/components/bersama/izin/izin'
 
 export const TIPE_LAMPIRAN = ['application/pdf', 'image/jpeg', 'image/png']
@@ -10,18 +9,13 @@ type Props = {
   file: File | null
   onPilih: (file: File) => void
   onHapus: () => void
-  /** Teks bantuan di bawah, mis. "Wajib untuk sakit lebih dari 2 hari". */
+  /** Teks di samping label, mis. "(opsional, JPG/PNG/PDF maks. 5 MB)". */
   keterangan: string
-  wajib: boolean
 }
 
-/** Kotak bergaris putus "Unggah Surat Keterangan": pilih / ganti / hapus satu file. */
-export function UnggahLampiran({ file, onPilih, onHapus, keterangan, wajib }: Props) {
+/** Kotak bergaris putus "Pilih file": pilih / ganti / hapus satu lampiran. */
+export function UnggahLampiran({ file, onPilih, onHapus, keterangan }: Props) {
   const inputRef = useRef<HTMLInputElement>(null)
-
-  function bukaPemilih() {
-    inputRef.current?.click()
-  }
 
   function saatDipilih(e: React.ChangeEvent<HTMLInputElement>) {
     const dipilih = e.target.files?.[0]
@@ -31,44 +25,43 @@ export function UnggahLampiran({ file, onPilih, onHapus, keterangan, wajib }: Pr
   }
 
   return (
-    <div>
-      <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
-        <label htmlFor="lampiran-izin" className="text-sm font-semibold">
-          Unggah Surat Keterangan / Dokumen {wajib && <span className="text-destructive">*</span>}
-        </label>
-        <span className="text-xs text-muted-foreground">PDF, JPG, PNG maks. 5MB</span>
-      </div>
-      <input id="lampiran-izin" ref={inputRef} type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" className="sr-only" onChange={saatDipilih} />
+    <div className="space-y-1.5">
+      <label htmlFor="lampiran-izin" className="text-sm font-medium">
+        Lampiran <span className="font-normal text-muted-foreground">{keterangan}</span>
+      </label>
+      <input
+        id="lampiran-izin"
+        ref={inputRef}
+        type="file"
+        accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"
+        className="sr-only"
+        onChange={saatDipilih}
+      />
 
       {file ? (
-        <div className="flex items-center gap-3 rounded-xl border border-dashed border-border bg-muted/40 px-4 py-3">
-          <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-badge-aktif text-primary">
-            <Paperclip className="size-4" />
-          </span>
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-semibold">{file.name}</p>
-            <p className="text-xs text-muted-foreground">Lampiran siap dikirim • {formatUkuranFile(file.size)}</p>
-          </div>
-          <Button type="button" variant="outline" size="sm" className="rounded-lg bg-card" onClick={bukaPemilih}>
-            Pilih File
-          </Button>
-          <Button type="button" variant="ghost" size="sm" className="text-destructive hover:text-destructive" onClick={onHapus}>
-            Hapus
-          </Button>
+        <div className="flex items-center gap-3 rounded-[10px] border border-dashed border-input px-3 py-2.5">
+          <Paperclip className="size-4 shrink-0 text-muted-foreground" />
+          <button type="button" onClick={() => inputRef.current?.click()} className="min-w-0 flex-1 text-left" title="Ganti file">
+            <p className="truncate text-sm font-medium">{file.name}</p>
+            <p className="text-xs text-muted-foreground">{formatUkuranFile(file.size)}</p>
+          </button>
+          <button
+            type="button"
+            onClick={onHapus}
+            aria-label="Hapus lampiran"
+            className="inline-flex size-8 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground"
+          >
+            <X className="size-4" />
+          </button>
         </div>
       ) : (
         <button
           type="button"
-          onClick={bukaPemilih}
-          className="flex w-full items-center gap-3 rounded-xl border border-dashed border-border bg-muted/40 px-4 py-4 text-left transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+          onClick={() => inputRef.current?.click()}
+          className="flex h-14 w-full items-center justify-center gap-2 rounded-[10px] border border-dashed border-input text-sm text-muted-foreground transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
         >
-          <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-lg bg-badge-aktif text-primary">
-            <Upload className="size-4" />
-          </span>
-          <span>
-            <span className="block text-sm font-semibold">Ketuk untuk memilih file PDF, JPG, PNG maks. 5MB</span>
-            <span className="block text-xs text-muted-foreground">{keterangan}</span>
-          </span>
+          <Upload className="size-4" />
+          Pilih file
         </button>
       )}
     </div>

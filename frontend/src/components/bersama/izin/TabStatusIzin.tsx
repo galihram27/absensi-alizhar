@@ -1,4 +1,4 @@
-import { cn } from '@/lib/utils'
+import { TabGaris } from '@/components/bersama/TabGaris'
 import type { JumlahPerStatus, StatusPengajuan } from '@/services/izinService'
 
 export type FilterStatus = StatusPengajuan | 'SEMUA'
@@ -10,40 +10,16 @@ const TAB: { nilai: FilterStatus; label: string }[] = [
   { nilai: 'SEMUA', label: 'Semua' },
 ]
 
+/** Tab "Semua" tidak diberi angka, seperti di desain. */
 function jumlahTab(nilai: FilterStatus, perStatus: JumlahPerStatus | null): number | null {
-  if (!perStatus) return null
-  if (nilai === 'SEMUA') return perStatus.MENUNGGU + perStatus.DISETUJUI + perStatus.DITOLAK
+  if (!perStatus || nilai === 'SEMUA') return null
   return perStatus[nilai]
 }
 
-/** Tab filter status pengajuan beserta jumlahnya. */
+/** Tab filter status pengajuan beserta jumlahnya, diletakkan di kepala kartu tabel. */
 export function TabStatusIzin({ nilai, perStatus, onUbah }: { nilai: FilterStatus; perStatus: JumlahPerStatus | null; onUbah: (n: FilterStatus) => void }) {
-  return (
-    <div className="flex flex-wrap gap-2" role="tablist" aria-label="Filter status pengajuan">
-      {TAB.map((tab) => {
-        const aktif = tab.nilai === nilai
-        const jumlah = jumlahTab(tab.nilai, perStatus)
-        return (
-          <button
-            key={tab.nilai}
-            type="button"
-            role="tab"
-            aria-selected={aktif}
-            onClick={() => onUbah(tab.nilai)}
-            className={cn(
-              'inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
-              aktif ? 'bg-primary text-primary-foreground' : 'bg-muted hover:bg-muted/70',
-            )}
-          >
-            {tab.label}
-            {jumlah !== null && (
-              <span className={cn('rounded-full px-2 py-0.5 text-xs', aktif ? 'bg-primary-foreground/20' : 'bg-card')}>{jumlah}</span>
-            )}
-          </button>
-        )
-      })}
-    </div>
-  )
+  const item = TAB.map((tab) => ({ ...tab, jumlah: jumlahTab(tab.nilai, perStatus) }))
+  return <TabGaris item={item} nilai={nilai} onUbah={onUbah} label="Filter status pengajuan" />
 }
 
 export function keStatusApi(filter: FilterStatus): StatusPengajuan | undefined {

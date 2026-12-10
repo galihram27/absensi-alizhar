@@ -1,14 +1,15 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
-import { ArrowLeft, CalendarDays, ChevronRight, Loader2, Lock } from 'lucide-react'
+import { ArrowLeft, ChevronLeft, Loader2, Lock } from 'lucide-react'
 import { toast } from 'sonner'
+import { Kartu } from '@/components/bersama/Kartu'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { getErrorMessage } from '@/lib/api'
-import { formatTanggalPanjang, formatWaktuRelatif } from '@/lib/format'
+import { formatWaktuRelatif } from '@/lib/format'
+import { formatTanggalBerhari } from '@/lib/tanggal'
+import { cn } from '@/lib/utils'
 import { ambilAbsensi, simpanAbsensi, type AbsensiSesi, type StatusPresensi } from '@/services/guruAmpuService'
-import { BarRekapTerkini } from './absensi/BarRekapTerkini'
-import { KartuKelasSesi } from './absensi/KartuKelasSesi'
 import { TabelPresensi } from './absensi/TabelPresensi'
 
 type PetaStatus = Map<number, StatusPresensi>
@@ -57,10 +58,13 @@ export default function AbsensiPelajaran() {
   const [status, setStatus] = useState<PetaStatus>(new Map())
   const [error, setError] = useState('')
   const [menyimpan, setMenyimpan] = useState(false)
+  // true bila ada pilihan di layar yang belum disimpan ke server.
+  const [adaPerubahan, setAdaPerubahan] = useState(false)
 
   const tampilkan = useCallback((hasil: AbsensiSesi) => {
     setData(hasil)
     setStatus(statusAwal(hasil))
+    setAdaPerubahan(false)
   }, [])
 
   useEffect(() => {
@@ -83,6 +87,7 @@ export default function AbsensiPelajaran() {
 
   function ubahStatus(idMurid: number, statusBaru: StatusPresensi) {
     setStatus((lama) => new Map(lama).set(idMurid, statusBaru))
+    setAdaPerubahan(true)
   }
 
   // Murid dengan izin yang sudah disetujui tidak ikut diubah menjadi Hadir.
@@ -94,6 +99,7 @@ export default function AbsensiPelajaran() {
       }
       return baru
     })
+    setAdaPerubahan(true)
   }
 
   async function simpan() {
@@ -113,10 +119,33 @@ export default function AbsensiPelajaran() {
     }
   }
 
+  const jumlah = hitungPerStatus(status)
+  const sesi = data.sesi
+
   return (
     <>
-      <KepalaHalaman tanggal={data.sesi.tanggal} pekanKe={data.pekanKe} />
-      <KartuKelasSesi sesi={data.sesi} jumlahSiswa={data.murid.length} terkunci={terkunci} />
+      <nav aria-label="Kembali" className="mb-2">
+        <Link to="/guru/jadwal" className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline">
+          <ChevronLeft className="size-3.5" />
+          Jadwal mengajar
+        </Link>
+      </nav>
+      <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="flex items-center gap-2 text-[22px] font-bold tracking-tight md:text-2xl">
+            Absensi Kelas {sesi.kelas.nama}
+            {terkunci && <Lock className="size-4 text-muted-foreground" aria-label="Terkunci" />}
+          </h1>
+          <p className="mt-0.5 text-sm text-muted-foreground">
+            {sesi.mapel.nama} · Jam {sesi.jamKeMulai}–{sesi.jamKeSelesai} ({sesi.jamMulai}–{sesi.jamSelesai}) · {formatTanggalBerhari(sesi.tanggal)} · {sesi.ruang.nama}
+          </p>
+        </div>
+        {!terkunci && (
+          <Button variant="outline" className="h-10 rounded-[10px] bg-card" onClick={tandaiSemuaHadir}>
+            Tandai semua hadir
+          </Button>
+        )}
+      </div>
 
       {terkunci && (
         // TODO(desain): batas waktu ubah absensi belum final (Pertanyaan Terbuka #17).
@@ -126,60 +155,70 @@ export default function AbsensiPelajaran() {
         </p>
       )}
 
-      <BarRekapTerkini jumlah={hitungPerStatus(status)} total={data.murid.length} terkunci={terkunci} onTandaiSemuaHadir={tandaiSemuaHadir} />
-
-      <section className="mb-6 rounded-xl bg-card shadow-sm">
-        <TabelPresensi murid={data.murid} status={status} onUbahStatus={ubahStatus} terkunci={terkunci} />
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t px-5 py-3 text-xs text-muted-foreground">
-          <span>
-            Menampilkan {data.murid.length} siswa kelas {data.sesi.kelas.nama}
-            {jumlahBelumDiisi > 0 && !terkunci && <span className="ml-1 font-medium text-destructive">• {jumlahBelumDiisi} belum diisi</span>}
-          </span>
-          {data.waktuSubmit && <span>Terakhir disimpan: {formatWaktuRelatif(data.waktuSubmit)}</span>}
+      <Kartu tanpaPadding className="mb-20 overflow-hidden md:mb-0">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-3">
+          <div className="flex flex-wrap gap-2">
+            <ChipJumlah jumlah={jumlah.HADIR} label="Hadir" kelas="bg-status-hadir/10 text-status-hadir-foreground" />
+            <ChipJumlah jumlah={jumlah.IZIN} label="Izin" kelas="bg-status-izin/12 text-status-izin-foreground" />
+            <ChipJumlah jumlah={jumlah.SAKIT} label="Sakit" kelas="bg-status-sakit/10 text-status-sakit-foreground" />
+            <ChipJumlah jumlah={jumlah.ALFA} label="Alfa" kelas="bg-status-alfa/10 text-status-alfa-foreground" />
+          </div>
+          <KeteranganSimpan terkunci={terkunci} adaPerubahan={adaPerubahan} waktuSubmit={data.waktuSubmit} jumlahBelumDiisi={jumlahBelumDiisi} />
         </div>
-      </section>
 
-      {/* Kedua tombol selalu satu baris (Simpan di kanan). Di HP tombol Kembali mengisi sisa lebar dan teksnya boleh dua baris. */}
-      <div className="flex justify-between gap-3">
-        <Button variant="outline" className="h-auto min-h-12 min-w-0 flex-1 bg-card px-3 leading-tight whitespace-normal sm:flex-none sm:px-5" onClick={() => navigate('/guru/jadwal')}>
-          <ArrowLeft className="size-4" />
-          Kembali ke Jadwal
+        <TabelPresensi murid={data.murid} status={status} onUbahStatus={ubahStatus} terkunci={terkunci} />
+
+        {/* Kaki kartu (layar lebar); di HP tombol pindah ke bar bawah yang menempel. */}
+        <div className="hidden items-center justify-between gap-3 border-t border-border px-5 py-3 md:flex">
+          <span className="text-[13px] text-muted-foreground">{data.murid.length} siswa</span>
+          {!terkunci && (
+            <div className="flex gap-2.5">
+              <Button variant="outline" className="h-10 rounded-[10px] bg-card" onClick={() => navigate('/guru/jadwal')}>
+                Batal
+              </Button>
+              <TombolSimpan menyimpan={menyimpan} onSimpan={() => void simpan()} />
+            </div>
+          )}
+        </div>
+      </Kartu>
+
+      <div className="fixed inset-x-0 bottom-0 z-30 flex gap-3 border-t border-border bg-card p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:hidden">
+        <Button variant="outline" className="h-12 rounded-xl bg-card px-4" onClick={() => navigate('/guru/jadwal')}>
+          <ChevronLeft className="size-4" />
+          Kembali
         </Button>
-        {!terkunci && (
-          <Button className="h-12 shrink-0 px-4 sm:px-8 sm:text-base" disabled={menyimpan} onClick={() => void simpan()}>
-            {menyimpan && <Loader2 className="size-4 animate-spin" />}
-            Simpan Absensi
-          </Button>
-        )}
+        {!terkunci && <TombolSimpan menyimpan={menyimpan} onSimpan={() => void simpan()} className="h-12 flex-1 rounded-xl" />}
       </div>
     </>
   )
 }
 
-function KepalaHalaman({ tanggal, pekanKe }: { tanggal: string; pekanKe: number | null }) {
+function TombolSimpan({ menyimpan, onSimpan, className }: { menyimpan: boolean; onSimpan: () => void; className?: string }) {
   return (
-    <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
-      <div>
-        <nav aria-label="Breadcrumb" className="mb-1.5 flex items-center gap-1 text-xs text-muted-foreground">
-          <Link to="/guru/jadwal" className="hover:text-foreground hover:underline">
-            Jadwal Mengajar
-          </Link>
-          <ChevronRight className="size-3" />
-          <span className="font-semibold text-primary">Input Presensi Sesi</span>
-        </nav>
-        <h1 className="text-2xl font-semibold md:text-3xl">Absensi Pelajaran</h1>
-        {/* TODO(desain): mockup menyebut "jurnal kegiatan belajar mengajar", tetapi belum ada isiannya (Pertanyaan Terbuka #20). */}
-        <p className="mt-1 text-sm text-muted-foreground md:text-base">Pengisian daftar presensi siswa per sesi mata pelajaran.</p>
-      </div>
-      <div className="flex items-center gap-3 rounded-lg bg-card px-4 py-2 shadow-sm">
-        <CalendarDays className="size-5 text-primary" />
-        <div className="leading-tight">
-          <p className="text-sm font-medium">{formatTanggalPanjang(`${tanggal}T00:00:00+07:00`)}</p>
-          {pekanKe && <p className="text-xs text-muted-foreground">Pekan Akademik Ke-{pekanKe}</p>}
-        </div>
-      </div>
-    </div>
+    <Button className={cn('h-10 rounded-[10px] px-5', className)} disabled={menyimpan} onClick={onSimpan}>
+      {menyimpan && <Loader2 className="size-4 animate-spin" />}
+      Simpan absensi
+    </Button>
   )
+}
+
+function ChipJumlah({ jumlah, label, kelas }: { jumlah: number; label: string; kelas: string }) {
+  return (
+    <span className={cn('inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold', kelas)}>
+      <span className="size-1.5 rounded-full bg-current" aria-hidden="true" />
+      {jumlah} {label}
+    </span>
+  )
+}
+
+type PropsKeterangan = { terkunci: boolean; adaPerubahan: boolean; waktuSubmit: string | null; jumlahBelumDiisi: number }
+
+/** Teks kecil di kanan: masih ada yang kosong / belum disimpan / kapan terakhir disimpan. */
+function KeteranganSimpan({ terkunci, adaPerubahan, waktuSubmit, jumlahBelumDiisi }: PropsKeterangan) {
+  if (!terkunci && jumlahBelumDiisi > 0) return <span className="text-xs font-medium text-destructive">{jumlahBelumDiisi} siswa belum diisi</span>
+  if (!terkunci && adaPerubahan) return <span className="text-xs text-muted-foreground">Belum disimpan</span>
+  if (waktuSubmit) return <span className="text-xs text-muted-foreground">Tersimpan {formatWaktuRelatif(waktuSubmit)}</span>
+  return <span className="text-xs text-muted-foreground">Belum disimpan</span>
 }
 
 function KerangkaMemuat() {

@@ -1,7 +1,6 @@
 import { CircleCheck, Clock, FileText, Home, LayoutGrid } from 'lucide-react'
 import { AnakTerpilihProvider, useAnakTerpilih } from '@/lib/AnakTerpilihContext'
 import { useAuth } from '@/lib/AuthContext'
-import { PemilihAnak } from './PemilihAnak'
 import { PortalShell, type GrupMenu, type ItemMenu } from './PortalShell'
 
 const GRUP_MENU: GrupMenu[] = [
@@ -32,18 +31,15 @@ export function OrangTuaLayout() {
 
 function IsiOrangTuaLayout() {
   const { user } = useAuth()
-  const { daftar, anak } = useAnakTerpilih()
+  const { anak } = useAnakTerpilih()
 
   const peran = anak ? `Wali ${anak.nama} · ${anak.kelas}` : 'Orang Tua'
-  // Pemilih anak hanya muncul bila orang tua punya lebih dari satu anak.
-  const tambahanHeader = daftar.length > 1 ? <PemilihAnak className="w-full lg:w-auto" /> : undefined
 
   return (
     <PortalShell
       labelPortal="Portal Orang Tua"
       grupMenu={GRUP_MENU}
       pengguna={{ nama: user?.nama ?? '', peran }}
-      tambahanHeader={tambahanHeader}
       tampilkanBantuan
       navBawah={NAV_BAWAH}
     />

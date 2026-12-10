@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router'
 import { CalendarDays } from 'lucide-react'
 import { KotakError } from '@/components/bersama/KotakError'
 import { PageHeader } from '@/components/bersama/PageHeader'
+import { PemilihAnak } from '@/components/layout/PemilihAnak'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { useAnakTerpilih } from '@/lib/AnakTerpilihContext'
 import { getErrorMessage } from '@/lib/api'
@@ -97,6 +98,7 @@ export default function RiwayatPresensi() {
         subjudul={`Rekap kehadiran harian, waktu tiba di gerbang, dan rincian jam pelajaran ananda ${anak.nama} (${anak.kelas})`}
         aksi={
           <>
+            <PemilihAnak />
             <Select value={bulan} onValueChange={(v) => setParams({ bulan: v })}>
               <SelectTrigger aria-label="Periode bulan" className="h-10 min-w-48 rounded-lg bg-card data-[size=default]:h-10">
                 <CalendarDays className="size-4 text-primary" />

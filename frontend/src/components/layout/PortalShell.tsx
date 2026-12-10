@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { useState } from 'react'
 import { matchPath, NavLink, Outlet, useLocation, useNavigate } from 'react-router'
 import { GraduationCap, LogOut, Menu, type LucideIcon } from 'lucide-react'
 import { BannerModeDemo } from '@/components/bersama/BannerModeDemo'
@@ -22,15 +22,13 @@ type Props = {
   grupMenu: GrupMenu[]
   /** Nama & keterangan peran di pojok kanan atas. */
   pengguna: { nama: string; peran: string }
-  /** Elemen tambahan di topbar (mis. pemilih anak). Di HP tampil di bawah bar hijau. */
-  tambahanHeader?: ReactNode
   /** Kotak "Butuh bantuan?" di bawah sidebar (tidak perlu untuk admin). */
   tampilkanBantuan?: boolean
   /** Khusus Orang Tua: navigasi bawah di layar < 1024px menggantikan menu samping. */
   navBawah?: ItemMenu[]
 }
 
-export function PortalShell({ labelPortal, grupMenu, pengguna, tambahanHeader, tampilkanBantuan = false, navBawah }: Props) {
+export function PortalShell({ labelPortal, grupMenu, pengguna, tampilkanBantuan = false, navBawah }: Props) {
   const [drawerTerbuka, setDrawerTerbuka] = useState(false)
   const semuaMenu = grupMenu.flatMap((grup) => grup.item)
   // Di HP judul bar mengikuti label menu bawah bila ada (mis. "Beranda"), agar sama dengan yang terlihat.
@@ -64,9 +62,7 @@ export function PortalShell({ labelPortal, grupMenu, pengguna, tambahanHeader, t
           onBukaMenu={() => setDrawerTerbuka(true)}
           pengguna={pengguna}
         />
-        {tambahanHeader && <div className="border-b border-border bg-card px-4 py-2.5 lg:hidden">{tambahanHeader}</div>}
-
-        <Topbar menu={semuaMenu} pengguna={pengguna} tambahanHeader={tambahanHeader} />
+        <Topbar menu={semuaMenu} pengguna={pengguna} />
 
         <BannerModeDemo />
 
@@ -174,13 +170,12 @@ function ItemNav({ item, onKlik }: { item: ItemMenu; onKlik: () => void }) {
 }
 
 /** Bar putih di atas konten (desktop): pencarian menu, tahun ajaran, notifikasi, dan akun. */
-function Topbar({ menu, pengguna, tambahanHeader }: { menu: ItemMenu[]; pengguna: Props['pengguna']; tambahanHeader?: ReactNode }) {
+function Topbar({ menu, pengguna }: { menu: ItemMenu[]; pengguna: Props['pengguna'] }) {
   const tahunAjaran = useTahunAjaran()
   return (
     <header className="sticky top-0 z-20 hidden h-[68px] items-center justify-between gap-4 border-b border-border bg-card/95 px-8 backdrop-blur lg:flex">
       <CariMenu menu={menu} />
       <div className="flex shrink-0 items-center gap-3.5">
-        {tambahanHeader}
         {tahunAjaran && <span className="hidden text-[13px] text-muted-foreground xl:inline">{tahunAjaran.label}</span>}
         <NotifikasiBell />
         <span className="h-9 w-px bg-border" aria-hidden="true" />

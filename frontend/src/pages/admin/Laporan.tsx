@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router'
+import { Download, Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { PageHeader } from '@/components/bersama/PageHeader'
+import { Button } from '@/components/ui/button'
 import { getErrorMessage } from '@/lib/api'
 import { awalBulanIni, formatTanggalSingkat, tanggalHariIni } from '@/lib/tanggal'
 import { daftarKelas, type Kelas } from '@/services/dataSekolahService'
@@ -54,12 +56,12 @@ function keFilterApi(f: FilterLayar): FilterLaporan {
 
 function namaFilterKelas(f: FilterLayar, semuaKelas: Kelas[]): string {
   if (f.tipe === 'aktivitas') return 'Semua pengguna'
-  if (f.kelas.startsWith('t-')) return `Seluruh Kelas ${f.kelas.slice(2)}`
+  if (f.kelas.startsWith('t-')) return `Seluruh kelas ${f.kelas.slice(2)}`
   if (f.kelas.startsWith('k-')) {
     const kelas = semuaKelas.find((k) => k.id === Number(f.kelas.slice(2)))
     return kelas ? `Kelas ${kelas.namaKelas}` : 'Kelas terpilih'
   }
-  return 'Seluruh Tingkat (VII–IX)'
+  return 'Semua kelas'
 }
 
 export default function Laporan() {
@@ -138,7 +140,7 @@ export default function Laporan() {
     }
   }
 
-  const keteranganPeriode = `Periode ${formatTanggalSingkat(diterapkan.dari)} – ${formatTanggalSingkat(diterapkan.sampai)} • ${namaFilterKelas(diterapkan, semuaKelas)}`
+  const keteranganPeriode = `${formatTanggalSingkat(diterapkan.dari)} – ${formatTanggalSingkat(diterapkan.sampai)} · ${namaFilterKelas(diterapkan, semuaKelas)}`
   // Tampilkan tabel sesuai tipe yang DITERAPKAN (bukan yang baru dipilih di form).
   const hasilTipeIni = hasil?.tipe === diterapkan.tipe ? hasil : null
   const propsTabel = {
@@ -152,26 +154,21 @@ export default function Laporan() {
   return (
     <>
       <PageHeader
-        eyebrow="Arsip & Ekspor Resmi"
-        eyebrowChip
-        konteks="SMP Islam Al-Izhar Pondok Labu"
-        judul="Laporan Presensi & Kedisiplinan"
-        subjudul="Rekapitulasi kehadiran dan ekspor laporan resmi sekolah"
-        tampilkanTanggal
+        judul="Laporan"
+        subjudul="Rekap kehadiran dan keterlambatan untuk periode tertentu."
+        aksi={
+          <div className="flex gap-2.5">
+            <TombolUnduh format="pdf" label="PDF" mengunduh={mengunduh} onUnduh={(f) => void unduhLaporan(f)} />
+            <TombolUnduh format="xlsx" label="Excel" mengunduh={mengunduh} onUnduh={(f) => void unduhLaporan(f)} />
+          </div>
+        }
       />
 
-      <KartuFilterLaporan
-        draf={draf}
-        onUbahDraf={setDraf}
-        semuaKelas={semuaKelas}
-        mengunduh={mengunduh}
-        onTampilkan={tampilkan}
-        onUnduh={(format) => void unduhLaporan(format)}
-      />
+      <KartuFilterLaporan draf={draf} onUbahDraf={setDraf} semuaKelas={semuaKelas} onTampilkan={tampilkan} />
 
       {draf.tipe !== diterapkan.tipe && (
         <p className="mb-3 text-xs text-muted-foreground">
-          Tekan <strong>Tampilkan Laporan</strong> untuk melihat laporan {LABEL_TIPE[draf.tipe]}.
+          Tekan <strong>Tampilkan</strong> untuk melihat laporan {LABEL_TIPE[draf.tipe].toLowerCase()}.
         </p>
       )}
 
@@ -189,5 +186,22 @@ export default function Laporan() {
       {diterapkan.tipe === 'aktivitas' && <TabelAktivitas {...propsTabel} hasil={hasilTipeIni?.tipe === 'aktivitas' ? hasilTipeIni.data : null} />}
       {diterapkan.tipe === 'izin' && <TabelIzin {...propsTabel} hasil={hasilTipeIni?.tipe === 'izin' ? hasilTipeIni.data : null} />}
     </>
+  )
+}
+
+type PropsUnduh = {
+  format: FormatEkspor
+  label: string
+  mengunduh: FormatEkspor | null
+  onUnduh: (format: FormatEkspor) => void
+}
+
+/** Tombol unduh laporan yang sedang ditampilkan (PDF/Excel). */
+function TombolUnduh({ format, label, mengunduh, onUnduh }: PropsUnduh) {
+  return (
+    <Button variant="outline" className="h-10 rounded-[10px] bg-card" onClick={() => onUnduh(format)} disabled={mengunduh !== null}>
+      {mengunduh === format ? <Loader2 className="size-4 animate-spin" /> : <Download className="size-4" />}
+      {label}
+    </Button>
   )
 }

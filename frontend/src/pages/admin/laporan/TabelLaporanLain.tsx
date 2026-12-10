@@ -3,10 +3,10 @@ import { formatWaktuRelatif } from '@/lib/format'
 import { formatTanggalSingkat } from '@/lib/tanggal'
 import { cn } from '@/lib/utils'
 import type { BarisAktivitas, BarisIzin, BarisKeterlambatan, Halaman } from '@/services/laporanService'
-import { KartuLaporanHP, kelasBaris, KerangkaTabelLaporan } from './KerangkaTabelLaporan'
+import { KartuLaporanHP, KerangkaTabelLaporan } from './KerangkaTabelLaporan'
 
-// TODO(desain): tabel Keterlambatan, Aktivitas Sistem, dan Pengajuan Izin belum ada di mockup;
-// mengikuti gaya tabel "Pratinjau Rekapitulasi Per Rombel".
+// TODO(desain): tabel Keterlambatan, Aktivitas Sistem, dan Pengajuan Izin tidak digambar di desain;
+// mengikuti gaya tabel "Rekap per rombel".
 
 type PropsDasar<T> = {
   hasil: Halaman<T> | null
@@ -31,9 +31,9 @@ export function TabelKeterlambatan(props: PropsDasar<BarisKeterlambatan>) {
   const { hasil } = props
   return (
     <KerangkaTabelLaporan
-      judul="Daftar Keterlambatan Siswa"
+      judul="Keterlambatan siswa"
       keterangan={props.keteranganPeriode}
-      chip={hasil ? `Total: ${hasil.total} Catatan` : undefined}
+      chip={hasil ? `${hasil.total} catatan` : undefined}
       kolom={[{ judul: 'No' }, { judul: 'Tanggal & Jam Tiba' }, { judul: 'Siswa' }, { judul: 'Kelas' }, { judul: 'Guru Piket' }, { judul: 'Pembinaan' }]}
       hasil={hasil}
       jumlahBaris={hasil?.data.length ?? 0}
@@ -59,18 +59,18 @@ export function TabelKeterlambatan(props: PropsDasar<BarisKeterlambatan>) {
       ))}
     >
       {hasil?.data.map((b, i) => (
-        <tr key={b.id} className={kelasBaris(i)}>
-          <td className="px-4 py-3.5 text-muted-foreground">{String(nomorAwal(hasil) + i + 1).padStart(2, '0')}</td>
-          <td className="px-4 py-3.5">
+        <tr key={b.id}>
+          <td className="px-5 py-3 text-muted-foreground">{String(nomorAwal(hasil) + i + 1).padStart(2, '0')}</td>
+          <td className="px-5 py-3">
             {formatTanggalSingkat(b.tanggal)} • <span className="font-medium text-destructive">{b.jamDatang} WIB</span>
           </td>
-          <td className="px-4 py-3.5">
+          <td className="px-5 py-3">
             <p className="font-semibold">{b.nama}</p>
             <p className="text-xs text-muted-foreground">NIS: {b.nis}</p>
           </td>
-          <td className="px-4 py-3.5">{b.kelas}</td>
-          <td className="px-4 py-3.5 text-muted-foreground">{b.guruPiket}</td>
-          <td className="px-4 py-3.5">
+          <td className="px-5 py-3">{b.kelas}</td>
+          <td className="px-5 py-3 text-muted-foreground">{b.guruPiket}</td>
+          <td className="px-5 py-3">
             <BadgePembinaan baris={b} />
           </td>
         </tr>
@@ -91,9 +91,9 @@ export function TabelAktivitas(props: PropsDasar<BarisAktivitas>) {
   const { hasil } = props
   return (
     <KerangkaTabelLaporan
-      judul="Log Aktivitas Sistem"
+      judul="Aktivitas sistem"
       keterangan={props.keteranganPeriode}
-      chip={hasil ? `Total: ${hasil.total} Aktivitas` : undefined}
+      chip={hasil ? `${hasil.total} aktivitas` : undefined}
       kolom={[{ judul: 'No' }, { judul: 'Waktu' }, { judul: 'Pelaku' }, { judul: 'Jenis' }, { judul: 'Deskripsi' }]}
       hasil={hasil}
       jumlahBaris={hasil?.data.length ?? 0}
@@ -105,7 +105,7 @@ export function TabelAktivitas(props: PropsDasar<BarisAktivitas>) {
       kartuHP={hasil?.data.map((a) => (
         <KartuLaporanHP key={a.id}>
           <div className="flex items-start justify-between gap-3">
-            <span className="rounded-full bg-card px-2.5 py-0.5 text-xs font-medium">{a.labelJenis}</span>
+            <span className="rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium">{a.labelJenis}</span>
             <span className="shrink-0 text-xs text-muted-foreground">{formatWaktuRelatif(a.waktu)}</span>
           </div>
           <p>{a.deskripsi}</p>
@@ -114,14 +114,14 @@ export function TabelAktivitas(props: PropsDasar<BarisAktivitas>) {
       ))}
     >
       {hasil?.data.map((a, i) => (
-        <tr key={a.id} className={kelasBaris(i)}>
-          <td className="px-4 py-3.5 text-muted-foreground">{String(nomorAwal(hasil) + i + 1).padStart(2, '0')}</td>
-          <td className="px-4 py-3.5 whitespace-nowrap text-muted-foreground">{formatWaktuRelatif(a.waktu)}</td>
-          <td className="px-4 py-3.5 font-medium">{a.pelaku}</td>
-          <td className="px-4 py-3.5">
+        <tr key={a.id}>
+          <td className="px-5 py-3 text-muted-foreground">{String(nomorAwal(hasil) + i + 1).padStart(2, '0')}</td>
+          <td className="px-5 py-3 whitespace-nowrap text-muted-foreground">{formatWaktuRelatif(a.waktu)}</td>
+          <td className="px-5 py-3 font-medium">{a.pelaku}</td>
+          <td className="px-5 py-3">
             <span className="rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium whitespace-nowrap">{a.labelJenis}</span>
           </td>
-          <td className="px-4 py-3.5">{a.deskripsi}</td>
+          <td className="px-5 py-3">{a.deskripsi}</td>
         </tr>
       ))}
     </KerangkaTabelLaporan>
@@ -138,9 +138,9 @@ export function TabelIzin(props: PropsDasar<BarisIzin>) {
   const { hasil } = props
   return (
     <KerangkaTabelLaporan
-      judul="Daftar Pengajuan Izin & Sakit"
+      judul="Pengajuan izin & sakit"
       keterangan={props.keteranganPeriode}
-      chip={hasil ? `Total: ${hasil.total} Pengajuan` : undefined}
+      chip={hasil ? `${hasil.total} pengajuan` : undefined}
       kolom={[{ judul: 'No' }, { judul: 'Siswa' }, { judul: 'Jenis' }, { judul: 'Tanggal Izin' }, { judul: 'Orang Tua' }, { judul: 'Status' }]}
       hasil={hasil}
       jumlahBaris={hasil?.data.length ?? 0}
@@ -169,22 +169,22 @@ export function TabelIzin(props: PropsDasar<BarisIzin>) {
       ))}
     >
       {hasil?.data.map((z, i) => (
-        <tr key={z.id} className={kelasBaris(i)}>
-          <td className="px-4 py-3.5 text-muted-foreground">{String(nomorAwal(hasil) + i + 1).padStart(2, '0')}</td>
-          <td className="px-4 py-3.5">
+        <tr key={z.id}>
+          <td className="px-5 py-3 text-muted-foreground">{String(nomorAwal(hasil) + i + 1).padStart(2, '0')}</td>
+          <td className="px-5 py-3">
             <p className="font-semibold">{z.nama}</p>
             <p className="text-xs text-muted-foreground">
               NIS: {z.nis} • {z.kelas}
             </p>
           </td>
-          <td className="px-4 py-3.5">
+          <td className="px-5 py-3">
             <JenisIzin baris={z} />
           </td>
-          <td className="px-4 py-3.5 whitespace-nowrap">
+          <td className="px-5 py-3 whitespace-nowrap">
             {tanggalIzin(z)}
           </td>
-          <td className="px-4 py-3.5 text-muted-foreground">{z.orangTua}</td>
-          <td className="px-4 py-3.5">
+          <td className="px-5 py-3 text-muted-foreground">{z.orangTua}</td>
+          <td className="px-5 py-3">
             <BadgeStatusIzin baris={z} />
             {z.verifikator && <p className="mt-1 text-xs text-muted-foreground">oleh {z.verifikator}</p>}
           </td>

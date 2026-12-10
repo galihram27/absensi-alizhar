@@ -1,14 +1,22 @@
 import { Link } from 'react-router'
-import { Plus } from 'lucide-react'
-import { ChipTanggal } from '@/components/bersama/ChipTanggal'
-import { useWaktuServer } from '@/hooks/useWaktuServer'
-import { ambilDashboard } from '@/services/guruPiketService'
+import { BookOpen, Clock, Plus, TriangleAlert } from 'lucide-react'
+import { KartuStatistik } from '@/components/bersama/KartuStatistik'
 import { KotakError } from '@/components/bersama/KotakError'
+import { PageHeader } from '@/components/bersama/PageHeader'
+import { Button } from '@/components/ui/button'
+import { useWaktuServer } from '@/hooks/useWaktuServer'
+import { formatTanggalPanjang } from '@/lib/format'
+import { ambilDashboard, type ItemKeterlambatan } from '@/services/guruPiketService'
 import { statusDiLayar } from './bersama/pembinaan'
 import { useAntreanPiket } from './bersama/useAntreanPiket'
-import { KartuKeterlambatanTerbaru } from './dashboard/KartuKeterlambatanTerbaru'
-import { KartuPembinaanPerpus } from './dashboard/KartuPembinaanPerpus'
-import { KpiPiket } from './dashboard/KpiPiket'
+import { TabelHariIni } from './dashboard/TabelHariIni'
+
+/** "1 arahan BK · 1 panggilan orang tua" */
+function rincianTindakLanjut(daftar: ItemKeterlambatan[]): string {
+  const arahanBk = daftar.filter((d) => d.tindakLanjut === 'ARAHAN_BK').length
+  const panggilanOrtu = daftar.filter((d) => d.tindakLanjut === 'PANGGILAN_ORTU').length
+  return `${arahanBk} arahan BK · ${panggilanOrtu} panggilan orang tua`
+}
 
 export default function DashboardPiket() {
   const sekarang = useWaktuServer()
@@ -16,46 +24,57 @@ export default function DashboardPiket() {
 
   const batasMasuk = antrean?.batasMasuk ?? '07:00'
   const durasiMenit = antrean?.durasiPembinaanMenit ?? 20
-  const sedangPembinaan = antrean ? antrean.daftar.filter((d) => statusDiLayar(d, sekarang) === 'SEDANG').length : null
+  const daftar = antrean?.daftar ?? null
+  const sedangPembinaan = daftar ? daftar.filter((d) => statusDiLayar(d, sekarang) === 'SEDANG').length : null
+  const perluTindakLanjut = daftar ? daftar.filter((d) => d.tindakLanjut !== null).length : null
 
   return (
     <>
-      <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold md:text-3xl">Dashboard Guru Piket</h1>
-          <p className="mt-1 text-sm text-muted-foreground">Pemantauan kedisiplinan gerbang, rekap keterlambatan harian, dan pembinaan siswa</p>
-        </div>
-        <div className="flex flex-wrap items-center gap-3">
-          <ChipTanggal />
-          <Link
-            to="/piket/catat"
-            className="inline-flex h-10 items-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground hover:bg-primary/90"
-          >
-            <Plus className="size-4" />
-            Catat Siswa Terlambat
-          </Link>
-        </div>
-      </div>
+      <PageHeader
+        judul="Piket Hari Ini"
+        subjudul={`${formatTanggalPanjang(sekarang)} · batas masuk ${batasMasuk}`}
+        aksi={
+          <Button asChild className="h-10 rounded-[10px]">
+            <Link to="/piket/catat">
+              <Plus className="size-4" />
+              Catat terlambat
+            </Link>
+          </Button>
+        }
+      />
 
       {error && <KotakError pesan={error} onCobaLagi={() => void muat()} />}
       {antrean && !antrean.pencatatan.boleh && (
-        // TODO(desain): pemberitahuan di luar hari piket tidak ada di mockup.
-        <p className="mb-6 rounded-xl bg-badge-peringatan p-3 text-sm text-badge-peringatan-foreground">{antrean.pencatatan.alasan}</p>
+        // TODO(desain): pemberitahuan di luar hari piket tidak ada di desain.
+        <p className="mb-5 rounded-xl bg-badge-peringatan p-3 text-sm text-badge-peringatan-foreground">{antrean.pencatatan.alasan}</p>
       )}
 
-      <KpiPiket terlambatHariIni={antrean?.daftar.length ?? null} sedangPembinaan={sedangPembinaan} batasMasuk={batasMasuk} durasiMenit={durasiMenit} />
-
-      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
-        <KartuKeterlambatanTerbaru daftar={antrean?.daftar ?? null} sekarang={sekarang} batasMasuk={batasMasuk} />
-        <KartuPembinaanPerpus
-          daftar={antrean?.daftar ?? null}
-          sekarang={sekarang}
-          durasiMenit={durasiMenit}
-          bolehMenyelesaikan={antrean?.pencatatan.boleh ?? false}
-          idSedangDiselesaikan={idSedangDiselesaikan}
-          onSelesai={(item) => void selesaikan(item)}
+      <div className="mb-5 grid gap-4 sm:grid-cols-3">
+        <KartuStatistik label="Terlambat hari ini" nilai={daftar ? String(daftar.length) : null} ikon={Clock} warna="oranye" />
+        <KartuStatistik
+          label="Sedang pembinaan"
+          nilai={sedangPembinaan === null ? null : String(sedangPembinaan)}
+          keterangan={`selesai otomatis setelah ${durasiMenit} menit`}
+          ikon={BookOpen}
+          warna="kuning"
+        />
+        {/* TODO(desain): desain menghitung "bulan ini", tetapi data dashboard hanya berisi keterlambatan hari ini. */}
+        <KartuStatistik
+          label="Perlu tindak lanjut hari ini"
+          nilai={perluTindakLanjut === null ? null : String(perluTindakLanjut)}
+          keterangan={daftar ? rincianTindakLanjut(daftar) : undefined}
+          ikon={TriangleAlert}
+          warna="oranye"
         />
       </div>
+
+      <TabelHariIni
+        daftar={daftar}
+        sekarang={sekarang}
+        bolehMenyelesaikan={antrean?.pencatatan.boleh ?? false}
+        idSedangDiselesaikan={idSedangDiselesaikan}
+        onSelesai={(item) => void selesaikan(item)}
+      />
     </>
   )
 }

@@ -1,14 +1,13 @@
 import { useState } from 'react'
-import { Loader2, Send } from 'lucide-react'
+import { Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
-import { StatusBadge } from '@/components/bersama/StatusBadge'
+import { Kartu, KepalaKartu } from '@/components/bersama/Kartu'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { getErrorMessage } from '@/lib/api'
 import { tanggalHariIni } from '@/lib/tanggal'
 import { ajukanIzin, type Regulasi } from '@/services/izinService'
 import type { Anak } from '@/services/portalOrangTuaService'
-import { AvatarMurid } from '../bersama/KartuMurid'
 import { PilihanJenis } from './PilihanJenis'
 import { UnggahLampiran } from './UnggahLampiran'
 import { lampiranWajib, PANJANG_MAKS_ALASAN, periksaFile, periksaIsian, tanggalMulaiPalingAwal, type IsianIzin } from './validasi'
@@ -19,10 +18,11 @@ function isianKosong(): IsianIzin {
 }
 
 // min-w-0: input tanggal punya lebar minimum bawaan browser yang bisa mendorong form keluar layar 390px.
-const KELAS_INPUT = 'h-11 min-w-0 rounded-xl bg-muted/60 px-3 md:px-4'
+const KELAS_INPUT = 'h-11 min-w-0 rounded-[10px] bg-card px-3'
 
 type Props = { anak: Anak; regulasi: Regulasi; onTerkirim: () => void }
 
+/** Kartu "Ajukan baru": jenis, tanggal, alasan, lampiran, lalu kirim ke wali kelas. */
 export function FormPengajuan({ anak, regulasi, onTerkirim }: Props) {
   const [isian, setIsian] = useState<IsianIzin>(isianKosong)
   const [mengirim, setMengirim] = useState(false)
@@ -51,37 +51,31 @@ export function FormPengajuan({ anak, regulasi, onTerkirim }: Props) {
     setMengirim(true)
     try {
       await ajukanIzin({ idMurid: anak.id, ...isian, alasan: isian.alasan.trim() })
-      toast.success('Permohonan izin terkirim dan menunggu verifikasi wali kelas.')
+      toast.success('Pengajuan terkirim dan menunggu verifikasi wali kelas.')
       setIsian(isianKosong())
       onTerkirim()
     } catch (err) {
-      toast.error(getErrorMessage(err, 'Gagal mengirim permohonan izin.'))
+      toast.error(getErrorMessage(err, 'Gagal mengirim pengajuan izin.'))
     } finally {
       setMengirim(false)
     }
   }
 
   const keteranganLampiran = wajibLampiran
-    ? `Wajib untuk sakit lebih dari ${regulasi.maksHariSakitTanpaLampiran} hari`
-    : `Opsional • Wajib untuk sakit lebih dari ${regulasi.maksHariSakitTanpaLampiran} hari`
+    ? `(wajib untuk sakit lebih dari ${regulasi.maksHariSakitTanpaLampiran} hari, JPG/PNG/PDF maks. 5 MB)`
+    : '(opsional, JPG/PNG/PDF maks. 5 MB)'
 
   return (
-    <form onSubmit={kirim} className="space-y-6 rounded-xl bg-card p-4 shadow-sm md:p-6" noValidate>
-      <div className="hidden items-center gap-3 rounded-xl border px-4 py-3 md:flex">
-        <AvatarMurid nama={anak.nama} className="size-10 text-sm" />
-        <p className="min-w-0 flex-1 truncate text-sm">
-          <span className="font-semibold">{anak.nama}</span>
-          <span className="text-muted-foreground"> • Kelas {anak.kelas} • NIS: {anak.nis}</span>
-        </p>
-        <StatusBadge aktif={anak.aktif} />
-      </div>
+    <Kartu tanpaPadding className="overflow-hidden">
+      <KepalaKartu judul="Ajukan baru" />
+      <form onSubmit={kirim} className="space-y-4 p-5" noValidate>
+        <PilihanJenis nilai={isian.jenis} onUbah={(jenis) => ubah('jenis', jenis)} />
 
-      <PilihanJenis nilai={isian.jenis} onUbah={(jenis) => ubah('jenis', jenis)} />
-
-      <div>
-        <div className="grid grid-cols-2 gap-3 md:gap-4">
+        <div className="grid grid-cols-2 gap-3">
           <div className="min-w-0 space-y-1.5">
-            <label htmlFor="tanggal-mulai" className="text-sm font-semibold">Tanggal Mulai</label>
+            <label htmlFor="tanggal-mulai" className="text-sm font-medium">
+              Dari<span className="hidden sm:inline"> tanggal</span>
+            </label>
             <Input
               id="tanggal-mulai"
               type="date"
@@ -93,7 +87,9 @@ export function FormPengajuan({ anak, regulasi, onTerkirim }: Props) {
             />
           </div>
           <div className="min-w-0 space-y-1.5">
-            <label htmlFor="tanggal-selesai" className="text-sm font-semibold">Tanggal Selesai</label>
+            <label htmlFor="tanggal-selesai" className="text-sm font-medium">
+              Sampai<span className="hidden sm:inline"> tanggal</span>
+            </label>
             <Input
               id="tanggal-selesai"
               type="date"
@@ -105,48 +101,41 @@ export function FormPengajuan({ anak, regulasi, onTerkirim }: Props) {
             />
           </div>
         </div>
-        <p className="mt-2 text-xs text-muted-foreground">
-          Izin sakit lebih dari <strong>{regulasi.maksHariSakitTanpaLampiran} hari</strong> wajib menyertakan surat dokter/keterangan
-          pendukung; izin terencana dianjurkan diajukan H-1.
-        </p>
-      </div>
 
-      <div className="space-y-1.5">
-        <div className="flex items-baseline justify-between">
-          <label htmlFor="alasan-izin" className="text-sm font-semibold">Alasan &amp; Penjelasan Rinci</label>
-          <span className="text-xs text-muted-foreground tabular-nums">
-            {isian.alasan.length}/{PANJANG_MAKS_ALASAN}
-          </span>
+        <div className="space-y-1.5">
+          <div className="flex items-baseline justify-between">
+            <label htmlFor="alasan-izin" className="text-sm font-medium">
+              Alasan
+            </label>
+            <span className="text-xs text-muted-foreground tabular-nums">
+              {isian.alasan.length}/{PANJANG_MAKS_ALASAN}
+            </span>
+          </div>
+          <textarea
+            id="alasan-izin"
+            rows={3}
+            maxLength={PANJANG_MAKS_ALASAN}
+            value={isian.alasan}
+            onChange={(e) => ubah('alasan', e.target.value)}
+            placeholder="mis. Demam dan batuk sejak semalam."
+            className="w-full resize-none rounded-[10px] border border-input bg-card px-3 py-2.5 text-sm outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+            required
+          />
         </div>
-        <textarea
-          id="alasan-izin"
-          rows={3}
-          maxLength={PANJANG_MAKS_ALASAN}
-          value={isian.alasan}
-          onChange={(e) => ubah('alasan', e.target.value)}
-          placeholder="Contoh: Ananda mengalami demam dan batuk sejak semalam, disarankan beristirahat di rumah."
-          className="w-full resize-none rounded-xl border border-input bg-muted/60 px-4 py-3 text-sm outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
-          required
-        />
-      </div>
 
-      <UnggahLampiran
-        file={isian.lampiran}
-        onPilih={pilihFile}
-        onHapus={() => ubah('lampiran', null)}
-        keterangan={keteranganLampiran}
-        wajib={wajibLampiran}
-      />
+        <UnggahLampiran file={isian.lampiran} onPilih={pilihFile} onHapus={() => ubah('lampiran', null)} keterangan={keteranganLampiran} />
 
-      <div className="flex flex-col-reverse gap-3 md:flex-row md:justify-end">
-        <Button type="button" variant="outline" className="h-11 rounded-xl px-5 font-semibold" onClick={() => setIsian(isianKosong())} disabled={mengirim}>
-          Batal / Reset
+        <Button type="submit" className="h-11 w-full rounded-[10px]" disabled={mengirim || !anak.aktif}>
+          {mengirim && <Loader2 className="size-4 animate-spin" />}
+          Kirim pengajuan
         </Button>
-        <Button type="submit" className="h-11 rounded-xl px-5 font-semibold" disabled={mengirim || !anak.aktif}>
-          {mengirim ? <Loader2 className="size-4 animate-spin" /> : <Send className="size-4" />}
-          Kirim Permohonan Izin
-        </Button>
-      </div>
-    </form>
+
+        {/* TODO(desain): aturan pengajuan dan kontak pos piket tidak ada di desain; diringkas menjadi catatan kecil. */}
+        <p className="text-xs text-muted-foreground">
+          Pengajuan paling jauh {regulasi.maksHariMundur} hari ke belakang. Sakit lebih dari {regulasi.maksHariSakitTanpaLampiran} hari wajib
+          melampirkan surat dokter.{regulasi.kontakPosPiket && ` Pertanyaan: pos piket ${regulasi.kontakPosPiket}.`}
+        </p>
+      </form>
+    </Kartu>
   )
 }

@@ -1,14 +1,13 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useTahunAjaran } from '@/components/bersama/ChipTahunAjaran'
+import { Kartu } from '@/components/bersama/Kartu'
+import { KotakError } from '@/components/bersama/KotakError'
 import { PageHeader } from '@/components/bersama/PageHeader'
-import { Button } from '@/components/ui/button'
 import { getErrorMessage } from '@/lib/api'
-import { useAuth } from '@/lib/AuthContext'
-import { formatTanggalPanjang, LABEL_HARI } from '@/lib/format'
+import { formatTanggalSingkat, tambahHari } from '@/lib/tanggal'
 import { ambilJadwal, type FilterJadwal as FilterApi, type Hari, type JadwalGuru } from '@/services/guruAmpuService'
-import { KartuDaftarSesi } from './bersama/KartuDaftarSesi'
-import { FilterJadwal, SEMUA, type NilaiFilter } from './jadwal/FilterJadwal'
-import { KpiJadwal } from './jadwal/KpiJadwal'
+import { PilihanKelasMapel, SEMUA, TabHari, type NilaiFilter } from './jadwal/FilterJadwal'
+import { TabelJadwal } from './jadwal/TabelJadwal'
 
 const INTERVAL_MUAT_ULANG_MS = 30_000
 const HARI_DARI_INDEKS: (Hari | null)[] = [null, 'SENIN', 'SELASA', 'RABU', 'KAMIS', 'JUMAT', null]
@@ -20,6 +19,14 @@ function hariSekolahIni(): Hari | null {
   return HARI_DARI_INDEKS[indeks] ?? null
 }
 
+/** "07 Des 2026 – 11 Des 2026": Senin s.d. Jumat pekan yang memuat tanggal (YYYY-MM-DD) ini. */
+function rentangPekan(tanggal: string): string {
+  const hariKe = new Date(`${tanggal}T00:00:00Z`).getUTCDay() // 0 = Minggu
+  const mundurKeSenin = hariKe === 0 ? -6 : 1 - hariKe
+  const senin = tambahHari(tanggal, mundurKeSenin)
+  return `${formatTanggalSingkat(senin)} – ${formatTanggalSingkat(tambahHari(senin, 4))}`
+}
+
 function keFilterApi(nilai: NilaiFilter): FilterApi {
   return {
     hari: nilai.hari === SEMUA ? undefined : nilai.hari,
@@ -28,11 +35,11 @@ function keFilterApi(nilai: NilaiFilter): FilterApi {
   }
 }
 
+// TODO(desain): tombol pekan sebelumnya/berikutnya di desain belum didukung backend; jadwal selalu pekan berjalan.
 export default function JadwalMengajar() {
-  const { user } = useAuth()
   const tahunAjaran = useTahunAjaran()
   const hariIni = hariSekolahIni()
-  // Awalnya menampilkan hari ini; di akhir pekan langsung "Semua Hari".
+  // Awalnya menampilkan hari ini; di akhir pekan langsung "Semua hari".
   const [filter, setFilter] = useState<NilaiFilter>({ hari: hariIni ?? SEMUA, idKelas: SEMUA, idMapel: SEMUA })
   const [data, setData] = useState<JadwalGuru | null>(null)
   const [error, setError] = useState('')
@@ -53,50 +60,24 @@ export default function JadwalMengajar() {
     return () => window.clearInterval(id)
   }, [muat])
 
+  const bagianSubjudul = []
+  if (tahunAjaran?.pekanKe) bagianSubjudul.push(`Pekan ke-${tahunAjaran.pekanKe}`)
+  if (data) bagianSubjudul.push(rentangPekan(data.tanggal))
+
   return (
     <>
       <PageHeader
-        eyebrow={tahunAjaran ? `Tahun Akademik ${tahunAjaran.nama}` : 'Tahun Akademik'}
-        konteks={tahunAjaran ? `Semester ${tahunAjaran.semester === 'GANJIL' ? 'Ganjil' : 'Genap'}` : undefined}
-        judul="Jadwal Mengajar Mingguan"
-        subjudul={user?.nama}
-        tampilkanTanggal
+        judul="Jadwal Mengajar"
+        subjudul={bagianSubjudul.join(' · ') || undefined}
+        aksi={<PilihanKelasMapel nilai={filter} onChange={setFilter} opsiKelas={data?.opsiKelas ?? []} opsiMapel={data?.opsiMapel ?? []} />}
       />
 
-      {error && (
-        <div role="alert" className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-destructive/10 p-4 text-sm text-destructive">
-          {error}
-          <Button variant="outline" size="sm" onClick={() => void muat()}>
-            Coba lagi
-          </Button>
-        </div>
-      )}
+      {error && <KotakError pesan={error} onCobaLagi={() => void muat()} />}
 
-      <KpiJadwal data={data} />
-
-      <FilterJadwal nilai={filter} onChange={setFilter} hariIni={hariIni} opsiKelas={data?.opsiKelas ?? []} opsiMapel={data?.opsiMapel ?? []} />
-
-      <KartuDaftarSesi
-        judul={judulDaftar(filter.hari, hariIni)}
-        subjudul={subjudulDaftar(filter.hari, data)}
-        sesi={data?.sesi ?? null}
-        hariIni={data?.tanggal ?? ''}
-        pesanKosong="Tidak ada jadwal mengajar untuk filter ini."
-        tampilkanHari={filter.hari === SEMUA}
-      />
+      <Kartu tanpaPadding className="overflow-hidden">
+        <TabHari nilai={filter} onChange={setFilter} />
+        <TabelJadwal sesi={data?.sesi ?? null} hariIni={data?.tanggal ?? ''} tampilkanHari={filter.hari === SEMUA} />
+      </Kartu>
     </>
   )
-}
-
-function judulDaftar(hari: NilaiFilter['hari'], hariIni: Hari | null): string {
-  if (hari === SEMUA) return 'Jadwal Mengajar Pekan Ini'
-  if (hari === hariIni) return 'Jadwal Pelajaran Hari Ini'
-  return `Jadwal Pelajaran Hari ${LABEL_HARI[hari]}`
-}
-
-/** Tanggal hari terpilih pada pekan berjalan, diambil dari sesi pertama hasil API. */
-function subjudulDaftar(hari: NilaiFilter['hari'], data: JadwalGuru | null): string {
-  if (hari === SEMUA) return 'Senin – Jum\'at pekan berjalan'
-  const tanggalSesi = data?.sesi[0]?.tanggal
-  return tanggalSesi ? formatTanggalPanjang(`${tanggalSesi}T00:00:00+07:00`) : LABEL_HARI[hari]
 }

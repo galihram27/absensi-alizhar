@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { KotakError } from '@/components/bersama/KotakError'
 import { PageHeader } from '@/components/bersama/PageHeader'
+import { PemilihAnak } from '@/components/layout/PemilihAnak'
 import { Skeleton } from '@/components/ui/skeleton'
 import { usePolling } from '@/hooks/usePolling'
 import { useAnakTerpilih } from '@/lib/AnakTerpilihContext'
@@ -68,6 +69,7 @@ export default function KehadiranPresensi() {
         aksiDiBawah
         aksi={
           <>
+            <PemilihAnak />
             <PemilihTanggal tanggal={tanggal} onUbah={gantiTanggal} />
             <TombolAjukanIzin className="hidden lg:inline-flex" />
           </>

@@ -47,9 +47,9 @@ export default function PilihSesiAbsensi() {
   }
 
   return (
-    <section className="flex flex-col items-center gap-3 rounded-xl bg-card px-6 py-16 text-center shadow-sm">
+    <section className="flex flex-col items-center gap-3 rounded-xl border border-border bg-card px-6 py-16 text-center shadow-xs">
       <CalendarX2 className="size-12 text-muted-foreground opacity-60" />
-      <h1 className="text-xl font-semibold">Tidak ada jadwal mengajar hari ini</h1>
+      <h1 className="text-xl font-bold">Tidak ada jadwal mengajar hari ini</h1>
       <p className="max-w-md text-sm text-muted-foreground">
         Absensi pelajaran hanya dapat diisi pada hari sesi berlangsung. Lihat jadwal pekan ini atau riwayat absensi yang sudah tersimpan.
       </p>

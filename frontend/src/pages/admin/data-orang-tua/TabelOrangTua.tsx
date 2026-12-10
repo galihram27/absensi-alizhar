@@ -1,4 +1,6 @@
-import { MessageSquareText, Pencil, Users } from 'lucide-react'
+import type { ReactNode } from 'react'
+import { MessageSquareText, Users } from 'lucide-react'
+import { Kartu } from '@/components/bersama/Kartu'
 import { Pagination } from '@/components/bersama/Pagination'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -7,6 +9,8 @@ import { tautanWhatsApp } from '@/lib/whatsapp'
 import type { DaftarOrangTua, OrangTua } from '@/services/orangTuaService'
 
 type Props = {
+  /** Kotak pencarian + filter kelas di atas tabel. */
+  alat: ReactNode
   hasil: DaftarOrangTua | null
   memuat: boolean
   error: string
@@ -16,10 +20,12 @@ type Props = {
   onCobaLagi: () => void
 }
 
-/** Kartu berisi tabel "Data Orang Tua & Wali Murid" + paginasi. */
+/** Satu kartu berisi alat pencarian, tabel orang tua, dan paginasi. */
 export function TabelOrangTua(props: Props) {
   return (
-    <section className="rounded-xl bg-card p-4 shadow-sm md:p-5">
+    <Kartu tanpaPadding className="overflow-hidden">
+      <div className="border-b border-border px-5 py-4">{props.alat}</div>
+
       <IsiDaftar {...props} />
 
       {props.hasil && props.hasil.total > 0 && (
@@ -27,11 +33,12 @@ export function TabelOrangTua(props: Props) {
           page={props.hasil.page}
           limit={props.hasil.limit}
           total={props.hasil.total}
-          satuan="data wali murid"
+          satuan="orang tua"
           onGantiHalaman={props.onGantiHalaman}
+          className="border-t border-border px-5 py-3"
         />
       )}
-    </section>
+    </Kartu>
   )
 }
 
@@ -49,9 +56,9 @@ function IsiDaftar({ hasil, memuat, error, adaFilter, onEdit, onCobaLagi }: Prop
 
   if (memuat || !hasil) {
     return (
-      <div className="space-y-2">
+      <div className="space-y-3 p-5">
         {[1, 2, 3, 4].map((i) => (
-          <Skeleton key={i} className="h-16 w-full rounded-xl" />
+          <Skeleton key={i} className="h-10 w-full" />
         ))}
       </div>
     )
@@ -67,29 +74,30 @@ function IsiDaftar({ hasil, memuat, error, adaFilter, onEdit, onCobaLagi }: Prop
     )
   }
 
-  const nomorAwal = (hasil.page - 1) * hasil.limit
-  // Di HP tabel harus digeser dan tombol aksi tersembunyi, jadi tiap orang tua ditampilkan sebagai kartu.
+  // Di HP tabel harus digeser, jadi tiap orang tua ditampilkan sebagai baris daftar.
   return (
     <>
-      <ul className="space-y-3 md:hidden">
+      <ul className="divide-y divide-border md:hidden">
         {hasil.data.map((ortu) => (
-          <KartuOrangTuaHP key={ortu.id} ortu={ortu} onEdit={() => onEdit(ortu)} />
+          <BarisOrangTuaHP key={ortu.id} ortu={ortu} onEdit={() => onEdit(ortu)} />
         ))}
       </ul>
       <div className="hidden overflow-x-auto md:block">
-        <table className="w-full min-w-[820px] border-separate border-spacing-y-2 text-sm">
-          <thead className="text-left text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-            <tr>
-              <th className="px-4 py-2">No</th>
-              <th className="px-4 py-2">Nama Orang Tua</th>
-              <th className="px-4 py-2">No. WhatsApp / HP</th>
-              <th className="px-4 py-2">Anak yang Terhubung</th>
-              <th className="px-4 py-2 text-right">Aksi</th>
+        <table className="w-full min-w-[820px] text-sm">
+          <thead>
+            <tr className="border-b border-border bg-muted/50 text-left text-xs text-muted-foreground">
+              <th className="px-5 py-2.5 font-semibold">Nama orang tua</th>
+              <th className="px-5 py-2.5 font-semibold">NIK</th>
+              <th className="px-5 py-2.5 font-semibold">No. HP</th>
+              <th className="px-5 py-2.5 font-semibold">Anak terhubung</th>
+              <th className="px-5 py-2.5">
+                <span className="sr-only">Aksi</span>
+              </th>
             </tr>
           </thead>
-          <tbody>
-            {hasil.data.map((ortu, i) => (
-              <BarisOrangTua key={ortu.id} nomor={nomorAwal + i + 1} ortu={ortu} onEdit={() => onEdit(ortu)} />
+          <tbody className="divide-y divide-border">
+            {hasil.data.map((ortu) => (
+              <BarisOrangTua key={ortu.id} ortu={ortu} onEdit={() => onEdit(ortu)} />
             ))}
           </tbody>
         </table>
@@ -98,21 +106,28 @@ function IsiDaftar({ hasil, memuat, error, adaFilter, onEdit, onCobaLagi }: Prop
   )
 }
 
-function BarisOrangTua({ nomor, ortu, onEdit }: { nomor: number; ortu: OrangTua; onEdit: () => void }) {
-  const sel = 'bg-muted px-4 py-3.5 align-middle'
+function NamaDanEmail({ ortu }: { ortu: OrangTua }) {
+  return (
+    <>
+      <p className="font-semibold">{ortu.nama}</p>
+      <p className="text-xs text-muted-foreground">{ortu.email ?? 'Email belum diisi'}</p>
+    </>
+  )
+}
 
+function BarisOrangTua({ ortu, onEdit }: { ortu: OrangTua; onEdit: () => void }) {
   return (
     <tr>
-      <td className={`${sel} rounded-l-xl text-muted-foreground`}>{String(nomor).padStart(2, '0')}</td>
-      <td className={sel}>
-        <p className="font-semibold">{ortu.nama}</p>
-        <p className="text-xs text-muted-foreground">{ortu.email ?? 'Email belum diisi'}</p>
+      <td className="px-5 py-3">
+        <NamaDanEmail ortu={ortu} />
       </td>
-      <td className={`${sel} whitespace-nowrap`}>{formatNoHp(ortu.noHp)}</td>
-      <td className={sel}>
+      {/* NIK sudah disamarkan oleh backend (3171********0001). */}
+      <td className="px-5 py-3 font-mono text-xs">{ortu.nik}</td>
+      <td className="px-5 py-3 whitespace-nowrap tabular-nums">{formatNoHp(ortu.noHp)}</td>
+      <td className="px-5 py-3">
         <DaftarAnak ortu={ortu} />
       </td>
-      <td className={`${sel} rounded-r-xl`}>
+      <td className="px-5 py-3">
         <div className="flex justify-end gap-2">
           <TombolAksi ortu={ortu} onEdit={onEdit} />
         </div>
@@ -121,34 +136,36 @@ function BarisOrangTua({ nomor, ortu, onEdit }: { nomor: number; ortu: OrangTua;
   )
 }
 
-function KartuOrangTuaHP({ ortu, onEdit }: { ortu: OrangTua; onEdit: () => void }) {
+function BarisOrangTuaHP({ ortu, onEdit }: { ortu: OrangTua; onEdit: () => void }) {
   return (
-    <li className="space-y-3 rounded-xl bg-muted p-4 text-sm">
-      <div>
-        <p className="font-semibold">{ortu.nama}</p>
-        <p className="text-xs text-muted-foreground">{ortu.email ?? 'Email belum diisi'}</p>
-        <p className="text-xs text-muted-foreground">HP: {formatNoHp(ortu.noHp)}</p>
+    <li className="space-y-2 px-5 py-3.5 text-sm">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <NamaDanEmail ortu={ortu} />
+          <p className="text-xs text-muted-foreground">HP: {formatNoHp(ortu.noHp)}</p>
+        </div>
+        <div className="flex shrink-0 gap-2">
+          <TombolAksi ortu={ortu} onEdit={onEdit} />
+        </div>
       </div>
-      <div>
-        <p className="mb-1.5 text-xs text-muted-foreground">Anak yang terhubung:</p>
-        <DaftarAnak ortu={ortu} />
-      </div>
-      <div className="grid grid-cols-2 gap-2">
-        <TombolAksi ortu={ortu} onEdit={onEdit} />
-      </div>
+      <DaftarAnak ortu={ortu} />
     </li>
   )
 }
 
+/** Anak pertama tebal, anak berikutnya di baris kecil di bawahnya. */
 function DaftarAnak({ ortu }: { ortu: OrangTua }) {
+  const [pertama, ...lainnya] = ortu.anak
+  if (!pertama) return <span className="text-muted-foreground">Belum terhubung</span>
   return (
-    <div className="flex flex-wrap gap-1.5">
-      {ortu.anak.length === 0 && <span className="text-xs text-muted-foreground">Belum terhubung</span>}
-      {ortu.anak.map((anak) => (
-        <span key={anak.id} className="inline-flex items-center gap-1.5 rounded-full bg-card px-3 py-1 text-xs font-medium">
-          <span className="size-2 rounded-full bg-primary" aria-hidden="true" />
-          {anak.nama} • {anak.kelas}
-        </span>
+    <div>
+      <p>
+        {pertama.nama} · {pertama.kelas}
+      </p>
+      {lainnya.map((anak) => (
+        <p key={anak.id} className="text-xs text-muted-foreground">
+          {anak.nama} · {anak.kelas}
+        </p>
       ))}
     </div>
   )
@@ -156,29 +173,23 @@ function DaftarAnak({ ortu }: { ortu: OrangTua }) {
 
 function TombolAksi({ ortu, onEdit }: { ortu: OrangTua; onEdit: () => void }) {
   const tautanWa = tautanWhatsApp(ortu.noHp)
+  // TODO(desain): desain baru hanya punya tombol "Edit"; tombol WhatsApp dipertahankan sebagai ikon kecil.
   return (
     <>
-      <Button variant="outline" size="sm" className="bg-card" onClick={onEdit}>
-        <Pencil className="size-3.5" />
-        Edit
-      </Button>
-      {tautanWa ? (
-        <Button size="sm" asChild>
-          <a href={tautanWa} target="_blank" rel="noopener noreferrer" aria-label={`Hubungi ${ortu.nama} via WhatsApp`}>
-            <MessageSquareText className="size-3.5" />
-            Hubungi
+      {tautanWa && (
+        <Button variant="outline" size="icon" className="size-8 rounded-lg bg-card" asChild>
+          <a href={tautanWa} target="_blank" rel="noopener noreferrer" aria-label={`Hubungi ${ortu.nama} via WhatsApp`} title="Hubungi via WhatsApp">
+            <MessageSquareText className="size-4" />
           </a>
         </Button>
-      ) : (
-        <Button size="sm" disabled title="Nomor HP belum diisi">
-          <MessageSquareText className="size-3.5" />
-          Hubungi
-        </Button>
       )}
+      <Button variant="outline" size="sm" className="h-8 rounded-lg bg-card" onClick={onEdit}>
+        Edit
+      </Button>
     </>
   )
 }
 
-function KotakPesan({ children }: { children: React.ReactNode }) {
-  return <div className="rounded-xl bg-muted px-4 py-12 text-center text-sm">{children}</div>
+function KotakPesan({ children }: { children: ReactNode }) {
+  return <div className="px-5 py-12 text-center text-sm">{children}</div>
 }

@@ -1,66 +1,38 @@
 import { useCallback, useEffect, useState } from 'react'
-import { CircleCheck, CircleDashed, CircleSlash, GraduationCap, Plus, Search, ShieldCheck, Users, UsersRound } from 'lucide-react'
+import { Plus, Search } from 'lucide-react'
 import { toast } from 'sonner'
 import { DialogKonfirmasi } from '@/components/bersama/DialogKonfirmasi'
 import { DialogPasswordSementara } from '@/components/bersama/DialogPasswordSementara'
 import { PageHeader } from '@/components/bersama/PageHeader'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { SelectFilter, type OpsiFilter } from '@/components/bersama/SelectFilter'
+import { TabGaris, type ItemTab } from '@/components/bersama/TabGaris'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { getErrorMessage } from '@/lib/api'
 import { useAuth } from '@/lib/AuthContext'
-import { formatJam } from '@/lib/format'
 import type { Role } from '@/services/authService'
 import { daftar, resetPassword, type Akun, type DaftarAkun, type StatusAkun } from '@/services/akunService'
 import { DialogTambahAkun } from './kelola-akun/DialogTambahAkun'
 import { DialogUbahAkun } from './kelola-akun/DialogUbahAkun'
-import { KartuRingkasanAkun } from './kelola-akun/KartuRingkasanAkun'
 import { TabelAkun } from './kelola-akun/TabelAkun'
 
 const AKUN_PER_HALAMAN = 10
 const JEDA_PENCARIAN_MS = 300
-// Mockup: "Diperbarui otomatis • Real-time" → dimuat ulang tiap 60 detik (tanpa WebSocket).
+// Daftar akun dimuat ulang tiap 60 detik (tanpa WebSocket).
 const INTERVAL_MUAT_ULANG_MS = 60_000
 const SEMUA = 'semua'
 
 type PasswordUntukDitampilkan = { password: string; caraLogin: string }
 
-/** Pilihan filter role, lengkap dengan jumlah akun dari kartu ringkasan. */
-function opsiRole(ringkasan: DaftarAkun['ringkasan'] | undefined): OpsiFilter[] {
+/** Tab peran beserta jumlah akunnya (dari ringkasan backend). */
+function tabPeran(ringkasan: DaftarAkun['ringkasan'] | undefined): ItemTab<string>[] {
   return [
-    { value: SEMUA, label: 'Semua Role', keterangan: 'Tampilkan seluruh akun', ikon: UsersRound, jumlah: ringkasan?.total },
-    {
-      value: 'GURU',
-      label: 'Guru',
-      keterangan: 'Guru ampu & guru piket',
-      ikon: GraduationCap,
-      warnaIkon: 'bg-badge-guru text-badge-guru-foreground',
-      jumlah: ringkasan?.guru,
-    },
-    {
-      value: 'ORANG_TUA',
-      label: 'Orang Tua',
-      keterangan: 'Login memakai NIK',
-      ikon: Users,
-      warnaIkon: 'bg-badge-orang-tua text-badge-orang-tua-foreground',
-      jumlah: ringkasan?.orangTua,
-    },
-    {
-      value: 'ADMIN',
-      label: 'Admin',
-      keterangan: 'Tata usaha sekolah',
-      ikon: ShieldCheck,
-      warnaIkon: 'bg-badge-admin text-badge-admin-foreground',
-      jumlah: ringkasan?.admin,
-    },
+    { nilai: SEMUA, label: 'Semua', jumlah: ringkasan?.total },
+    { nilai: 'GURU', label: 'Guru', jumlah: ringkasan?.guru },
+    { nilai: 'ORANG_TUA', label: 'Orang tua', jumlah: ringkasan?.orangTua },
+    { nilai: 'ADMIN', label: 'Admin', jumlah: ringkasan?.admin },
   ]
 }
-
-const OPSI_STATUS: OpsiFilter[] = [
-  { value: SEMUA, label: 'Semua Status', keterangan: 'Aktif dan nonaktif', ikon: CircleDashed },
-  { value: 'AKTIF', label: 'Aktif', keterangan: 'Bisa login', ikon: CircleCheck, warnaIkon: 'bg-badge-aktif text-badge-aktif-foreground' },
-  { value: 'NONAKTIF', label: 'Nonaktif', keterangan: 'Tidak bisa login', ikon: CircleSlash, warnaIkon: 'bg-badge-nonaktif text-badge-nonaktif-foreground' },
-]
 
 export default function KelolaAkun() {
   const { user } = useAuth()
@@ -72,7 +44,6 @@ export default function KelolaAkun() {
   const [hasil, setHasil] = useState<DaftarAkun | null>(null)
   const [memuat, setMemuat] = useState(true)
   const [error, setError] = useState('')
-  const [diperbaruiPukul, setDiperbaruiPukul] = useState('')
 
   const [dialogTambahTerbuka, setDialogTambahTerbuka] = useState(false)
   const [akunDiubah, setAkunDiubah] = useState<Akun | null>(null)
@@ -103,7 +74,6 @@ export default function KelolaAkun() {
         limit: AKUN_PER_HALAMAN,
       })
       setHasil(data)
-      setDiperbaruiPukul(formatJam(new Date()))
     } catch (err) {
       setError(getErrorMessage(err, 'Gagal memuat daftar akun.'))
     } finally {
@@ -145,44 +115,47 @@ export default function KelolaAkun() {
   return (
     <>
       <PageHeader
-        eyebrow="Manajemen Akses"
-        eyebrowChip
-        konteks="SMP Islam Al-Izhar Pondok Labu"
-        judul="Kelola Akun Pengguna"
-        subjudul="Atur hak akses dan status akun Guru, Orang Tua, dan Admin"
-        tampilkanTanggal
+        judul="Kelola Akun"
+        subjudul="Akun login untuk admin, guru, dan orang tua."
         aksi={
-          <Button className="h-11 rounded-xl" onClick={() => setDialogTambahTerbuka(true)}>
+          <Button className="h-10 rounded-[10px]" onClick={() => setDialogTambahTerbuka(true)}>
             <Plus className="size-4" />
-            Tambah Akun Baru
+            Buat akun
           </Button>
         }
       />
 
-      <KartuRingkasanAkun ringkasan={hasil?.ringkasan ?? null} />
-
-      <section className="mb-6 flex flex-wrap gap-3 rounded-xl bg-card p-4 shadow-sm">
-        <div className="relative min-w-60 flex-1">
-          <Search className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            value={pencarian}
-            onChange={(e) => setPencarian(e.target.value)}
-            placeholder="Cari nama, email, atau username..."
-            aria-label="Cari nama, email, atau username"
-            className="h-11 rounded-xl border-0 bg-muted pl-11"
-          />
-        </div>
-        <SelectFilter value={role} onChange={setRole} judul="Filter role" nilaiSemua={SEMUA} opsi={opsiRole(hasil?.ringkasan)} />
-        <SelectFilter value={status} onChange={setStatus} judul="Filter status" nilaiSemua={SEMUA} opsi={OPSI_STATUS} />
-      </section>
-
       <TabelAkun
+        tab={<TabGaris item={tabPeran(hasil?.ringkasan)} nilai={role} onUbah={setRole} label="Filter peran" />}
+        alat={
+          <div className="flex flex-wrap gap-2.5">
+            <div className="relative min-w-0 flex-1 sm:w-72 sm:flex-none">
+              <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                value={pencarian}
+                onChange={(e) => setPencarian(e.target.value)}
+                placeholder="Cari nama, email, atau username"
+                aria-label="Cari nama, email, atau username"
+                className="h-10 rounded-[10px] bg-card pl-9"
+              />
+            </div>
+            <Select value={status} onValueChange={setStatus}>
+              <SelectTrigger aria-label="Filter status" className="h-10! w-36 rounded-[10px] bg-card">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={SEMUA}>Semua status</SelectItem>
+                <SelectItem value="AKTIF">Aktif</SelectItem>
+                <SelectItem value="NONAKTIF">Nonaktif</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        }
         hasil={hasil}
         memuat={memuat}
         error={error}
         adaFilter={pencarianAktif !== '' || role !== SEMUA || status !== SEMUA}
         idAkunSaya={user?.id}
-        diperbaruiPukul={diperbaruiPukul}
         onEdit={setAkunDiubah}
         onResetPassword={setAkunDireset}
         onGantiHalaman={setHalaman}

@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { FileSearch } from 'lucide-react'
+import { Kartu, KepalaKartu } from '@/components/bersama/Kartu'
 import { Pagination } from '@/components/bersama/Pagination'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -7,7 +8,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 type Props = {
   judul: string
   keterangan: string
-  /** Chip di kanan judul, mis. "Total: 6 Rombel". */
+  /** Jumlah data di kanan judul, mis. "27 rombel". */
   chip?: string
   kolom: { judul: string; rataKanan?: boolean }[]
   /** null = masih memuat pertama kali */
@@ -29,21 +30,22 @@ export function KerangkaTabelLaporan(props: Props) {
   const { hasil } = props
 
   return (
-    <section className="rounded-xl bg-card p-5 shadow-sm md:p-6">
-      <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h2 className="text-lg font-semibold">{props.judul}</h2>
-          <p className="text-xs text-muted-foreground">{props.keterangan}</p>
-        </div>
-        {props.chip && <span className="rounded-full bg-muted px-3 py-1 text-xs font-medium">{props.chip}</span>}
-      </div>
+    <Kartu tanpaPadding className="overflow-hidden">
+      <KepalaKartu judul={props.judul} kanan={props.chip ? `${props.keterangan} · ${props.chip}` : props.keterangan} />
 
       <IsiDaftar {...props} />
 
       {hasil && hasil.total > 0 && (
-        <Pagination page={hasil.page} limit={hasil.limit} total={hasil.total} satuan={props.satuan} onGantiHalaman={props.onGantiHalaman} />
+        <Pagination
+          page={hasil.page}
+          limit={hasil.limit}
+          total={hasil.total}
+          satuan={props.satuan}
+          onGantiHalaman={props.onGantiHalaman}
+          className="border-t border-border px-5 py-3"
+        />
       )}
-    </section>
+    </Kartu>
   )
 }
 
@@ -61,7 +63,7 @@ function IsiDaftar({ hasil, jumlahBaris, memuat, error, kolom, onCobaLagi, child
 
   if (memuat && !hasil) {
     return (
-      <div className="space-y-2">
+      <div className="space-y-3 p-5">
         {[1, 2, 3, 4, 5].map((i) => (
           <Skeleton key={i} className="h-10 w-full" />
         ))}
@@ -79,22 +81,22 @@ function IsiDaftar({ hasil, jumlahBaris, memuat, error, kolom, onCobaLagi, child
     )
   }
 
-  // Di HP tabel lebar harus digeser dan sebagian kolom tersembunyi, jadi tiap baris ditampilkan sebagai kartu.
+  // Di HP tabel lebar harus digeser, jadi tiap baris ditampilkan sebagai baris daftar.
   return (
     <>
-      <ul className="space-y-3 md:hidden">{kartuHP}</ul>
-      <div className="hidden overflow-x-auto rounded-xl md:block">
+      <ul className="divide-y divide-border md:hidden">{kartuHP}</ul>
+      <div className="hidden overflow-x-auto md:block">
         <table className="w-full min-w-[820px] text-sm">
-          <thead className="bg-surface text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-            <tr>
+          <thead>
+            <tr className="border-b border-border bg-muted/50 text-xs text-muted-foreground">
               {kolom.map((k) => (
-                <th key={k.judul} className={`px-4 py-3.5 ${k.rataKanan ? 'text-right' : 'text-left'}`}>
+                <th key={k.judul} className={`px-5 py-2.5 font-semibold ${k.rataKanan ? 'text-right' : 'text-left'}`}>
                   {k.judul}
                 </th>
               ))}
             </tr>
           </thead>
-          <tbody>{children}</tbody>
+          <tbody className="divide-y divide-border">{children}</tbody>
         </table>
       </div>
     </>
@@ -102,15 +104,10 @@ function IsiDaftar({ hasil, jumlahBaris, memuat, error, kolom, onCobaLagi, child
 }
 
 function KotakPesan({ children }: { children: ReactNode }) {
-  return <div className="px-4 py-12 text-center text-sm">{children}</div>
+  return <div className="px-5 py-12 text-center text-sm">{children}</div>
 }
 
-/** Satu kartu laporan di HP (dipakai keempat tabel laporan). */
+/** Satu baris laporan di HP (dipakai keempat tabel laporan). */
 export function KartuLaporanHP({ children }: { children: ReactNode }) {
-  return <li className="space-y-2 rounded-xl bg-muted p-4 text-sm">{children}</li>
-}
-
-/** Kelas baris tabel bergaris (baris genap sedikit abu), seperti mockup. */
-export function kelasBaris(indeks: number): string {
-  return indeks % 2 === 1 ? 'bg-muted/50' : ''
+  return <li className="space-y-2 px-5 py-3.5 text-sm">{children}</li>
 }
