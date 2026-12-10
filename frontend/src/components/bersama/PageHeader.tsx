@@ -24,7 +24,7 @@ export function PageHeader({ eyebrow, konteks, eyebrowChip, judul, subjudul, tam
   return (
     <div
       className={cn(
-        'mb-6 flex gap-4',
+        'mb-5 flex gap-4',
         aksiDiBawah ? 'flex-col items-start' : 'flex-wrap items-end justify-between',
         className,
       )}
@@ -50,8 +50,8 @@ export function PageHeader({ eyebrow, konteks, eyebrowChip, judul, subjudul, tam
             )}
           </p>
         )}
-        <h1 className="text-2xl font-semibold text-foreground md:text-3xl">{judul}</h1>
-        {subjudul && <p className="mt-1 text-sm text-muted-foreground md:text-base">{subjudul}</p>}
+        <h1 className="text-[22px] font-bold tracking-tight text-foreground md:text-2xl">{judul}</h1>
+        {subjudul && <p className="mt-0.5 text-sm text-muted-foreground">{subjudul}</p>}
       </div>
       {(tampilkanTanggal || aksi) && (
         <div className="flex flex-wrap items-center gap-3">

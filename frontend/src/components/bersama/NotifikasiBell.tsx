@@ -57,7 +57,7 @@ export function NotifikasiBell({ className, terang = false }: { className?: stri
         aria-label={label}
         className={cn(
           'relative inline-flex size-10 items-center justify-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring',
-          terang ? 'bg-white/15 text-white hover:bg-white/25' : 'text-foreground hover:bg-muted',
+          terang ? 'text-white hover:bg-white/15' : 'border border-border bg-card text-foreground hover:bg-muted',
           className,
         )}
       >

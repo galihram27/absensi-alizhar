@@ -4,7 +4,6 @@ import { Loader2 } from 'lucide-react'
 import { AdminLayout } from '@/components/layout/AdminLayout'
 import { GuruLayout } from '@/components/layout/GuruLayout'
 import { OrangTuaLayout } from '@/components/layout/OrangTuaLayout'
-import { PiketLayout } from '@/components/layout/PiketLayout'
 import { useAuth } from '@/lib/AuthContext'
 import GantiPassword from '@/pages/publik/GantiPassword'
 import { Terlarang, TidakDitemukan } from '@/pages/publik/HalamanStatus'
@@ -114,7 +113,7 @@ export const router = createBrowserRouter([
   },
   {
     path: '/piket',
-    element: <ProtectedRoute roles={['GURU']} syarat={(u) => u.isGuruPiket}><PiketLayout /></ProtectedRoute>,
+    element: <ProtectedRoute roles={['GURU']} syarat={(u) => u.isGuruPiket}><GuruLayout /></ProtectedRoute>,
     children: [
       { index: true, element: <DashboardPiket /> },
       { path: 'catat', element: <CatatKeterlambatan /> },

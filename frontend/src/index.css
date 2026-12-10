@@ -130,18 +130,18 @@
     --primary-strong: #185A36;
 
     /* Status kehadiran: warna utama (titik/garis) + teks di atas latar mudanya */
-    --status-hadir: #16A34A;
-    --status-hadir-foreground: #15803D;
-    --status-terlambat: #F97316;
-    --status-terlambat-foreground: #C2410C;
-    --status-izin: #EAB308;
-    --status-izin-foreground: #A16207;
-    --status-sakit: #F59E0B;
-    --status-sakit-foreground: #B45309;
-    --status-alfa: #DC2626;
-    --status-alfa-foreground: #B91C1C;
-    --status-menunggu: #94A3B8;
-    --status-menunggu-foreground: #475569;
+    --status-hadir: #1F8A4C;
+    --status-hadir-foreground: #1A7741;
+    --status-terlambat: #C2570C;
+    --status-terlambat-foreground: #A84B0A;
+    --status-izin: #B7791F;
+    --status-izin-foreground: #96631A;
+    --status-sakit: #2F6FDB;
+    --status-sakit-foreground: #2560C4;
+    --status-alfa: #D63A3A;
+    --status-alfa-foreground: #B92F2F;
+    --status-menunggu: #9AA1AB;
+    --status-menunggu-foreground: #5B636E;
 
     /* Sidebar admin hijau */
     --sidebar: #1F6F43;
