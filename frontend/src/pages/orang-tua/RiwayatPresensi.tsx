@@ -1,142 +1,122 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
-import { useSearchParams } from 'react-router'
-import { CalendarDays } from 'lucide-react'
+import { useCallback, useEffect, useState } from 'react'
+import { Kartu } from '@/components/bersama/Kartu'
 import { KotakError } from '@/components/bersama/KotakError'
 import { PageHeader } from '@/components/bersama/PageHeader'
+import { Pagination } from '@/components/bersama/Pagination'
 import { PemilihAnak } from '@/components/layout/PemilihAnak'
+import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { useAnakTerpilih } from '@/lib/AnakTerpilihContext'
 import { getErrorMessage } from '@/lib/api'
-import { daftarBulanTerakhir, formatTanggalBerhari, namaBulan } from '@/lib/tanggal'
-import { ambilRincianHarian, ambilRiwayat, type HariRiwayat, type PresensiHarian, type RiwayatAnak } from '@/services/portalOrangTuaService'
-import { KartuMurid } from './bersama/KartuMurid'
+import { awalBulanIni, tanggalHariIni } from '@/lib/tanggal'
+import { ambilRiwayatSesi, type FilterStatusRiwayat, type RiwayatSesi } from '@/services/portalOrangTuaService'
 import { MenungguAnak } from './bersama/MenungguAnak'
-import { TombolAjukanIzin } from './bersama/TombolAjukanIzin'
-import { DaftarRiwayat, type FilterStatus } from './riwayat/DaftarRiwayat'
-import { KpiRiwayat } from './riwayat/KpiRiwayat'
-import { RincianHarian } from './riwayat/RincianHarian'
+import { TabelRiwayatSesi } from './riwayat/TabelRiwayatSesi'
 
-const JUMLAH_BULAN_PILIHAN = 12
-const POLA_BULAN = /^\d{4}-(0[1-9]|1[0-2])$/
+const JUMLAH_PER_HALAMAN = 10
+const SEMUA = 'semua'
 
-/** Filter status & pencarian dilakukan di browser karena satu bulan paling banyak ±23 hari sekolah. */
-function saringHari(hari: HariRiwayat[], filter: FilterStatus, cari: string): HariRiwayat[] {
-  const kataKunci = cari.trim().toLowerCase()
-  return hari.filter((h) => {
-    if (filter !== 'SEMUA' && h.status !== filter) return false
-    if (!kataKunci) return true
-    const teks = `${formatTanggalBerhari(h.tanggal)} ${h.ringkasanJam}`.toLowerCase()
-    return teks.includes(kataKunci)
-  })
-}
+type NilaiStatus = FilterStatusRiwayat | typeof SEMUA
+
+const PILIHAN_STATUS: { nilai: NilaiStatus; label: string }[] = [
+  { nilai: SEMUA, label: 'Semua status' },
+  { nilai: 'HADIR', label: 'Hadir' },
+  { nilai: 'TERLAMBAT', label: 'Terlambat' },
+  { nilai: 'IZIN', label: 'Izin' },
+  { nilai: 'SAKIT', label: 'Sakit' },
+  { nilai: 'ALFA', label: 'Alfa' },
+]
 
 export default function RiwayatPresensi() {
   const { anak } = useAnakTerpilih()
   const idMurid = anak?.id ?? null
-  const pilihanBulan = daftarBulanTerakhir(JUMLAH_BULAN_PILIHAN)
-  const [params, setParams] = useSearchParams()
-  const bulanUrl = params.get('bulan') ?? ''
-  const bulan = POLA_BULAN.test(bulanUrl) ? bulanUrl : pilihanBulan[0]!
-
-  const [data, setData] = useState<RiwayatAnak | null>(null)
+  const [dari, setDari] = useState(awalBulanIni)
+  const [sampai, setSampai] = useState(tanggalHariIni)
+  const [status, setStatus] = useState<NilaiStatus>(SEMUA)
+  const [page, setPage] = useState(1)
+  const [hasil, setHasil] = useState<RiwayatSesi | null>(null)
   const [error, setError] = useState('')
-  const [filter, setFilter] = useState<FilterStatus>('SEMUA')
-  const [cari, setCari] = useState('')
-  const [tanggalTerpilih, setTanggalTerpilih] = useState<string | null>(null)
-  const [rincian, setRincian] = useState<PresensiHarian | null>(null)
-  const [errorRincian, setErrorRincian] = useState('')
-  const panelRincian = useRef<HTMLElement>(null)
 
   const muat = useCallback(async () => {
     if (idMurid === null) return
-    setData(null)
-    setTanggalTerpilih(null)
+    setHasil(null)
     try {
-      const hasil = await ambilRiwayat(idMurid, bulan)
-      setData(hasil)
-      // Hari terbaru langsung terpilih agar panel rincian tidak kosong.
-      setTanggalTerpilih(hasil.hari[0]?.tanggal ?? null)
+      const filter = { dari, sampai, status: status === SEMUA ? undefined : status }
+      setHasil(await ambilRiwayatSesi(idMurid, filter, page, JUMLAH_PER_HALAMAN))
       setError('')
     } catch (err) {
       setError(getErrorMessage(err, 'Gagal memuat riwayat presensi.'))
     }
-  }, [idMurid, bulan])
+  }, [idMurid, dari, sampai, status, page])
 
   useEffect(() => {
     void muat()
   }, [muat])
 
-  useEffect(() => {
-    if (idMurid === null || tanggalTerpilih === null) return
-    let aktif = true
-    setRincian(null)
-    setErrorRincian('')
-    ambilRincianHarian(idMurid, tanggalTerpilih)
-      .then((hasil) => aktif && setRincian(hasil))
-      .catch((err) => aktif && setErrorRincian(getErrorMessage(err, 'Gagal memuat rincian hari ini.')))
-    return () => {
-      aktif = false
-    }
-  }, [idMurid, tanggalTerpilih])
-
-  function pilihHari(tanggal: string) {
-    setTanggalTerpilih(tanggal)
-    // Di layar kecil panel rincian ada di bawah daftar, jadi digulir agar terlihat.
-    if (window.matchMedia('(max-width: 1023px)').matches) {
-      panelRincian.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-    }
+  /** Setiap perubahan filter kembali ke halaman 1. Tanggal kosong (dihapus lewat keyboard) diabaikan. */
+  function ubahFilter(ubah: () => void) {
+    ubah()
+    setPage(1)
   }
 
   if (!anak) return <MenungguAnak />
 
-  const hariTersaring = data ? saringHari(data.hari, filter, cari) : null
-
   return (
     <>
-      <PageHeader
-        judul="Riwayat Presensi"
-        subjudul={`Rekap kehadiran harian, waktu tiba di gerbang, dan rincian jam pelajaran ananda ${anak.nama} (${anak.kelas})`}
-        aksi={
-          <>
-            <PemilihAnak />
-            <Select value={bulan} onValueChange={(v) => setParams({ bulan: v })}>
-              <SelectTrigger aria-label="Periode bulan" className="h-10 min-w-48 rounded-lg bg-card data-[size=default]:h-10">
-                <CalendarDays className="size-4 text-primary" />
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent position="popper" sideOffset={6} className="max-h-80 rounded-xl">
-                {pilihanBulan.map((b) => (
-                  <SelectItem key={b} value={b}>
-                    {namaBulan(b)}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <TombolAjukanIzin className="hidden lg:inline-flex" />
-          </>
-        }
-      />
-
-      <KartuMurid murid={anak} className="mb-4 lg:hidden" />
+      {/* TODO(desain): tombol "Unduh PDF" di desain belum dibuat; belum ada ekspor riwayat untuk orang tua. */}
+      <PageHeader judul="Riwayat Presensi" subjudul="Catatan per jam pelajaran dan keterlambatan di gerbang." aksi={<PemilihAnak />} />
 
       {error && <KotakError pesan={error} onCobaLagi={() => void muat()} />}
 
-      <KpiRiwayat ringkasan={data?.ringkasan ?? null} />
+      <Kartu tanpaPadding className="overflow-hidden">
+        <div className="flex flex-wrap items-center gap-2.5 border-b border-border px-4 py-3 md:px-5">
+          <div className="flex min-w-0 flex-1 items-center gap-2 sm:flex-none">
+            <Input
+              type="date"
+              value={dari}
+              max={sampai}
+              onChange={(e) => e.target.value && ubahFilter(() => setDari(e.target.value))}
+              aria-label="Dari tanggal"
+              className="h-10 min-w-0 flex-1 rounded-[10px] bg-card sm:w-40 sm:flex-none"
+            />
+            <span className="text-muted-foreground">–</span>
+            <Input
+              type="date"
+              value={sampai}
+              min={dari}
+              max={tanggalHariIni()}
+              onChange={(e) => e.target.value && ubahFilter(() => setSampai(e.target.value))}
+              aria-label="Sampai tanggal"
+              className="h-10 min-w-0 flex-1 rounded-[10px] bg-card sm:w-40 sm:flex-none"
+            />
+          </div>
+          <Select value={status} onValueChange={(v) => ubahFilter(() => setStatus(v as NilaiStatus))}>
+            <SelectTrigger aria-label="Status" className="h-10! w-full rounded-[10px] bg-card sm:w-40">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {PILIHAN_STATUS.map((p) => (
+                <SelectItem key={p.nilai} value={p.nilai}>
+                  {p.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_24rem]">
-        <DaftarRiwayat
-          bulan={bulan}
-          hari={hariTersaring}
-          jumlahSemua={data?.hari.length ?? 0}
-          filter={filter}
-          onFilter={setFilter}
-          cari={cari}
-          onCari={setCari}
-          tanggalTerpilih={tanggalTerpilih}
-          onPilih={pilihHari}
-        />
-        <RincianHarian ref={panelRincian} tanggal={tanggalTerpilih} rincian={rincian} error={errorRincian} />
-      </div>
+        {!error && <TabelRiwayatSesi data={hasil?.data ?? null} />}
+
+        {hasil && hasil.total > 0 && (
+          <Pagination
+            page={page}
+            limit={JUMLAH_PER_HALAMAN}
+            total={hasil.total}
+            satuan="catatan"
+            onGantiHalaman={setPage}
+            className="border-t border-border px-5 py-3"
+          />
+        )}
+      </Kartu>
     </>
   )
 }

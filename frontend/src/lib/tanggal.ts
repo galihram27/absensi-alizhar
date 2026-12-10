@@ -45,3 +45,10 @@ export function tambahHari(tanggal: string, jumlah: number): string {
 export function jumlahHariInklusif(mulai: string, selesai: string): number {
   return (Date.parse(`${selesai}T00:00:00Z`) - Date.parse(`${mulai}T00:00:00Z`)) / 86_400_000 + 1
 }
+
+/** "2026-12-09" → "Rabu, 9 Des" (tanpa tahun, untuk tabel harian). */
+export function formatHariTanggalPendek(tanggal: string): string {
+  return new Intl.DateTimeFormat('id-ID', { weekday: 'long', day: 'numeric', month: 'short', timeZone: 'UTC' })
+    .format(new Date(`${tanggal}T00:00:00Z`))
+    .replace('.', '')
+}

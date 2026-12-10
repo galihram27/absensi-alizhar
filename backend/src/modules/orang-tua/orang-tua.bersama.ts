@@ -15,8 +15,14 @@ import * as repo from "./orang-tua.repository.js";
 // Perhitungan yang dipakai beberapa halaman Orang Tua (dashboard, kehadiran, riwayat).
 
 type Anak = Awaited<ReturnType<typeof ambilAnakMilikOrangTua>>;
-type JadwalSesi = Awaited<ReturnType<typeof repo.jadwalKelasPadaHari>>[number];
-type RecordPresensi = Awaited<ReturnType<typeof repo.presensiPelajaran>>[number];
+export type JadwalSesi = Awaited<ReturnType<typeof repo.jadwalKelasPadaHari>>[number];
+export type RecordPresensi = Awaited<ReturnType<typeof repo.presensiPelajaran>>[number];
+export type RecordTerlambat = Awaited<ReturnType<typeof repo.keterlambatan>>[number];
+
+/** Kolom @db.Date → "YYYY-MM-DD". */
+export function tanggalTeks(tanggal: Date): string {
+  return tanggal.toISOString().slice(0, 10);
+}
 
 /** Data kartu murid (nama, kelas, NIS, wali kelas). */
 export function profilAnak(anak: Anak) {
@@ -60,7 +66,7 @@ export function ringkasanJam(sesi: SesiRingkas[]): string {
 }
 
 /** Gabungan jadwal rombel hari itu & jadwal dari record (bila jadwal sudah berubah sejak presensi dicatat). */
-function gabungSesi(jadwal: JadwalSesi[], record: RecordPresensi[]): JadwalSesi[] {
+export function gabungSesi(jadwal: JadwalSesi[], record: RecordPresensi[]): JadwalSesi[] {
   const perId = new Map(jadwal.map((j) => [j.id, j]));
   for (const r of record) perId.set(r.jadwal.id, r.jadwal);
   return [...perId.values()].sort((a, b) => a.jamKeMulai - b.jamKeMulai);
@@ -123,6 +129,47 @@ export async function presensiHarian(anak: Anak, tanggal: string, sekarang: Date
   };
 }
 
+/** Jam tiba di gerbang per tanggal ("YYYY-MM-DD" → "07:12"). */
+export function jamTibaPerTanggal(terlambat: RecordTerlambat[]): Map<string, string> {
+  return new Map(terlambat.map((t) => [tanggalTeks(t.tanggal), jamDariKolomTime(t.jamDatang)]));
+}
+
+/** Record presensi dikelompokkan per tanggal; urutan record (tanggal terbaru dulu) dipertahankan. */
+export function kelompokkanPerTanggal(record: RecordPresensi[]): Map<string, RecordPresensi[]> {
+  const hasil = new Map<string, RecordPresensi[]>();
+  for (const r of record) {
+    const tanggal = tanggalTeks(r.tanggal);
+    hasil.set(tanggal, [...(hasil.get(tanggal) ?? []), r]);
+  }
+  return hasil;
+}
+
+/**
+ * Hari efektif (tanggal yang punya record presensi), terbaru dulu: status harian, jam tiba,
+ * dan status tiap sesi yang sudah dicatat guru.
+ */
+export function hariEfektif(record: RecordPresensi[], terlambat: RecordTerlambat[]) {
+  const jamTiba = jamTibaPerTanggal(terlambat);
+  return [...kelompokkanPerTanggal(record).entries()].map(([tanggal, daftar]) => {
+    const tiba = jamTiba.get(tanggal) ?? null;
+    const sesi = daftar.map((r) => ({
+      jamKeMulai: r.jadwal.jamKeMulai,
+      jamKeSelesai: r.jadwal.jamKeSelesai,
+      status: statusSesiOrangTua(r.status, jamDariKolomTime(r.jadwal.jamMulai), tiba),
+    }));
+    const status = statusHarianOrangTua(
+      daftar.map((r) => r.status),
+      tiba !== null,
+    )!;
+    return { tanggal, status, jamTiba: tiba, sesi };
+  });
+}
+
+/** Jumlah sesi pelajaran berstatus Alfa (kolom "Alfa (jam)"). */
+export function jumlahSesiAlfa(hari: { sesi: { status: StatusKehadiranOrangTua }[] }[]): number {
+  return hari.reduce((jumlah, h) => jumlah + h.sesi.filter((s) => s.status === "ALFA").length, 0);
+}
+
 /** Rekap satu bulan: satu baris per hari efektif (hari yang punya record presensi) + ringkasan KPI. */
 export async function rekapBulan(anak: Anak, bulan: string) {
   const { dari, sampai } = rentangBulan(bulan);
@@ -131,37 +178,18 @@ export async function rekapBulan(anak: Anak, bulan: string) {
     repo.keterlambatan(anak.id, keTanggalDb(dari), keTanggalDb(sampai)),
   ]);
 
-  const jamTibaPerTanggal = new Map(terlambat.map((t) => [t.tanggal.toISOString().slice(0, 10), jamDariKolomTime(t.jamDatang)]));
-  const recordPerTanggal = new Map<string, RecordPresensi[]>();
-  for (const r of record) {
-    const tanggal = r.tanggal.toISOString().slice(0, 10);
-    recordPerTanggal.set(tanggal, [...(recordPerTanggal.get(tanggal) ?? []), r]);
-  }
-
-  // Map menjaga urutan record: tanggal terbaru dulu.
-  const hari = [...recordPerTanggal.entries()].map(([tanggal, daftar]) => {
-    const jamTiba = jamTibaPerTanggal.get(tanggal) ?? null;
-    const sesi = daftar.map((r) => ({
-      jamKeMulai: r.jadwal.jamKeMulai,
-      jamKeSelesai: r.jadwal.jamKeSelesai,
-      status: statusSesiOrangTua(r.status, jamDariKolomTime(r.jadwal.jamMulai), jamTiba),
-    }));
-    return {
-      tanggal,
-      status: statusHarianOrangTua(
-        daftar.map((r) => r.status),
-        jamTiba !== null,
-      )!,
-      jamTiba,
-      ringkasanJam: ringkasanJam(sesi),
-    };
-  });
+  const hari = hariEfektif(record, terlambat).map((h) => ({
+    tanggal: h.tanggal,
+    status: h.status,
+    jamTiba: h.jamTiba,
+    ringkasanJam: ringkasanJam(h.sesi),
+  }));
 
   return { hari, ringkasan: ringkasanHari(hari.map((h) => h.status)), jumlahTerlambat: terlambat.length };
 }
 
-/** KPI bulanan dari status harian. Persentase: Hadir (termasuk Hadir Terlambat) / hari efektif. */
-function ringkasanHari(status: StatusKehadiranOrangTua[]) {
+/** KPI dari status harian. Persentase: Hadir (termasuk Hadir Terlambat) / hari efektif. */
+export function ringkasanHari(status: StatusKehadiranOrangTua[]) {
   const hitung = (s: StatusKehadiranOrangTua) => status.filter((x) => x === s).length;
   const hadir = hitung("HADIR");
   const hadirTerlambat = hitung("HADIR_TERLAMBAT");

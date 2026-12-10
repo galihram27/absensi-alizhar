@@ -37,6 +37,19 @@ export function jadwalKelasPadaHari(idKelas: number, hari: Hari) {
   return prisma.jadwal.findMany({ where: { idKelas, hari }, orderBy: { jamKeMulai: "asc" }, select: PILIH_JADWAL });
 }
 
+/** Seluruh jadwal pelajaran rombel (Senin–Jumat), untuk tabel kehadiran per pekan/bulan. */
+export function jadwalKelas(idKelas: number) {
+  return prisma.jadwal.findMany({ where: { idKelas }, orderBy: { jamKeMulai: "asc" }, select: { ...PILIH_JADWAL, hari: true } });
+}
+
+/** Pengajuan izin yang disetujui dan bertumpang dengan rentang tanggal (keterangan di Riwayat Presensi). */
+export function izinDisetujui(idMurid: number, dari: Date, sampai: Date) {
+  return prisma.pengajuanIzin.findMany({
+    where: { idMurid, status: "DISETUJUI", tanggalMulai: { lte: sampai }, tanggalSelesai: { gte: dari } },
+    select: { jenis: true, tanggalMulai: true, tanggalSelesai: true },
+  });
+}
+
 /** Record presensi per jam pelajaran seorang murid dalam rentang tanggal (kolom @db.Date). */
 export function presensiPelajaran(idMurid: number, dari: Date, sampai: Date) {
   return prisma.absensiPelajaran.findMany({

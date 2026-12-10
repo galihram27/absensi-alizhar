@@ -62,11 +62,61 @@ export type DashboardOrangTua = {
   keterlambatan: { jumlahBulanIni: number; tindakLanjut: 'ARAHAN_BK' | 'PANGGILAN_ORTU' | null; batasMasuk: string }
 }
 
-export type KehadiranAnak = PresensiHarian & { murid: Anak; batasMasuk: string; durasiPembinaanMenit: number }
+/** Ringkasan satu periode + jumlah catatan terlambat di gerbang & jumlah sesi Alfa. */
+export type RingkasanPeriode = RingkasanBulan & { terlambat: number; alfaSesi: number }
 
-export type HariRiwayat = { tanggal: string; status: StatusKehadiran; jamTiba: string | null; ringkasanJam: string }
+export type PeriodeHarian = 'MINGGU' | 'BULAN'
 
-export type RiwayatAnak = { murid: Anak; bulan: string; ringkasan: RingkasanBulan; hari: HariRiwayat[] }
+export type HariKehadiran = {
+  tanggal: string
+  /** false = hari itu belum tiba (tab Minggu ini). */
+  berlangsung: boolean
+  /** null bila belum ada presensi hari itu. */
+  status: StatusKehadiran | null
+  jamTiba: string | null
+  /** Status null = belum berlangsung; MENUNGGU = sudah berlangsung tetapi belum diabsen. */
+  sesi: { jamKeMulai: number; jamKeSelesai: number; status: StatusKehadiran | null }[]
+}
+
+export type KehadiranHarian = {
+  periode: PeriodeHarian
+  dari: string
+  sampai: string
+  pekanKe: number | null
+  kolomJam: { jamKeMulai: number; jamKeSelesai: number }[]
+  hari: HariKehadiran[]
+  ringkasan: RingkasanPeriode
+}
+
+export type BulanSemester = RingkasanPeriode & { bulan: string; berjalan: boolean }
+
+export type KehadiranSemester = {
+  semester: 'GANJIL' | 'GENAP'
+  namaTahunAjaran: string
+  dari: string
+  sampai: string
+  bulan: BulanSemester[]
+  ringkasan: RingkasanPeriode
+}
+
+/** TERLAMBAT = catatan gerbang; HADIR_TERLAMBAT = sesi yang dimulai sebelum anak tiba. */
+export type StatusBarisRiwayat = 'HADIR' | 'HADIR_TERLAMBAT' | 'IZIN' | 'SAKIT' | 'ALFA' | 'TERLAMBAT'
+export type FilterStatusRiwayat = 'HADIR' | 'TERLAMBAT' | 'IZIN' | 'SAKIT' | 'ALFA'
+
+export type BarisRiwayat = {
+  kunci: string
+  tanggal: string
+  jenis: 'SESI' | 'GERBANG'
+  jamKeMulai: number | null
+  jamKeSelesai: number | null
+  mapel: string
+  guru: string | null
+  status: StatusBarisRiwayat
+  keterangan: string | null
+}
+
+export type RiwayatSesi = { dari: string; sampai: string; data: BarisRiwayat[]; total: number; page: number; limit: number }
+export type FilterRiwayatSesi = { dari: string; sampai: string; status?: FilterStatusRiwayat }
 
 export type Aktivitas = {
   id: string
@@ -87,18 +137,18 @@ export async function ambilDashboard(idMurid: number) {
   return data
 }
 
-export async function ambilKehadiran(idMurid: number, tanggal: string) {
-  const { data } = await api.get<KehadiranAnak>(`/orang-tua/anak/${idMurid}/kehadiran`, { params: { tanggal } })
+export async function ambilKehadiranHarian(idMurid: number, periode: PeriodeHarian, bulan?: string) {
+  const { data } = await api.get<KehadiranHarian>(`/orang-tua/anak/${idMurid}/kehadiran/harian`, { params: { periode, bulan } })
   return data
 }
 
-export async function ambilRiwayat(idMurid: number, bulan: string) {
-  const { data } = await api.get<RiwayatAnak>(`/orang-tua/anak/${idMurid}/riwayat`, { params: { bulan } })
+export async function ambilKehadiranSemester(idMurid: number) {
+  const { data } = await api.get<KehadiranSemester>(`/orang-tua/anak/${idMurid}/kehadiran/semester`)
   return data
 }
 
-export async function ambilRincianHarian(idMurid: number, tanggal: string) {
-  const { data } = await api.get<PresensiHarian>(`/orang-tua/anak/${idMurid}/riwayat/${tanggal}`)
+export async function ambilRiwayatSesi(idMurid: number, filter: FilterRiwayatSesi, page: number, limit: number) {
+  const { data } = await api.get<RiwayatSesi>(`/orang-tua/anak/${idMurid}/riwayat/sesi`, { params: { ...filter, page, limit } })
   return data
 }
 
