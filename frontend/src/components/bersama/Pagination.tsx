@@ -8,6 +8,8 @@ type Props = {
   /** Satuan di teks "Menampilkan 1–6 dari 148 {satuan}", mis. "siswa", "akun pengguna". */
   satuan: string
   onGantiHalaman: (page: number) => void
+  /** Mis. "border-t border-border px-5 py-3" bila diletakkan di kaki kartu tabel. */
+  className?: string
 }
 
 /**
@@ -27,22 +29,18 @@ function nomorHalaman(aktif: number, jumlah: number): (number | '…')[] {
   return hasil
 }
 
-export function Pagination({ page, limit, total, satuan, onGantiHalaman }: Props) {
+export function Pagination({ page, limit, total, satuan, onGantiHalaman, className }: Props) {
   const jumlahHalaman = Math.max(1, Math.ceil(total / limit))
   const dari = total === 0 ? 0 : (page - 1) * limit + 1
   const sampai = Math.min(page * limit, total)
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 pt-4 text-sm">
+    <div className={cn('flex flex-wrap items-center justify-between gap-3 pt-4 text-[13px]', className)}>
       <p className="text-muted-foreground">
-        Menampilkan{' '}
-        <span className="font-semibold text-foreground">
-          {dari}–{sampai}
-        </span>{' '}
-        dari <span className="font-semibold text-foreground">{total.toLocaleString('id-ID')}</span> {satuan}
+        Menampilkan {dari}–{sampai} dari {total.toLocaleString('id-ID')} {satuan}
       </p>
 
-      {/* Di HP deretan nomor halaman tidak muat, jadi diganti teks "Halaman x dari y" dan tombol hanya ikon. */}
+      {/* Di HP deretan nomor halaman tidak muat, jadi diganti teks "Halaman x dari y". */}
       {jumlahHalaman > 1 && (
         <nav
           aria-label="Navigasi halaman"
@@ -53,10 +51,9 @@ export function Pagination({ page, limit, total, satuan, onGantiHalaman }: Props
             onClick={() => onGantiHalaman(page - 1)}
             disabled={page <= 1}
             aria-label="Halaman sebelumnya"
-            className="inline-flex h-9 items-center gap-1 rounded-lg bg-muted px-3 font-medium disabled:opacity-50"
+            className="inline-flex size-8 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted disabled:pointer-events-none disabled:opacity-40"
           >
             <ChevronLeft className="size-4" />
-            <span className="hidden sm:inline">Sebelumnya</span>
           </button>
 
           <span className="text-muted-foreground sm:hidden">
@@ -64,7 +61,7 @@ export function Pagination({ page, limit, total, satuan, onGantiHalaman }: Props
             <span className="font-semibold text-foreground">{jumlahHalaman}</span>
           </span>
 
-          <div className="hidden items-center gap-1.5 sm:flex">
+          <div className="hidden items-center gap-1 sm:flex">
             {nomorHalaman(page, jumlahHalaman).map((n, i) =>
               n === '…' ? (
                 <span key={`celah-${i}`} className="px-1 text-muted-foreground">
@@ -77,8 +74,8 @@ export function Pagination({ page, limit, total, satuan, onGantiHalaman }: Props
                   onClick={() => onGantiHalaman(n)}
                   aria-current={n === page ? 'page' : undefined}
                   className={cn(
-                    'inline-flex size-9 items-center justify-center rounded-lg font-medium',
-                    n === page ? 'bg-primary text-primary-foreground' : 'bg-muted hover:bg-muted/70',
+                    'inline-flex size-8 items-center justify-center rounded-lg tabular-nums',
+                    n === page ? 'bg-primary font-semibold text-primary-foreground' : 'text-muted-foreground hover:bg-muted',
                   )}
                 >
                   {n}
@@ -92,9 +89,8 @@ export function Pagination({ page, limit, total, satuan, onGantiHalaman }: Props
             onClick={() => onGantiHalaman(page + 1)}
             disabled={page >= jumlahHalaman}
             aria-label="Halaman berikutnya"
-            className="inline-flex h-9 items-center gap-1 rounded-lg bg-muted px-3 font-medium disabled:opacity-50"
+            className="inline-flex size-8 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted disabled:pointer-events-none disabled:opacity-40"
           >
-            <span className="hidden sm:inline">Berikutnya</span>
             <ChevronRight className="size-4" />
           </button>
         </nav>

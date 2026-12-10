@@ -2,12 +2,11 @@ import { useCallback, useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { Download, Loader2, RefreshCw } from 'lucide-react'
 import { toast } from 'sonner'
-import { useTahunAjaran } from '@/components/bersama/ChipTahunAjaran'
-import { ChipTanggal } from '@/components/bersama/ChipTanggal'
 import { PageHeader } from '@/components/bersama/PageHeader'
 import { Button } from '@/components/ui/button'
 import { getErrorMessage } from '@/lib/api'
-import { formatWaktuRelatif } from '@/lib/format'
+import { formatJamAtauRelatif } from '@/lib/format'
+import { cn } from '@/lib/utils'
 import {
   daftarKelas,
   daftarMurid,
@@ -36,7 +35,6 @@ export default function PengelolaanData() {
   const [searchParams, setSearchParams] = useSearchParams()
   const tingkat = bacaTingkat(searchParams.get('tingkat'))
   const rombel = searchParams.get('rombel') ?? 'A'
-  const tahunAjaran = useTahunAjaran()
 
   const [kelasTingkatIni, setKelasTingkatIni] = useState<Kelas[] | null>(null)
   const [pencarian, setPencarian] = useState('')
@@ -142,38 +140,35 @@ export default function PengelolaanData() {
   return (
     <>
       <PageHeader
-        eyebrow="Data Induk Akademik"
-        konteks={tahunAjaran ? `T.A. ${tahunAjaran.nama}` : undefined}
-        judul="Pengelolaan Data Siswa"
-        subjudul="Kelola data induk peserta didik per jenjang dan rombongan belajar"
+        judul="Data Siswa"
+        subjudul="Data siswa berasal dari sistem sekolah dan diperbarui lewat sinkronisasi."
         aksi={
-          <div className="flex flex-col items-end gap-1.5">
-            <div className="flex flex-wrap items-center gap-3">
-              <ChipTanggal className="bg-muted text-xs shadow-none" />
-              <Button variant="outline" className="h-11 rounded-xl bg-card" onClick={() => void ekspor()} disabled={mengekspor || idKelas === null}>
-                {mengekspor ? <Loader2 className="size-4 animate-spin" /> : <Download className="size-4" />}
-                Export Data
-              </Button>
-              {/* Mockup: "+ Tambah Siswa Baru". Diganti karena murid selalu dari data sekolah. TODO(desain) */}
-              <Button className="h-11 rounded-xl" onClick={() => setDialogSinkronTerbuka(true)}>
-                <RefreshCw className="size-4" />
-                Sinkronisasi Data
-              </Button>
-            </div>
+          <div className="flex flex-wrap items-center gap-2.5">
             <InfoSinkronTerakhir log={sinkronTerakhir} />
+            {/* TODO(desain): tombol Ekspor tidak ada di desain baru; dipertahankan agar fitur unduh Excel tidak hilang. */}
+            <Button variant="outline" className="h-10 rounded-[10px] bg-card" onClick={() => void ekspor()} disabled={mengekspor || idKelas === null}>
+              {mengekspor ? <Loader2 className="size-4 animate-spin" /> : <Download className="size-4" />}
+              Ekspor
+            </Button>
+            <Button variant="outline" className="h-10 rounded-[10px] bg-card" onClick={() => setDialogSinkronTerbuka(true)}>
+              <RefreshCw className="size-4" />
+              Sinkronisasi
+            </Button>
           </div>
         }
       />
 
-      <PemilihRombel
-        tingkat={tingkat}
-        daftarKelas={kelasTingkatIni}
-        kelasTerpilih={kelasTerpilih}
-        onGantiTingkat={gantiTingkat}
-        onGantiRombel={gantiRombel}
-      />
-
       <TabelSiswa
+        pemilihRombel={
+          <PemilihRombel
+            tingkat={tingkat}
+            daftarKelas={kelasTingkatIni}
+            kelasTerpilih={kelasTerpilih}
+            onGantiTingkat={gantiTingkat}
+            onGantiRombel={gantiRombel}
+          />
+        }
+        kelasTerpilih={kelasTerpilih}
         hasil={hasil}
         memuat={memuatSiswa}
         error={errorSiswa}
@@ -202,14 +197,15 @@ const LABEL_STATUS_SINKRON: Record<LogSinkronisasi['status'], string> = {
   BERJALAN: 'Berjalan',
 }
 
-// TODO(desain): posisi info sinkronisasi terakhir belum ada di mockup.
+/** "Sinkron terakhir: Kemarin, 07:01 WIB" di samping tombol; merah bila gagal. */
 function InfoSinkronTerakhir({ log }: { log: LogSinkronisasi | null }) {
   if (!log) return null
   const waktu = log.waktuSelesai ?? log.waktuMulai
-  const warna = log.status === 'GAGAL' ? 'font-medium text-destructive' : 'text-muted-foreground'
+  const gagal = log.status === 'GAGAL'
   return (
-    <p className={`text-xs ${warna}`}>
-      Sinkronisasi terakhir: {formatWaktuRelatif(waktu)} • {LABEL_STATUS_SINKRON[log.status]}
+    <p className={cn('w-full text-xs sm:w-auto', gagal ? 'font-medium text-destructive' : 'text-muted-foreground')}>
+      Sinkron terakhir: {formatJamAtauRelatif(waktu)}
+      {log.status !== 'SUKSES' && ` · ${LABEL_STATUS_SINKRON[log.status]}`}
     </p>
   )
 }
