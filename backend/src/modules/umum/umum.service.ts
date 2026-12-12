@@ -6,7 +6,7 @@ import * as repo from "./umum.repository.js";
 export type TahunAjaranAktif = {
   nama: string;
   semester: Semester;
-  label: string; // "T.A. 2026/2027 • Semester Ganjil"
+  label: string; // "Semester Ganjil 2026/2027"
   tanggalMulai: string;
   tanggalSelesai: string;
   pekanKe: number | null; // null bila hari ini di luar rentang semester
@@ -31,7 +31,7 @@ export async function ambilTahunAjaranAktif(sekarang: Date = new Date()): Promis
   return {
     nama: ta.nama,
     semester: ta.semester,
-    label: `T.A. ${ta.nama} • Semester ${labelSemester(ta.semester)}`,
+    label: `Semester ${labelSemester(ta.semester)} ${ta.nama}`,
     tanggalMulai: mulai,
     tanggalSelesai: selesai,
     pekanKe: hitungPekanKe(tanggalHariIni(sekarang), mulai, selesai),

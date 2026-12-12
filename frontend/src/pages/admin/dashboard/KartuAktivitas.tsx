@@ -61,7 +61,7 @@ function IsiAktivitas({ daftar }: { daftar: Aktivitas[] | null }) {
           <li key={aktivitas.id} className="px-5 py-3">
             <p className="text-sm">{aktivitas.deskripsi}</p>
             <p className="mt-0.5 text-xs text-muted-foreground">
-              {aktivitas.pelaku ?? 'Sistem'} · {formatJamAtauRelatif(aktivitas.waktu)}
+              {formatJamAtauRelatif(aktivitas.waktu)}, {aktivitas.pelaku ?? 'Sistem'}
             </p>
           </li>
         ))}

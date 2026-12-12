@@ -140,7 +140,7 @@ export default function Laporan() {
     }
   }
 
-  const keteranganPeriode = `${formatTanggalSingkat(diterapkan.dari)} – ${formatTanggalSingkat(diterapkan.sampai)} · ${namaFilterKelas(diterapkan, semuaKelas)}`
+  const keteranganPeriode = `${formatTanggalSingkat(diterapkan.dari)} – ${formatTanggalSingkat(diterapkan.sampai)}, ${namaFilterKelas(diterapkan, semuaKelas)}`
   // Tampilkan tabel sesuai tipe yang DITERAPKAN (bukan yang baru dipilih di form).
   const hasilTipeIni = hasil?.tipe === diterapkan.tipe ? hasil : null
   const propsTabel = {

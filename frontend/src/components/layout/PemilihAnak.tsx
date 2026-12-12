@@ -4,7 +4,7 @@ import { useAnakTerpilih } from '@/lib/AnakTerpilihContext'
 import { cn } from '@/lib/utils'
 
 /**
- * Pilihan anak bergaya tombol bersegmen ("Raka Pratama · 8B | Salsa Aulia · 7C") di kepala halaman Orang Tua.
+ * Pilihan anak bergaya tombol bersegmen ("Raka Pratama 8B | Salsa Aulia 7C") di kepala halaman Orang Tua.
  * Hanya tampil bila orang tua punya lebih dari satu anak.
  */
 export function PemilihAnak({ className }: { className?: string }) {
@@ -27,7 +27,7 @@ export function PemilihAnak({ className }: { className?: string }) {
               aktif ? 'bg-card font-semibold shadow-xs' : 'text-muted-foreground hover:text-foreground',
             )}
           >
-            {a.nama} · {a.kelas}
+            {a.nama} <span className="font-normal text-muted-foreground">{a.kelas}</span>
           </button>
         )
       })}
@@ -49,7 +49,7 @@ export function GantiAnak({ className }: { className?: string }) {
         <DropdownMenuRadioGroup value={String(anak.id)} onValueChange={(v) => pilihAnak(Number(v))}>
           {daftar.map((a) => (
             <DropdownMenuRadioItem key={a.id} value={String(a.id)}>
-              {a.nama} · {a.kelas}
+              {a.nama} <span className="text-muted-foreground">{a.kelas}</span>
             </DropdownMenuRadioItem>
           ))}
         </DropdownMenuRadioGroup>

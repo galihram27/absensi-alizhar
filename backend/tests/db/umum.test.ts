@@ -16,11 +16,11 @@ describe("Fase 4 — endpoint umum", () => {
     await prisma.$disconnect();
   });
 
-  it("GET /api/publik/ringkasan tanpa login: jumlah siswa aktif & label T.A.", async () => {
+  it("GET /api/publik/ringkasan tanpa login: jumlah siswa aktif & label semester", async () => {
     const res = await request(app).get("/api/publik/ringkasan");
     expect(res.status).toBe(200);
     expect(res.body.jumlahSiswaAktif).toBe(await prisma.murid.count({ where: { aktif: true } }));
-    expect(res.body.tahunAjaran.label).toMatch(/^T\.A\. \d{4}\/\d{4} • Semester (Ganjil|Genap)$/);
+    expect(res.body.tahunAjaran.label).toMatch(/^Semester (Ganjil|Genap) \d{4}\/\d{4}$/);
   });
 
   it("GET /api/tahun-ajaran/aktif butuh login", async () => {

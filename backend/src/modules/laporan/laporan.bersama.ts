@@ -8,9 +8,9 @@ export function potongHalaman<T>(semua: T[], page: number, limit: number) {
   return { data: semua.slice(awal, awal + limit), total: semua.length, page, limit };
 }
 
-/** "Periode 01 Nov 2026 – 16 Nov 2026 • Kelas 8B" untuk keterangan berkas ekspor. */
+/** "Periode 01 Nov 2026 – 16 Nov 2026, Kelas 8B" untuk keterangan berkas ekspor. */
 export function keteranganPeriode(filter: FilterData, namaKelas: string): string {
-  return `Periode ${formatTanggalIndonesia(filter.dari)} – ${formatTanggalIndonesia(filter.sampai)} • ${namaKelas}`;
+  return `Periode ${formatTanggalIndonesia(filter.dari)} – ${formatTanggalIndonesia(filter.sampai)}, ${namaKelas}`;
 }
 
 /** "2026-11-01" → "Laporan-Kehadiran-2026-11-01_2026-11-16" */

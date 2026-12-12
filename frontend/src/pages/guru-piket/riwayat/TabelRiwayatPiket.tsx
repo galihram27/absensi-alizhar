@@ -14,10 +14,10 @@ type Props = {
 
 const formatTanggalSingkat = new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', day: 'numeric', month: 'short' })
 
-/** "2026-12-09" + "07:22" → "9 Des · 07:22" */
+/** "2026-12-09" + "07:22" → "9 Des, 07:22" */
 function tanggalDanJam(item: ItemKeterlambatan): string {
   const tanggal = formatTanggalSingkat.format(new Date(`${item.tanggal}T00:00:00+07:00`)).replace('.', '')
-  return `${tanggal} · ${item.jamDatang}`
+  return `${tanggal}, ${item.jamDatang}`
 }
 
 /** Tabel riwayat keterlambatan; di HP menjadi daftar. Diletakkan di kartu tanpa padding. */
@@ -47,10 +47,10 @@ export function TabelRiwayatPiket({ data, sekarang, onDetail }: Props) {
           <li key={item.id} className="flex items-center justify-between gap-3 px-5 py-3.5 text-sm">
             <div className="min-w-0 space-y-1">
               <p className="font-semibold">
-                {item.nama} <span className="font-normal text-muted-foreground">· {item.kelas}</span>
+                {item.nama} <span className="font-normal text-muted-foreground">{item.kelas}</span>
               </p>
               <p className="text-xs text-muted-foreground">
-                {tanggalDanJam(item)} · {item.akumulasiBulanIni}× bulan ini
+                {tanggalDanJam(item)}, {item.akumulasiBulanIni}× bulan ini
               </p>
               <div className="flex flex-wrap gap-1.5">
                 <BadgePembinaan item={item} sekarang={sekarang} />

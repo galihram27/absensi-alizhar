@@ -25,10 +25,10 @@ function teksJam(b: BarisRiwayat): string | null {
   return b.jamKeMulai === b.jamKeSelesai ? String(b.jamKeMulai) : `${b.jamKeMulai}–${b.jamKeSelesai}`
 }
 
-/** Baris kecil di HP: "Jam 1–2 · Budi Santoso", atau keterangan untuk gerbang/izin seharian. */
+/** Baris kecil di HP: "Jam 1–2, Budi Santoso", atau keterangan untuk gerbang/izin seharian. */
 function keteranganHp(b: BarisRiwayat): string {
   if (b.jenis === 'GERBANG' || b.guru === null) return b.keterangan ?? `Jam ${teksJam(b)}`
-  return `Jam ${teksJam(b)} · ${b.guru}`
+  return `Jam ${teksJam(b)}, ${b.guru}`
 }
 
 /** Baris yang tanggalnya sama dikelompokkan untuk tampilan HP (urutan dari server dipertahankan). */

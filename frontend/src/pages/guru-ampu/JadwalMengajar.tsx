@@ -68,7 +68,7 @@ export default function JadwalMengajar() {
     <>
       <PageHeader
         judul="Jadwal Mengajar"
-        subjudul={bagianSubjudul.join(' · ') || undefined}
+        subjudul={bagianSubjudul.join(', ') || undefined}
         aksi={<PilihanKelasMapel nilai={filter} onChange={setFilter} opsiKelas={data?.opsiKelas ?? []} opsiMapel={data?.opsiMapel ?? []} />}
       />
 

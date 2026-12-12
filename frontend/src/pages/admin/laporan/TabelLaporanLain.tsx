@@ -48,11 +48,11 @@ export function TabelKeterlambatan(props: PropsDasar<BarisKeterlambatan>) {
             <BadgePembinaan baris={b} />
             <p className="font-semibold">{b.nama}</p>
             <p className="text-xs text-muted-foreground">
-              NIS: {b.nis} • {b.kelas}
+              NIS {b.nis}, kelas {b.kelas}
             </p>
           </div>
           <p className="text-xs text-muted-foreground">
-            Tiba {formatTanggalSingkat(b.tanggal)} • <span className="font-medium text-destructive">{b.jamDatang} WIB</span>
+            Tiba {formatTanggalSingkat(b.tanggal)}, <span className="font-medium text-destructive">{b.jamDatang} WIB</span>
           </p>
           <p className="text-xs text-muted-foreground">Guru piket: {b.guruPiket}</p>
         </KartuLaporanHP>
@@ -62,7 +62,7 @@ export function TabelKeterlambatan(props: PropsDasar<BarisKeterlambatan>) {
         <tr key={b.id}>
           <td className="px-5 py-3 text-muted-foreground">{String(nomorAwal(hasil) + i + 1).padStart(2, '0')}</td>
           <td className="px-5 py-3">
-            {formatTanggalSingkat(b.tanggal)} • <span className="font-medium text-destructive">{b.jamDatang} WIB</span>
+            {formatTanggalSingkat(b.tanggal)}, <span className="font-medium text-destructive">{b.jamDatang} WIB</span>
           </td>
           <td className="px-5 py-3">
             <p className="font-semibold">{b.nama}</p>
@@ -155,15 +155,15 @@ export function TabelIzin(props: PropsDasar<BarisIzin>) {
             <BadgeStatusIzin baris={z} />
             <p className="font-semibold">{z.nama}</p>
             <p className="text-xs text-muted-foreground">
-              NIS: {z.nis} • {z.kelas}
+              NIS {z.nis}, kelas {z.kelas}
             </p>
           </div>
           <p>
-            <JenisIzin baris={z} /> • <span className="text-muted-foreground">{tanggalIzin(z)}</span>
+            <JenisIzin baris={z} />, <span className="text-muted-foreground">{tanggalIzin(z)}</span>
           </p>
           <p className="text-xs text-muted-foreground">
             Orang tua: {z.orangTua}
-            {z.verifikator && <> • Diverifikasi oleh {z.verifikator}</>}
+            {z.verifikator && <>, diverifikasi oleh {z.verifikator}</>}
           </p>
         </KartuLaporanHP>
       ))}
@@ -174,7 +174,7 @@ export function TabelIzin(props: PropsDasar<BarisIzin>) {
           <td className="px-5 py-3">
             <p className="font-semibold">{z.nama}</p>
             <p className="text-xs text-muted-foreground">
-              NIS: {z.nis} • {z.kelas}
+              NIS {z.nis}, kelas {z.kelas}
             </p>
           </td>
           <td className="px-5 py-3">

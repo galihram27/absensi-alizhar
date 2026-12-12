@@ -67,7 +67,7 @@ function DaftarHP({ daftar }: { daftar: Jenjang[] }) {
           </div>
           <Bar jenjang={jenjang} className="mt-2" />
           <p className="mt-1.5 text-xs text-muted-foreground">
-            {jenjang.jumlahKelas} rombel · {jenjang.jumlahSiswa.toLocaleString('id-ID')} siswa
+            {jenjang.jumlahKelas} rombel, {jenjang.jumlahSiswa.toLocaleString('id-ID')} siswa
           </p>
         </li>
       ))}

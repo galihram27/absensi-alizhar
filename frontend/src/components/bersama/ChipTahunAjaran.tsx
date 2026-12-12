@@ -24,7 +24,7 @@ export function useTahunAjaran() {
 
 type Varian = 'hijau' | 'abu'
 
-/** Chip "T.A. 2026/2027 • Semester …" di header semua portal. */
+/** Chip "Semester Ganjil 2026/2027" di header semua portal. */
 export function ChipTahunAjaran({ varian = 'hijau', ikon, className }: { varian?: Varian; ikon?: 'topi' | 'kalender'; className?: string }) {
   const ta = useTahunAjaran()
   if (!ta) return null

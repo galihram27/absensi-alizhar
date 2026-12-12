@@ -249,7 +249,7 @@ export function DialogUbahOrangTua({ orangTua, onTutup, onBerubah }: Props) {
 function InfoAkun({ ortu }: { ortu: OrangTua }) {
   return (
     <div className="flex flex-wrap items-center gap-2 text-xs">
-      <span className="rounded-md bg-muted px-2 py-1 font-mono">NIK {ortu.nik}</span>
+      <span className="rounded-md bg-muted px-2 py-1 tabular-nums">NIK {ortu.nik}</span>
       <span className="text-muted-foreground">Akun login:</span>
       {ortu.akun ? (
         <StatusBadge aktif={ortu.akun.status === 'AKTIF'} />

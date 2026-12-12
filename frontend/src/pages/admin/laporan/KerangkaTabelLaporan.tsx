@@ -31,7 +31,7 @@ export function KerangkaTabelLaporan(props: Props) {
 
   return (
     <Kartu tanpaPadding className="overflow-hidden">
-      <KepalaKartu judul={props.judul} kanan={props.chip ? `${props.keterangan} · ${props.chip}` : props.keterangan} />
+      <KepalaKartu judul={props.judul} kanan={props.chip ? `${props.keterangan}, ${props.chip}` : props.keterangan} />
 
       <IsiDaftar {...props} />
 

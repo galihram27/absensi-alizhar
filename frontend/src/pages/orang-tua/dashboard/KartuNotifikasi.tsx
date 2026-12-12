@@ -22,7 +22,7 @@ export function KartuNotifikasi({ data, className }: { data: Aktivitas[] | null;
           <li key={a.id} className="px-5 py-3.5">
             <p className="text-sm">{a.judul}</p>
             <p className="line-clamp-2 text-xs text-muted-foreground">
-              {formatJamAtauRelatif(a.waktu)} · {a.keterangan}
+              {formatJamAtauRelatif(a.waktu)}, {a.keterangan}
             </p>
           </li>
         ))}

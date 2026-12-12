@@ -63,7 +63,7 @@ function labelJenis(jenis: JenisIzin): string {
   return label.charAt(0) + label.slice(1).toLowerCase();
 }
 
-/** Baris catatan gerbang: "Tiba 07:12 · pembinaan 20 menit". */
+/** Baris catatan gerbang: "Tiba 07:12, pembinaan 20 menit". */
 function barisGerbang(t: RecordTerlambat): BarisRiwayat {
   const tanggal = tanggalTeks(t.tanggal);
   const menitPembinaan = t.pembinaanDiselesaikanPada
@@ -78,7 +78,7 @@ function barisGerbang(t: RecordTerlambat): BarisRiwayat {
     mapel: "Gerbang",
     guru: t.guruPiket.nama,
     status: "TERLAMBAT",
-    keterangan: `Tiba ${jamDariKolomTime(t.jamDatang)} · pembinaan ${menitPembinaan} menit`,
+    keterangan: `Tiba ${jamDariKolomTime(t.jamDatang)}, pembinaan ${menitPembinaan} menit`,
   };
 }
 

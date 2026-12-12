@@ -96,7 +96,8 @@ export function FormCatat({ sekarang, batasMasuk, durasiMenit, alasanTidakBoleh,
   const bisaSimpan = terpilih !== null && !sudahTercatat && alasanTidakBoleh === null && !menyimpan
 
   return (
-    <Kartu tanpaPadding className="overflow-hidden">
+    // Tanpa overflow-hidden: daftar saran nama siswa melayang keluar batas kartu dan tidak boleh terpotong.
+    <Kartu tanpaPadding>
       <KepalaKartu judul="Siswa terlambat" />
       <div className="space-y-4 p-5">
         <div className="relative space-y-1.5">
@@ -116,7 +117,7 @@ export function FormCatat({ sekarang, batasMasuk, durasiMenit, alasanTidakBoleh,
             />
             <span className="absolute top-1/2 right-3 -translate-y-1/2 text-xs text-muted-foreground">
               {mencari && <Loader2 className="size-4 animate-spin" />}
-              {terpilih && `${terpilih.kelas} · ${terpilih.nis}`}
+              {terpilih && `${terpilih.kelas}, NIS ${terpilih.nis}`}
             </span>
           </div>
           {hasil.length > 0 && <DaftarSaran hasil={hasil} onPilih={pilih} />}
@@ -170,7 +171,7 @@ export function FormCatat({ sekarang, batasMasuk, durasiMenit, alasanTidakBoleh,
 
 function DaftarSaran({ hasil, onPilih }: { hasil: HasilCariMurid[]; onPilih: (m: HasilCariMurid) => void }) {
   return (
-    <ul role="listbox" aria-label="Hasil pencarian siswa" className="absolute z-10 mt-1 w-full overflow-hidden rounded-[10px] border border-border bg-card shadow-lg">
+    <ul role="listbox" aria-label="Hasil pencarian siswa" className="absolute z-20 mt-1 max-h-72 w-full overflow-y-auto rounded-[10px] border border-border bg-card shadow-lg">
       {hasil.map((m) => (
         <li key={m.idMurid} role="option" aria-selected={false}>
           <button type="button" onClick={() => onPilih(m)} className="flex w-full items-center justify-between gap-3 px-3 py-2.5 text-left text-sm hover:bg-muted">

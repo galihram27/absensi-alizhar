@@ -209,7 +209,7 @@ function IsianUsername({ id, nilai, onUbah }: { id: string; nilai: string; onUba
         value={nilai}
         onChange={(e) => onUbah(e.target.value.toLowerCase())}
         placeholder="mis. budi.santoso"
-        className="h-11 rounded-lg font-mono"
+        className="h-11 rounded-lg tabular-nums"
         autoComplete="off"
       />
       <p className="text-xs text-muted-foreground">3–50 karakter: huruf kecil, angka, titik, garis bawah, atau strip.</p>

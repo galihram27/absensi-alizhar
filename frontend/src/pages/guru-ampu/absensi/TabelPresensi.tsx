@@ -1,4 +1,4 @@
-import { LABEL_JENIS_KELAMIN } from '@/lib/format'
+import { cn } from '@/lib/utils'
 import type { JenisIzin, MuridPresensi, StatusPresensi } from '@/services/guruAmpuService'
 import { PilihanStatus } from './PilihanStatus'
 
@@ -11,72 +11,50 @@ type Props = {
   terkunci: boolean
 }
 
-/** Layar lebar: tabel. HP: daftar per siswa dengan empat tombol selebar baris. */
-export function TabelPresensi(props: Props) {
+/**
+ * Daftar siswa satu sesi. Layar lebar: nama di kiri, pilihan status di kanan.
+ * HP: pilihan status selebar baris di bawah nama.
+ */
+export function TabelPresensi({ murid, status, onUbahStatus, terkunci }: Props) {
   return (
-    <>
-      <div className="hidden overflow-x-auto md:block">
-        <TabelLayarLebar {...props} />
-      </div>
-      <DaftarHP {...props} />
-    </>
+    <ol>
+      {murid.map((m, i) => {
+        const statusSiswa = status.get(m.idMurid) ?? null
+        // Latar tipis untuk siswa yang tidak hadir agar mudah dicek ulang sebelum disimpan.
+        const tidakHadir = statusSiswa !== null && statusSiswa !== 'HADIR'
+        return (
+          <li
+            key={m.idMurid}
+            className={cn(
+              'flex flex-col gap-2.5 border-b border-border px-5 py-3 last:border-b-0 sm:flex-row sm:items-center sm:gap-4 sm:py-2.5',
+              tidakHadir && 'bg-status-izin/5',
+            )}
+          >
+            <div className="flex min-w-0 flex-1 items-center gap-3">
+              <span className="w-5 shrink-0 text-right text-[13px] text-muted-foreground tabular-nums">{i + 1}</span>
+              <p className="min-w-0 truncate text-sm font-semibold">{m.nama}</p>
+              <CatatanIzin murid={m} />
+            </div>
+            <PilihanStatus
+              nilai={statusSiswa}
+              onPilih={(s) => onUbahStatus(m.idMurid, s)}
+              namaSiswa={m.nama}
+              nonaktif={terkunci}
+              className="w-full sm:w-64 sm:shrink-0"
+            />
+          </li>
+        )
+      })}
+    </ol>
   )
 }
 
-function DaftarHP({ murid, status, onUbahStatus, terkunci }: Props) {
-  return (
-    <ul className="divide-y divide-border md:hidden">
-      {murid.map((m) => (
-        <li key={m.idMurid} className="space-y-2.5 px-4 py-3.5">
-          <div>
-            <p className="font-semibold">{m.nama}</p>
-            <p className="text-xs text-muted-foreground">
-              <span className="font-mono">{m.nis}</span>
-              <KeteranganIzin murid={m} />
-            </p>
-          </div>
-          <PilihanStatus nilai={status.get(m.idMurid) ?? null} onPilih={(s) => onUbahStatus(m.idMurid, s)} namaSiswa={m.nama} nonaktif={terkunci} />
-        </li>
-      ))}
-    </ul>
-  )
-}
-
-function TabelLayarLebar({ murid, status, onUbahStatus, terkunci }: Props) {
-  return (
-    <table className="w-full min-w-[46rem] text-sm">
-      <thead>
-        <tr className="border-b border-border bg-muted/50 text-left text-xs text-muted-foreground">
-          <th className="w-16 px-5 py-2.5 font-semibold">No</th>
-          <th className="w-36 px-4 py-2.5 font-semibold">NIS</th>
-          <th className="px-4 py-2.5 font-semibold">Nama siswa</th>
-          <th className="px-5 py-2.5 font-semibold">Kehadiran</th>
-        </tr>
-      </thead>
-      <tbody className="divide-y divide-border">
-        {murid.map((m, i) => (
-          <tr key={m.idMurid}>
-            <td className="px-5 py-3 text-muted-foreground tabular-nums">{i + 1}</td>
-            <td className="px-4 py-3 font-mono text-xs">{m.nis}</td>
-            <td className="px-4 py-3">
-              <p className="font-semibold">{m.nama}</p>
-              <p className="text-xs text-muted-foreground">
-                {m.jenisKelamin ? LABEL_JENIS_KELAMIN[m.jenisKelamin] : ''}
-                <KeteranganIzin murid={m} />
-              </p>
-            </td>
-            <td className="px-5 py-3">
-              <PilihanStatus nilai={status.get(m.idMurid) ?? null} onPilih={(s) => onUbahStatus(m.idMurid, s)} namaSiswa={m.nama} nonaktif={terkunci} />
-            </td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
-  )
-}
-
-/** " · Izin disetujui (Sakit)" bila siswa punya izin yang sudah disetujui untuk hari ini. */
-function KeteranganIzin({ murid }: { murid: MuridPresensi }) {
+/** Pil kecil "Izin disetujui (Sakit)" bila siswa punya izin yang sudah disetujui untuk hari ini. */
+function CatatanIzin({ murid }: { murid: MuridPresensi }) {
   if (!murid.izinDisetujui) return null
-  return <span className="font-medium text-status-izin-foreground"> · Izin disetujui ({LABEL_IZIN[murid.izinDisetujui]})</span>
+  return (
+    <span className="shrink-0 rounded-full bg-status-izin/10 px-2 py-0.5 text-[11.5px] font-medium text-status-izin-foreground">
+      Izin disetujui ({LABEL_IZIN[murid.izinDisetujui]})
+    </span>
+  )
 }

@@ -54,10 +54,10 @@ function BarisSesi({ sesi, hariIni }: { sesi: SesiGuru; hariIni: string }) {
       </div>
       <div className="min-w-0 flex-1">
         <p className="truncate font-semibold">
-          Kelas {sesi.kelas.nama} · {sesi.mapel.nama}
+          Kelas {sesi.kelas.nama}, {sesi.mapel.nama}
         </p>
         <p className="truncate text-xs text-muted-foreground">
-          {sesi.ruang.nama} · {sesi.jumlahSiswa} siswa
+          {sesi.ruang.nama}, {sesi.jumlahSiswa} siswa
         </p>
       </div>
       <div className="flex items-center gap-3">

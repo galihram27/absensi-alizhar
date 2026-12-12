@@ -163,7 +163,8 @@
     --secondary: oklch(0.97 0 0);
     --secondary-foreground: oklch(0.205 0 0);
     --muted: oklch(0.97 0 0);
-    --muted-foreground: #6B7280;
+    /* Sedikit lebih gelap dari abu Tailwind agar teks sekunder kecil tetap mudah dibaca. */
+    --muted-foreground: #5F6773;
     --accent: oklch(0.97 0 0);
     --accent-foreground: oklch(0.205 0 0);
     --destructive: oklch(0.577 0.245 27.325);
@@ -199,6 +200,11 @@
   }
   h1, h2, h3 {
     @apply font-bold;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
   }
 
   /* Kursor tangan untuk semua elemen yang bisa diklik (Tailwind v4 bawaannya panah biasa). */
@@ -220,5 +226,15 @@
   [role="option"][data-disabled],
   [role="menuitem"][data-disabled] {
     cursor: not-allowed;
+  }
+}
+
+/* Garis waktu di bawah pesan sukses absensi: menyusut sampai pesan hilang. */
+@keyframes menyusut {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
   }
 }

@@ -33,7 +33,7 @@ export function DialogDetailSesi({ sesi, onTutup }: Props) {
   }, [sesi])
 
   const deskripsi = sesi
-    ? `${formatTanggalPanjang(`${sesi.tanggal}T00:00:00+07:00`)} • ${formatRentangJam(sesi.jamMulai, sesi.jamSelesai)} • ${sesi.namaMapel}`
+    ? `${sesi.namaMapel}, ${formatTanggalPanjang(`${sesi.tanggal}T00:00:00+07:00`)} ${formatRentangJam(sesi.jamMulai, sesi.jamSelesai)}`
     : ''
 
   return (
@@ -70,7 +70,7 @@ export function DialogDetailSesi({ sesi, onTutup }: Props) {
             {detail.murid.map((m, i) => (
               <tr key={m.idMurid} className="border-b last:border-0">
                 <td className="py-2 pr-3 text-muted-foreground">{String(i + 1).padStart(2, '0')}</td>
-                <td className="py-2 pr-3 font-mono text-xs">{m.nis}</td>
+                <td className="py-2 pr-3 text-[13px] tabular-nums">{m.nis}</td>
                 <td className="py-2 pr-3 font-medium">{m.nama}</td>
                 <td className="py-2">
                   <StatusKehadiranBadge status={m.status} />

@@ -129,7 +129,7 @@ function KotakPeringatanAlfa({ peringatan }: { peringatan: PeringatanAlfa[] }) {
       <ul className="mt-2 list-disc space-y-0.5 pl-5">
         {peringatan.map((p) => (
           <li key={`${p.tanggal}-${p.jam}`}>
-            {formatTanggalSingkat(p.tanggal)} • {p.jam} • {p.mapel}
+            {formatTanggalSingkat(p.tanggal)}, {p.jam}, {p.mapel}
           </li>
         ))}
       </ul>

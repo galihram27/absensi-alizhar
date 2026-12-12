@@ -138,7 +138,7 @@ function BarisAkun({ akun, milikSaya, onEdit, onResetPassword }: PropsAkun) {
       <td className="px-5 py-3">
         <NamaAkun akun={akun} milikSaya={milikSaya} />
       </td>
-      <td className="px-4 py-3 font-mono text-xs">{teksLogin(akun)}</td>
+      <td className="px-4 py-3 text-[13px] tabular-nums">{teksLogin(akun)}</td>
       <td className="px-4 py-3">{LABEL_ROLE[akun.role]}</td>
       <td className="px-4 py-3 text-muted-foreground">{teksTerakhirLogin(akun)}</td>
       <td className="px-4 py-3">
@@ -161,7 +161,9 @@ function BarisAkunHP({ akun, milikSaya, onEdit, onResetPassword }: PropsAkun) {
         <StatusBadge aktif={akun.status === 'AKTIF'} />
       </div>
       <p className="text-xs text-muted-foreground">
-        {LABEL_ROLE[akun.role]} · <span className="font-mono">{teksLogin(akun)}</span> · Login: {teksTerakhirLogin(akun)}
+        {LABEL_ROLE[akun.role]}, <span className="tabular-nums">{teksLogin(akun)}</span>
+        <br />
+        Login terakhir: {teksTerakhirLogin(akun)}
       </p>
       <div className="flex gap-2">
         <TombolAksi onEdit={onEdit} onResetPassword={onResetPassword} />
@@ -171,8 +173,8 @@ function BarisAkunHP({ akun, milikSaya, onEdit, onResetPassword }: PropsAkun) {
 }
 
 function NamaAkun({ akun, milikSaya }: { akun: Akun; milikSaya: boolean }) {
-  // Keterangan mis. "Guru Ampu · Wali Kelas 7A"; bila kosong pakai nama peran.
-  const subJudul = akun.keterangan.length > 0 ? akun.keterangan.join(' · ') : LABEL_ROLE[akun.role]
+  // Keterangan mis. "Guru Ampu, Wali Kelas 7A"; bila kosong pakai nama peran.
+  const subJudul = akun.keterangan.length > 0 ? akun.keterangan.join(', ') : LABEL_ROLE[akun.role]
   return (
     <div className="min-w-0">
       <p className="font-semibold">

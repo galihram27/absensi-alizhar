@@ -74,14 +74,14 @@ export function TabelSiswa(props: Props) {
   )
 }
 
-/** "Kelas 7A · Wali kelas … · 13 siswa" */
+/** "Kelas 7A", lalu "13 siswa, wali kelas …" dalam warna abu */
 function KeteranganRombel({ kelas }: { kelas: Kelas }) {
   return (
     <p className="border-b border-border px-5 py-3 text-[13px] text-muted-foreground">
       <span className="font-semibold text-foreground">Kelas {kelas.namaKelas}</span>
-      {' · '}Wali kelas {kelas.waliKelas ?? '–'}
-      {' · '}
-      {kelas.jumlahSiswa} siswa
+      <span className="ml-2">
+        {kelas.jumlahSiswa} siswa, wali kelas {kelas.waliKelas ?? '–'}
+      </span>
     </p>
   )
 }
@@ -174,7 +174,7 @@ function TabelLayarLebar({ hasil, onLihat }: { hasil: DaftarMurid; onLihat: (idM
         {hasil.data.map((murid, i) => (
           <tr key={murid.id}>
             <td className="px-5 py-2.5 tabular-nums">{nomorAwal + i + 1}</td>
-            <td className="px-5 py-2.5 font-mono text-xs">{murid.nis}</td>
+            <td className="px-5 py-2.5 text-[13px] tabular-nums">{murid.nis}</td>
             <td className="px-5 py-2.5 font-semibold">{murid.nama}</td>
             <td className="px-5 py-2.5">{teksJenisKelamin(murid)}</td>
             <td className="px-5 py-2.5">
@@ -196,7 +196,7 @@ function BarisSiswaHP({ murid, onLihat }: { murid: Murid; onLihat: (idMurid: num
       <div className="min-w-0 flex-1">
         <p className="truncate font-semibold">{murid.nama}</p>
         <p className="mt-0.5 text-xs text-muted-foreground">
-          <span className="font-mono">{murid.nis}</span> · {teksJenisKelamin(murid)}
+          NIS <span className="tabular-nums">{murid.nis}</span>, {teksJenisKelamin(murid)}
         </p>
       </div>
       <StatusBadge aktif={murid.aktif} />

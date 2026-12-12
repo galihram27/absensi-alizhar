@@ -42,10 +42,10 @@ export function TabelJadwal({ sesi, hariIni, tampilkanHari }: Props) {
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
                 <p className="font-semibold">
-                  Kelas {s.kelas.nama} · {s.mapel.nama}
+                  Kelas {s.kelas.nama}, {s.mapel.nama}
                 </p>
                 <p className="text-xs text-muted-foreground">
-                  {tampilkanHari && `${LABEL_HARI[s.hari]} · `}Jam {s.jamKeMulai}–{s.jamKeSelesai} · {s.jamMulai}–{s.jamSelesai} · {s.ruang.nama}
+                  {tampilkanHari && `${LABEL_HARI[s.hari]}, `}Jam {s.jamKeMulai}–{s.jamKeSelesai} ({s.jamMulai}–{s.jamSelesai}), {s.ruang.nama}
                 </p>
               </div>
               <AksiSesi sesi={s} hariIni={hariIni} />
@@ -97,7 +97,7 @@ export function TabelJadwal({ sesi, hariIni, tampilkanHari }: Props) {
       </div>
 
       <p className="border-t border-border px-5 py-3 text-[13px] text-muted-foreground">
-        {sesi.length} sesi · {jumlahJamPelajaran} jam pelajaran
+        {sesi.length} sesi, {jumlahJamPelajaran} jam pelajaran
       </p>
     </>
   )

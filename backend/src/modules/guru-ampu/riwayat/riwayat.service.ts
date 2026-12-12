@@ -104,7 +104,7 @@ export async function ekspor(idAkun: number, filter: FilterSesi, format: FormatE
   return buatBerkasLaporan({
     format,
     judul: "Riwayat Absensi Pelajaran",
-    keterangan: `Periode ${formatTanggalIndonesia(filter.dari)} – ${formatTanggalIndonesia(filter.sampai)} • ${namaKelas ? `Kelas ${namaKelas}` : "Semua Kelas"}`,
+    keterangan: `Periode ${formatTanggalIndonesia(filter.dari)} – ${formatTanggalIndonesia(filter.sampai)}, ${namaKelas ? `Kelas ${namaKelas}` : "Semua Kelas"}`,
     namaSheet: "Riwayat Absensi",
     namaFileDasar: `Riwayat-Absensi-${filter.dari}_${filter.sampai}`,
     kolom: [
@@ -141,9 +141,9 @@ export async function eksporSesi(idAkun: number, idJadwal: number, tanggal: stri
   const { sesi, rekap, murid } = await detail(idAkun, idJadwal, tanggal);
   return buatBerkasLaporan({
     format,
-    judul: `Presensi ${sesi.namaMapel} • Kelas ${sesi.namaKelas}`,
+    judul: `Presensi ${sesi.namaMapel} Kelas ${sesi.namaKelas}`,
     keterangan:
-      `${formatTanggalIndonesia(tanggal)} • ${sesi.jamMulai}–${sesi.jamSelesai} WIB (Jam ${sesi.jamKeMulai}–${sesi.jamKeSelesai}) • ` +
+      `${formatTanggalIndonesia(tanggal)}, ${sesi.jamMulai}–${sesi.jamSelesai} WIB (Jam ${sesi.jamKeMulai}–${sesi.jamKeSelesai}). ` +
       `Hadir ${rekap.hadir}, Izin ${rekap.izin}, Sakit ${rekap.sakit}, Alfa ${rekap.alfa}`,
     namaSheet: `Presensi ${sesi.namaKelas}`,
     namaFileDasar: `Presensi-${sesi.namaKelas}-${tanggal}-Jam${sesi.jamKeMulai}`,

@@ -38,7 +38,7 @@ export function KartuStatistik({ label, nilai, isi, keterangan, ikon: Ikon, warn
       {nilai === null && <Skeleton className="mt-1 h-8 w-20" />}
       {nilai !== null && isi && <div className="flex min-h-[37px] items-center">{isi}</div>}
       {nilai !== null && !isi && (
-        <p className="text-[28px] leading-tight font-bold tracking-tight tabular-nums">{nilai}</p>
+        <p className="text-[30px] leading-[1.15] font-bold tracking-[-0.03em] tabular-nums">{nilai}</p>
       )}
       {keterangan && <p className="mt-0.5 truncate text-xs text-muted-foreground">{keterangan}</p>}
     </div>

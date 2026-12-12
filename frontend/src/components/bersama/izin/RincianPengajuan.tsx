@@ -23,7 +23,7 @@ export function RincianPengajuan({ pengajuan }: { pengajuan: PengajuanIzin }) {
         <Baris label="Siswa">
           {pengajuan.murid.nama}
           <span className="block text-xs font-normal text-muted-foreground">
-            NIS {pengajuan.murid.nis} • Kelas {pengajuan.murid.kelas}
+            NIS {pengajuan.murid.nis}, kelas {pengajuan.murid.kelas}
           </span>
         </Baris>
         <Baris label="Jenis">{LABEL_JENIS_IZIN[pengajuan.jenis]}</Baris>
@@ -50,7 +50,7 @@ export function RincianPengajuan({ pengajuan }: { pengajuan: PengajuanIzin }) {
           <p className="font-semibold">Catatan Verifikasi</p>
           <p className="mt-1 whitespace-pre-line">{v.catatan ?? 'Tidak ada catatan.'}</p>
           <p className="mt-2 text-xs text-muted-foreground">
-            {v.oleh ?? 'Verifikator'} • {formatTanggalPanjang(v.pada)}, {formatJam(v.pada)} WIB
+            {v.oleh ?? 'Verifikator'}, {formatTanggalPanjang(v.pada)} {formatJam(v.pada)} WIB
           </p>
         </div>
       )}

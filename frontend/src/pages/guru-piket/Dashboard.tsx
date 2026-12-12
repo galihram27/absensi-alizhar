@@ -11,11 +11,11 @@ import { statusDiLayar } from './bersama/pembinaan'
 import { useAntreanPiket } from './bersama/useAntreanPiket'
 import { TabelHariIni } from './dashboard/TabelHariIni'
 
-/** "1 arahan BK · 1 panggilan orang tua" */
+/** "1 arahan BK, 1 panggilan orang tua" */
 function rincianTindakLanjut(daftar: ItemKeterlambatan[]): string {
   const arahanBk = daftar.filter((d) => d.tindakLanjut === 'ARAHAN_BK').length
   const panggilanOrtu = daftar.filter((d) => d.tindakLanjut === 'PANGGILAN_ORTU').length
-  return `${arahanBk} arahan BK · ${panggilanOrtu} panggilan orang tua`
+  return `${arahanBk} arahan BK, ${panggilanOrtu} panggilan orang tua`
 }
 
 export default function DashboardPiket() {
@@ -32,7 +32,7 @@ export default function DashboardPiket() {
     <>
       <PageHeader
         judul="Piket Hari Ini"
-        subjudul={`${formatTanggalPanjang(sekarang)} · batas masuk ${batasMasuk}`}
+        subjudul={`${formatTanggalPanjang(sekarang)}, batas masuk ${batasMasuk}`}
         aksi={
           <Button asChild className="h-10 rounded-[10px]">
             <Link to="/piket/catat">

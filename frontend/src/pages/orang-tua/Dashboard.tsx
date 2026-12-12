@@ -35,7 +35,7 @@ function keteranganHariIni(hari: PresensiHarian): string {
 function keteranganTerlambat(data: DashboardOrangTua): string {
   const { batasMasuk, tindakLanjut } = data.keterlambatan
   if (!tindakLanjut) return `batas masuk ${batasMasuk}`
-  return `batas masuk ${batasMasuk} · ${LABEL_TINDAK_LANJUT[tindakLanjut]}`
+  return `batas masuk ${batasMasuk}, ${LABEL_TINDAK_LANJUT[tindakLanjut]}`
 }
 
 export default function DashboardOrangTua() {
@@ -91,7 +91,7 @@ export default function DashboardOrangTua() {
         <div className="min-w-0">
           <p className="truncate text-lg font-bold">{anak.nama}</p>
           <p className="text-xs text-muted-foreground">
-            Kelas {anak.kelas} · {formatTanggalBerhari(tanggalHariIni())}
+            Kelas {anak.kelas}, {formatTanggalBerhari(tanggalHariIni())}
           </p>
         </div>
         <GantiAnak className="mt-1 shrink-0" />
@@ -113,7 +113,7 @@ export default function DashboardOrangTua() {
         <KartuStatistik
           label={`Kehadiran ${namaBulanIni}`}
           nilai={r ? (r.persenHadir === null ? '–' : formatPersen(r.persenHadir)) : null}
-          keterangan={r && `${totalHadir(r)} hadir · ${r.izin + r.sakit} izin/sakit · ${r.alfa} alfa`}
+          keterangan={r && `${totalHadir(r)} hadir, ${r.izin + r.sakit} izin/sakit, ${r.alfa} alfa`}
           ikon={CircleCheck}
           warna="hijau"
         />

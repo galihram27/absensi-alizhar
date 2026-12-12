@@ -46,7 +46,7 @@ export default function DashboardGuru() {
   }, [waliKelas])
   usePolling(muat, INTERVAL_MUAT_ULANG_MS)
 
-  const subjudul = tahunAjaran?.pekanKe ? `${formatTanggalPanjang()} · Pekan ke-${tahunAjaran.pekanKe}` : formatTanggalPanjang()
+  const subjudul = tahunAjaran?.pekanKe ? `${formatTanggalPanjang()}, pekan ke-${tahunAjaran.pekanKe}` : formatTanggalPanjang()
 
   return (
     <>

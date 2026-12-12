@@ -70,11 +70,11 @@ function IsiDetail({ data }: { data: DetailMurid }) {
               <li key={ortu.id} className="rounded-lg bg-muted px-3 py-2.5">
                 <p className="font-medium">
                   {ortu.nama}
-                  {ortu.hubungan && <span className="font-normal text-muted-foreground"> • {LABEL_HUBUNGAN[ortu.hubungan]}</span>}
+                  {ortu.hubungan && <span className="font-normal text-muted-foreground"> ({LABEL_HUBUNGAN[ortu.hubungan]})</span>}
                 </p>
                 <p className="text-xs text-muted-foreground">
                   {formatNoHp(ortu.noHp)}
-                  {ortu.email && ` • ${ortu.email}`}
+                  {ortu.email && `, ${ortu.email}`}
                 </p>
               </li>
             ))}

@@ -63,10 +63,10 @@ export function TabelHariIni({ daftar, ...propsAksi }: Props) {
               <li key={item.id} className="flex items-center justify-between gap-3 px-5 py-3.5 text-sm">
                 <div className="min-w-0 space-y-1">
                   <p className="font-semibold">
-                    {item.nama} <span className="font-normal text-muted-foreground">· {item.kelas}</span>
+                    {item.nama} <span className="font-normal text-muted-foreground">{item.kelas}</span>
                   </p>
                   <p className="text-xs text-muted-foreground">
-                    Tiba {item.jamDatang} · {item.akumulasiBulanIni}× bulan ini
+                    Tiba {item.jamDatang}, {item.akumulasiBulanIni}× bulan ini
                   </p>
                   <div className="flex flex-wrap gap-1.5">
                     <BadgePembinaan item={item} sekarang={sekarang} />

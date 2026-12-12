@@ -90,7 +90,7 @@ export function DialogUbahAkun({ akun, idAkunSaya, onTutup, onBerubah }: Props) 
         terbuka={akun !== null}
         onTutup={tutup}
         judul="Ubah Akun"
-        deskripsi={akun ? `${akun.nama} • ${LABEL_ROLE[akun.role]}` : ''}
+        deskripsi={akun ? `${akun.nama}, ${LABEL_ROLE[akun.role]}` : ''}
         ikon={
           <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-semibold text-primary-foreground">
             {inisial(akun?.nama ?? '')}
@@ -100,7 +100,7 @@ export function DialogUbahAkun({ akun, idAkunSaya, onTutup, onBerubah }: Props) 
           akun && (
             <p className="text-xs text-muted-foreground">
               Terakhir login: {akun.terakhirLogin ? formatWaktuRelatif(akun.terakhirLogin) : 'belum pernah'}
-              {akun.harusGantiPassword && ' • Menunggu pengguna mengganti password sementara'}
+              {akun.harusGantiPassword && <span className="block">Menunggu pengguna mengganti password sementara.</span>}
             </p>
           )
         }
@@ -143,14 +143,14 @@ export function DialogUbahAkun({ akun, idAkunSaya, onTutup, onBerubah }: Props) 
                 id={`${id}-username`}
                 value={username}
                 onChange={(e) => setUsername(e.target.value.toLowerCase())}
-                className="h-11 rounded-lg font-mono"
+                className="h-11 rounded-lg tabular-nums"
                 autoComplete="off"
               />
               <p className="text-xs text-muted-foreground">3–50 karakter: huruf kecil, angka, titik, garis bawah, atau strip.</p>
             </div>
           ) : (
             <div className="rounded-lg bg-muted/60 px-3 py-3 text-sm">
-              Login memakai NIK <span className="font-mono font-medium">{akun?.nikTersamar}</span>.
+              Login memakai NIK <span className="tabular-nums font-medium">{akun?.nikTersamar}</span>.
               <span className="mt-0.5 block text-xs text-muted-foreground">NIK diubah melalui menu Data Orang Tua.</span>
             </div>
           )}

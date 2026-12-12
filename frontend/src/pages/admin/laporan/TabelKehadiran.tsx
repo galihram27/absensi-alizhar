@@ -47,13 +47,13 @@ export function TabelKehadiran(props: Props) {
         <KartuLaporanHP key={r.idKelas}>
           <div className="flex items-center justify-between gap-3">
             <p className="font-semibold">
-              {r.namaKelas} <span className="font-normal text-muted-foreground">· {r.jumlahSiswa} siswa</span>
+              {r.namaKelas} <span className="font-normal text-muted-foreground">{r.jumlahSiswa} siswa</span>
             </p>
             <TombolUnduhRincian rombel={r} mengunduhRincian={props.mengunduhRincian} onUnduhRincian={props.onUnduhRincian} />
           </div>
           <PersenHadir persen={r.persenHadir} />
           <p className="text-xs text-muted-foreground">
-            Izin/Sakit <span className="text-foreground">{r.izin + r.sakit}</span> · Terlambat <AngkaTerlambat rombel={r} /> · Alfa{' '}
+            Izin/Sakit <span className="text-foreground">{r.izin + r.sakit}</span>, Terlambat <AngkaTerlambat rombel={r} />, Alfa{' '}
             <span className="text-foreground">{r.alfa}</span>
           </p>
         </KartuLaporanHP>

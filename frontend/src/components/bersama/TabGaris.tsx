@@ -11,7 +11,7 @@ type Props<T extends string> = {
 }
 
 /**
- * Tab bergaris bawah di kepala kartu (mis. "Menunggu 4 · Disetujui 12 · …").
+ * Tab bergaris bawah di kepala kartu (mis. "Menunggu 4", "Disetujui 12").
  * Tab aktif berwarna hijau dengan garis tebal di bawahnya.
  */
 export function TabGaris<T extends string>({ item, nilai, onUbah, label, className }: Props<T>) {

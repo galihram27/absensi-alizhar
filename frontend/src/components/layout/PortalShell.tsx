@@ -1,15 +1,13 @@
 import { useState } from 'react'
 import { matchPath, NavLink, Outlet, useLocation, useNavigate } from 'react-router'
-import { GraduationCap, LogOut, Menu, type LucideIcon } from 'lucide-react'
+import { GraduationCap, LogOut, Menu, UserRound, type LucideIcon } from 'lucide-react'
 import { BannerModeDemo } from '@/components/bersama/BannerModeDemo'
 import { useTahunAjaran } from '@/components/bersama/ChipTahunAjaran'
 import { MenuAkun } from '@/components/bersama/MenuAkun'
 import { NotifikasiBell } from '@/components/bersama/NotifikasiBell'
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet'
 import { useAuth } from '@/lib/AuthContext'
-import { inisial } from '@/lib/format'
 import { cn } from '@/lib/utils'
-import { CariMenu } from './CariMenu'
 
 export type ItemMenu = { ke: string; label: string; ikon: LucideIcon; end?: boolean }
 
@@ -60,9 +58,8 @@ export function PortalShell({ labelPortal, grupMenu, pengguna, tampilkanBantuan 
           judul={judulHalaman}
           tampilkanTombolMenu={!navBawah}
           onBukaMenu={() => setDrawerTerbuka(true)}
-          pengguna={pengguna}
         />
-        <Topbar menu={semuaMenu} pengguna={pengguna} />
+        <Topbar pengguna={pengguna} />
 
         <BannerModeDemo />
 
@@ -169,12 +166,11 @@ function ItemNav({ item, onKlik }: { item: ItemMenu; onKlik: () => void }) {
   )
 }
 
-/** Bar putih di atas konten (desktop): pencarian menu, tahun ajaran, notifikasi, dan akun. */
-function Topbar({ menu, pengguna }: { menu: ItemMenu[]; pengguna: Props['pengguna'] }) {
+/** Bar putih di atas konten (desktop): tahun ajaran, notifikasi, dan akun (rata kanan). */
+function Topbar({ pengguna }: { pengguna: Props['pengguna'] }) {
   const tahunAjaran = useTahunAjaran()
   return (
-    <header className="sticky top-0 z-20 hidden h-[68px] items-center justify-between gap-4 border-b border-border bg-card/95 px-8 backdrop-blur lg:flex">
-      <CariMenu menu={menu} />
+    <header className="sticky top-0 z-20 hidden h-[68px] items-center justify-end gap-4 border-b border-border bg-card/95 px-8 backdrop-blur lg:flex">
       <div className="flex shrink-0 items-center gap-3.5">
         {tahunAjaran && <span className="hidden text-[13px] text-muted-foreground xl:inline">{tahunAjaran.label}</span>}
         <NotifikasiBell />
@@ -183,7 +179,7 @@ function Topbar({ menu, pengguna }: { menu: ItemMenu[]; pengguna: Props['penggun
           className="rounded-lg"
           pemicu={
             <span className="flex items-center gap-2.5 text-left">
-              <AvatarInisial nama={pengguna.nama} />
+              <AvatarPengguna />
               <span className="min-w-0 leading-tight">
                 <span className="block max-w-44 truncate text-[13px] font-semibold">{pengguna.nama}</span>
                 <span className="block max-w-44 truncate text-xs text-muted-foreground">{pengguna.peran}</span>
@@ -201,12 +197,10 @@ function HeaderHP({
   judul,
   tampilkanTombolMenu,
   onBukaMenu,
-  pengguna,
 }: {
   judul: string
   tampilkanTombolMenu: boolean
   onBukaMenu: () => void
-  pengguna: Props['pengguna']
 }) {
   return (
     <header className="sticky top-0 z-20 flex h-15 items-center gap-2 bg-primary px-3 text-primary-foreground lg:hidden">
@@ -224,20 +218,22 @@ function HeaderHP({
       )}
       <p className="min-w-0 flex-1 truncate text-base font-semibold">{judul}</p>
       <NotifikasiBell terang />
-      <MenuAkun pemicu={<AvatarInisial nama={pengguna.nama} terang />} />
+      <MenuAkun pemicu={<AvatarPengguna terang />} />
     </header>
   )
 }
 
-function AvatarInisial({ nama, terang = false }: { nama: string; terang?: boolean }) {
+/** Foto profil berupa ikon orang, sama untuk semua pengguna (nama sudah tertulis di sebelahnya). */
+function AvatarPengguna({ terang = false }: { terang?: boolean }) {
   return (
     <span
+      aria-hidden="true"
       className={cn(
-        'inline-flex size-9 shrink-0 items-center justify-center rounded-full text-xs font-bold',
+        'inline-flex size-9 shrink-0 items-center justify-center rounded-full',
         terang ? 'bg-white/15 text-white' : 'bg-primary/10 text-primary',
       )}
     >
-      {inisial(nama)}
+      <UserRound className="size-[18px]" />
     </span>
   )
 }

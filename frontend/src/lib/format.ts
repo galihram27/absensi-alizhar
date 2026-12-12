@@ -30,7 +30,7 @@ function kunciHari(tanggal: Date): string {
   return new Intl.DateTimeFormat('en-CA', { timeZone: ZONA }).format(tanggal)
 }
 
-/** "Hari ini, 07:15 WIB" · "Kemarin, 19:22 WIB" · "12 Okt 2026, 14:05 WIB" */
+/** "Hari ini, 07:15 WIB", "Kemarin, 19:22 WIB", atau "12 Okt 2026, 14:05 WIB" */
 export function formatWaktuRelatif(tanggal: Date | string, sekarang: Date = new Date()): string {
   const t = new Date(tanggal)
   const jam = `${formatJam(t)} WIB`

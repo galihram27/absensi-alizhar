@@ -90,7 +90,7 @@ function TabelLayarLebar<T extends PengajuanIzin>({
             </td>
             <td className="px-4 py-3">{LABEL_JENIS_IZIN[p.jenis]}</td>
             <td className="px-4 py-3">
-              {periodeIzin(p)} · {p.jumlahHari} hari
+              {periodeIzin(p)} ({p.jumlahHari} hari)
             </td>
             <td className="max-w-72 px-4 py-3">
               <p className="truncate" title={p.alasan}>
@@ -130,10 +130,10 @@ function BarisPengajuanHP<T extends PengajuanIzin>({
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="font-semibold">
-            {p.murid.nama} <span className="font-normal text-muted-foreground">· {p.murid.kelas}</span>
+            {p.murid.nama} <span className="font-normal text-muted-foreground">{p.murid.kelas}</span>
           </p>
           <p className="text-xs text-muted-foreground">
-            {LABEL_JENIS_IZIN[p.jenis]} · {periodeIzin(p)} · {p.jumlahHari} hari
+            {LABEL_JENIS_IZIN[p.jenis]}, {periodeIzin(p)} ({p.jumlahHari} hari)
           </p>
         </div>
         <Button size="sm" variant={perluTindakan(p) ? 'default' : 'outline'} className="h-8 shrink-0 rounded-lg" onClick={() => onTinjau(p)}>

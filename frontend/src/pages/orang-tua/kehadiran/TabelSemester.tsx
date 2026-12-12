@@ -33,7 +33,7 @@ export function TabelSemester({ bulan, onLihatBulan }: Props) {
                 <p className="text-sm font-semibold">
                   {namaBulan(b.bulan).split(' ')[0]}{' '}
                   <span className="text-xs font-normal text-muted-foreground">
-                    · {b.hariEfektif} hari{b.berjalan && ' · berjalan'}
+                    {b.hariEfektif} hari{b.berjalan && ', berjalan'}
                   </span>
                 </p>
                 <p className="text-sm font-semibold tabular-nums">{teksPersen(b.persenHadir)}</p>

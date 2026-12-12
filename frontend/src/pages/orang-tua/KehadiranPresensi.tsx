@@ -159,7 +159,7 @@ function judulRingkasanHarian(data: KehadiranHarian, bulan: string) {
     const rentang = rentangSingkat(data.dari, data.sampai)
     const berjalan = data.hari.filter((h) => h.berlangsung).length
     return {
-      judul: data.pekanKe ? `Pekan ke-${data.pekanKe} · ${rentang}` : rentang,
+      judul: data.pekanKe ? `Pekan ke-${data.pekanKe}, ${rentang}` : rentang,
       keterangan: `${berjalan} dari ${data.hari.length} hari sudah berjalan`,
     }
   }

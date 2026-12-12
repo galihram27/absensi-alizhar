@@ -37,7 +37,7 @@ export function IsianDataOrangTua({ nilai, onUbah, nikTersamar }: Props) {
           inputMode="numeric"
           maxLength={16}
           placeholder={nikTersamar ? 'Isi NIK baru bila ingin mengganti' : '16 digit angka'}
-          className="h-11 rounded-lg font-mono tracking-wide"
+          className="h-11 rounded-lg tabular-nums tracking-wide"
           autoComplete="off"
         />
       </Kolom>

@@ -205,7 +205,7 @@ function InfoSinkronTerakhir({ log }: { log: LogSinkronisasi | null }) {
   return (
     <p className={cn('w-full text-xs sm:w-auto', gagal ? 'font-medium text-destructive' : 'text-muted-foreground')}>
       Sinkron terakhir: {formatJamAtauRelatif(waktu)}
-      {log.status !== 'SUKSES' && ` · ${LABEL_STATUS_SINKRON[log.status]}`}
+      {log.status !== 'SUKSES' && ` (${LABEL_STATUS_SINKRON[log.status]})`}
     </p>
   )
 }

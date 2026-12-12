@@ -55,7 +55,7 @@ export function DialogSinkronisasi({ terbuka, onTutup, onSelesai }: Props) {
             <div>
               <p className="font-semibold">Sinkronisasi selesai</p>
               <p>
-                {hasil.ditambah} siswa baru • {hasil.diperbarui} diperbarui • {hasil.dinonaktifkan} dinonaktifkan
+                {hasil.ditambah} siswa baru, {hasil.diperbarui} diperbarui, {hasil.dinonaktifkan} dinonaktifkan
               </p>
             </div>
           </div>

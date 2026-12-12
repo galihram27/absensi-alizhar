@@ -118,7 +118,7 @@ export async function kandidat(role: "GURU" | "ORANG_TUA", search: string) {
   return ortu.map((o) => ({
     id: o.id,
     nama: o.nama,
-    keterangan: `NIK ${samarkanNik(o.nik)} • Anak: ${o.anak.map((a) => `${a.murid.nama} (${a.murid.kelas.namaKelas})`).join(", ")}`,
+    keterangan: `NIK ${samarkanNik(o.nik)}, anak: ${o.anak.map((a) => `${a.murid.nama} (${a.murid.kelas.namaKelas})`).join(", ")}`,
   }));
 }
 

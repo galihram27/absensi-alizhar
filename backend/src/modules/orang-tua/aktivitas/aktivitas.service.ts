@@ -46,7 +46,7 @@ export async function daftar(idAkun: number, idMurid: number): Promise<Aktivitas
       jenis: "PRESENSI",
       waktu: p.waktuSubmit.toISOString(),
       judul: `${LABEL_STATUS[status]} pada jam pelajaran ${p.jadwal.mapel.namaMapel}`,
-      keterangan: `Dicatat oleh ${p.guruPencatat.nama} • Kelas ${p.jadwal.kelas.namaKelas}`,
+      keterangan: `Dicatat oleh ${p.guruPencatat.nama}, kelas ${p.jadwal.kelas.namaKelas}`,
       status,
     };
   });

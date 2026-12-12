@@ -15,7 +15,7 @@ export function DialogDetailKeterlambatan({ item, onTutup }: { item: ItemKeterla
       terbuka={item !== null}
       onTutup={onTutup}
       judul={item?.nama ?? ''}
-      deskripsi={item ? `NIS ${item.nis} • Kelas ${item.kelas}` : ''}
+      deskripsi={item ? `NIS ${item.nis}, kelas ${item.kelas}` : ''}
       ikon={
         <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-muted">
           <UserRound className="size-5" />

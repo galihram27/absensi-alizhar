@@ -166,9 +166,6 @@ export default function Login() {
 function PanelSambutan({ labelTahunAjaran }: { labelTahunAjaran: string }) {
   return (
     <aside className="relative hidden overflow-hidden bg-primary px-14 py-12 text-primary-foreground lg:flex lg:flex-col">
-      {/* Lingkaran samar di pojok kanan bawah sebagai hiasan. */}
-      <span className="pointer-events-none absolute -right-44 -bottom-52 size-[520px] rounded-full bg-white/5" aria-hidden="true" />
-
       <IdentitasSekolah varian="gelap" />
 
       <div className="relative mt-auto max-w-md">

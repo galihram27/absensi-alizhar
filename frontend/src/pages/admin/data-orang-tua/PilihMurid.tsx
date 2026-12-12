@@ -85,7 +85,7 @@ export function PilihMurid({ kecualiId, onPilih, disabled }: Props) {
                 <span className="min-w-0 flex-1">
                   <span className="block font-medium">{murid.nama}</span>
                   <span className="block truncate text-xs text-muted-foreground">
-                    NIS {murid.nis} • {murid.jenisKelamin ? LABEL_JENIS_KELAMIN[murid.jenisKelamin] : '-'} • Wali kelas:{' '}
+                    NIS {murid.nis}, {murid.jenisKelamin ? LABEL_JENIS_KELAMIN[murid.jenisKelamin] : '-'}, wali kelas{' '}
                     {murid.waliKelas ?? '-'}
                   </span>
                 </span>

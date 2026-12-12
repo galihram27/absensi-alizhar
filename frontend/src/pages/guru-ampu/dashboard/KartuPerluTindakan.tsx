@@ -32,8 +32,8 @@ export function KartuPerluTindakan({ belumDiisi, hariIni, izinMenunggu }: Props)
           <Item
             key={`izin-${izin.id}`}
             ikon={<FileText className="size-4" />}
-            judul={`${LABEL_JENIS_IZIN[izin.jenis]} · ${izin.murid.nama}`}
-            keterangan={`${izin.murid.kelas} · ${izin.jumlahHari} hari`}
+            judul={`${LABEL_JENIS_IZIN[izin.jenis]} ${izin.murid.nama}`}
+            keterangan={`${izin.murid.kelas}, ${izin.jumlahHari} hari`}
             ke="/guru/verifikasi-izin"
             labelAksi="Tinjau"
           />

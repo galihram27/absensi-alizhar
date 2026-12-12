@@ -39,7 +39,7 @@ export function KartuSedangPembinaan({ daftar, sekarang, bolehMenyelesaikan, idS
           <li key={item.id} className="flex items-center gap-4 px-5 py-3">
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-semibold">
-                {item.nama} <span className="font-normal text-muted-foreground">· {item.kelas}</span>
+                {item.nama} <span className="font-normal text-muted-foreground">{item.kelas}</span>
               </p>
               <p className="text-xs text-muted-foreground">Tiba {item.jamDatang}</p>
               <div className="mt-1.5 h-1.5 max-w-72 overflow-hidden rounded-full bg-muted">

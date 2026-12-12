@@ -40,7 +40,7 @@ export function RiwayatPengajuan({ daftar, onPilih }: Props) {
                 <button type="button" onClick={() => onPilih(p)} className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left hover:bg-muted/50">
                   <span className="min-w-0">
                     <span className="block truncate text-sm font-medium">
-                      {LABEL_JENIS_IZIN[p.jenis]} · {periodeIzin(p)}
+                      {LABEL_JENIS_IZIN[p.jenis]}, {periodeIzin(p)}
                     </span>
                     <span className="block text-xs text-muted-foreground">Diajukan {formatDiajukan(p.diajukanPada)}</span>
                   </span>

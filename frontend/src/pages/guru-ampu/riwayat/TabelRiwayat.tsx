@@ -50,10 +50,10 @@ export function TabelRiwayat({ data, sedangMencetak, onDetail, onCetak }: Props)
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
                 <p className="font-semibold">
-                  Kelas {sesi.namaKelas} <span className="font-normal text-muted-foreground">· {sesi.namaMapel}</span>
+                  Kelas {sesi.namaKelas} <span className="font-normal text-muted-foreground">{sesi.namaMapel}</span>
                 </p>
                 <p className="text-xs text-muted-foreground">
-                  {formatTanggalBerhari(sesi.tanggal)} · Jam {sesi.jamKeMulai}–{sesi.jamKeSelesai}
+                  {formatTanggalBerhari(sesi.tanggal)}, jam {sesi.jamKeMulai}–{sesi.jamKeSelesai}
                 </p>
               </div>
               <div className="flex shrink-0 gap-2">
@@ -61,7 +61,7 @@ export function TabelRiwayat({ data, sedangMencetak, onDetail, onCetak }: Props)
               </div>
             </div>
             <p className="text-xs text-muted-foreground">
-              Hadir <TeksHadir sesi={sesi} /> · Izin/Sakit <span className="text-foreground">{sesi.izin + sesi.sakit}</span> · Alfa{' '}
+              Hadir <TeksHadir sesi={sesi} />, Izin/Sakit <span className="text-foreground">{sesi.izin + sesi.sakit}</span>, Alfa{' '}
               <TeksAlfa alfa={sesi.alfa} />
             </p>
           </li>
@@ -88,7 +88,7 @@ export function TabelRiwayat({ data, sedangMencetak, onDetail, onCetak }: Props)
               <tr key={kunciSesi(sesi)}>
                 <td className="px-5 py-3 whitespace-nowrap">{formatTanggalBerhari(sesi.tanggal)}</td>
                 <td className="px-4 py-3 whitespace-nowrap text-muted-foreground tabular-nums">
-                  {sesi.jamKeMulai}–{sesi.jamKeSelesai} · {sesi.jamMulai}
+                  {sesi.jamKeMulai}–{sesi.jamKeSelesai}, {sesi.jamMulai}
                 </td>
                 <td className="px-4 py-3">
                   <p className="font-semibold">{sesi.namaKelas}</p>

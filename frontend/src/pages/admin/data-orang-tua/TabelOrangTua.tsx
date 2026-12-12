@@ -122,7 +122,7 @@ function BarisOrangTua({ ortu, onEdit }: { ortu: OrangTua; onEdit: () => void })
         <NamaDanEmail ortu={ortu} />
       </td>
       {/* NIK sudah disamarkan oleh backend (3171********0001). */}
-      <td className="px-5 py-3 font-mono text-xs">{ortu.nik}</td>
+      <td className="px-5 py-3 text-[13px] tabular-nums">{ortu.nik}</td>
       <td className="px-5 py-3 whitespace-nowrap tabular-nums">{formatNoHp(ortu.noHp)}</td>
       <td className="px-5 py-3">
         <DaftarAnak ortu={ortu} />
@@ -160,11 +160,11 @@ function DaftarAnak({ ortu }: { ortu: OrangTua }) {
   return (
     <div>
       <p>
-        {pertama.nama} · {pertama.kelas}
+        {pertama.nama} <span className="text-muted-foreground">{pertama.kelas}</span>
       </p>
       {lainnya.map((anak) => (
         <p key={anak.id} className="text-xs text-muted-foreground">
-          {anak.nama} · {anak.kelas}
+          {anak.nama} <span className="text-muted-foreground">{anak.kelas}</span>
         </p>
       ))}
     </div>

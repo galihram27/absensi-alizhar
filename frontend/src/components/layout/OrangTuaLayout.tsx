@@ -33,7 +33,7 @@ function IsiOrangTuaLayout() {
   const { user } = useAuth()
   const { anak } = useAnakTerpilih()
 
-  const peran = anak ? `Wali ${anak.nama} · ${anak.kelas}` : 'Orang Tua'
+  const peran = anak ? `Wali ${anak.nama}, ${anak.kelas}` : 'Orang Tua'
 
   return (
     <PortalShell

@@ -17,7 +17,7 @@ export function Kartu({ children, className, tanpaPadding = false }: { children:
 export function KepalaKartu({ judul, kanan }: { judul: string; kanan?: ReactNode }) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-border px-5 py-4">
-      <h2 className="text-[15.5px] font-bold">{judul}</h2>
+      <h2 className="text-[15px] font-bold">{judul}</h2>
       {kanan && <div className="shrink-0 text-xs text-muted-foreground">{kanan}</div>}
     </div>
   )
