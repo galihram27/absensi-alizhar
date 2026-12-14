@@ -22,3 +22,8 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Hasil test otomatis
+coverage
+test-results
+playwright-report
