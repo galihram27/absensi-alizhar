@@ -16,6 +16,7 @@
     "seed:produksi": "tsx prisma/seed-produksi.ts",
     "test": "vitest run",
     "test:db": "vitest run --config vitest.db.config.ts",
+    "test:coverage": "vitest run --config vitest.coverage.config.ts --coverage",
     "typecheck": "tsc --noEmit"
   },
   "type": "module",
@@ -43,6 +44,7 @@
     "@types/node": "^24.19.4",
     "@types/pdfkit": "^0.17.7",
     "@types/supertest": "^7.2.1",
+    "@vitest/coverage-v8": "^5.1.2",
     "prisma": "^6.19.3",
     "supertest": "^7.3.2",
     "tsx": "^4.23.15",
